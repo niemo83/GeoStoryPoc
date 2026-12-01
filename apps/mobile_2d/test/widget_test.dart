@@ -9,16 +9,30 @@ import 'package:mobile_2d/location_service.dart';
 import 'package:mobile_2d/scene.dart';
 import 'package:mobile_2d/scene_client.dart';
 import 'package:mobile_2d/speech_service.dart';
+import 'package:mobile_2d/squares.dart';
+import 'package:mobile_2d/walk_session.dart';
+import 'package:mobile_2d/world_view.dart';
+
+RoundedPosition at(double lat, double lon) => RoundedPosition.fromRaw(lat, lon);
 
 class FakeLocationService implements LocationService {
   FakeLocationService({this.failure});
 
   final LocationFailure? failure;
 
+  /// Position updates for walk mode are pushed through this controller.
+  final updates = StreamController<RoundedPosition>();
+
   @override
   Future<RoundedPosition> currentPosition() async {
     if (failure != null) throw LocationException(failure!);
-    return RoundedPosition.fromRaw(61.12345, 25.45678);
+    return at(61.12345, 25.45678);
+  }
+
+  @override
+  Future<Stream<RoundedPosition>> positionUpdates() async {
+    if (failure != null) throw LocationException(failure!);
+    return updates.stream;
   }
 }
 
@@ -40,19 +54,27 @@ class FakeFixSource implements FixSource {
 }
 
 class FakeSceneClient implements SceneClient {
-  FakeSceneClient({this.failure});
+  FakeSceneClient({this.failure, this.failFirst = 0});
 
   final SceneFailure? failure;
+
+  /// Number of requests that fail before requests start to succeed.
+  int failFirst;
   final requests = <SceneRequest>[];
 
   @override
   Future<Scene> fetchScene(SceneRequest request) async {
     requests.add(request);
     if (failure != null) throw SceneException(failure!);
+    if (failFirst > 0) {
+      failFirst--;
+      throw const SceneException(SceneFailure.network);
+    }
     return const Scene(
       title: 'The Whispering Shore',
       text: 'Mist curls over the water. A lantern flickers by the path.',
       mood: 'mysterious',
+      setting: SceneSetting.pineForest,
     );
   }
 }
@@ -68,22 +90,52 @@ class FakeSpeechService implements SpeechService {
   Future<void> stop() async => stops++;
 }
 
-Widget app({
-  required LocationService location,
-  required FakeSceneClient scenes,
-  required FakeSpeechService speech,
+/// Pumps the screen on a phone-sized surface so every button is on screen.
+Future<void> pumpApp(
+  WidgetTester tester, {
+  LocationService? location,
+  FakeSceneClient? scenes,
+  FakeSpeechService? speech,
   DebugLocationOffset? debugOffset,
-}) {
-  return MaterialApp(
-    home: ExploreScreen(
-      locationService: location,
-      sceneClient: scenes,
-      speechService: speech,
-      clock: () => DateTime(2026, 12, 1, 19),
-      debugOffset: debugOffset,
+  WorldViewBuilder worldViewBuilder = drawnWorldViewBuilder,
+  int maxFetchesPerWalk = WalkSession.defaultMaxFetchesPerWalk,
+}) async {
+  tester.view.physicalSize = const Size(400, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    MaterialApp(
+      home: ExploreScreen(
+        locationService: location ?? FakeLocationService(),
+        sceneClient: scenes ?? FakeSceneClient(),
+        speechService: speech ?? FakeSpeechService(),
+        clock: () => DateTime(2026, 12, 1, 19),
+        debugOffset: debugOffset,
+        worldViewBuilder: worldViewBuilder,
+        maxFetchesPerWalk: maxFetchesPerWalk,
+      ),
     ),
   );
 }
+
+Future<void> turnWalkModeOn(WidgetTester tester) async {
+  await tester.tap(find.text('Walk mode'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> walkTo(
+  WidgetTester tester,
+  FakeLocationService location,
+  double lat,
+  double lon,
+) async {
+  location.updates.add(at(lat, lon));
+  await tester.pumpAndSettle();
+}
+
+bool walkSwitchIsOn(WidgetTester tester) =>
+    tester.widget<Switch>(find.byType(Switch)).value;
 
 void main() {
   group('location privacy', () {
@@ -116,21 +168,24 @@ void main() {
       expect(position.lon, 25.457);
     });
 
-    test('falls back to a recent last known position after a timeout',
-        () async {
-      final position = await resolve(FakeFixSource(
-        currentError: TimeoutException('no fix'),
-        lastKnown: fix(const Duration(minutes: 1)),
-      ));
+    test('falls back to a recent last known position after a timeout', () async {
+      final position = await resolve(
+        FakeFixSource(
+          currentError: TimeoutException('no fix'),
+          lastKnown: fix(const Duration(minutes: 1)),
+        ),
+      );
       expect(position.lat, 61.123);
       expect(position.lon, 25.457);
     });
 
     test('does not use a last known position older than 2 minutes', () async {
-      final failure = await failureOf(FakeFixSource(
-        currentError: TimeoutException('no fix'),
-        lastKnown: fix(const Duration(minutes: 10)),
-      ));
+      final failure = await failureOf(
+        FakeFixSource(
+          currentError: TimeoutException('no fix'),
+          lastKnown: fix(const Duration(minutes: 10)),
+        ),
+      );
       expect(failure, LocationFailure.timeout);
     });
 
@@ -141,12 +196,13 @@ void main() {
       expect(failure, LocationFailure.timeout);
     });
 
-    test('reports other errors as unavailable without using last known',
-        () async {
-      final failure = await failureOf(FakeFixSource(
-        currentError: Exception('platform error'),
-        lastKnown: fix(Duration.zero),
-      ));
+    test('reports other errors as unavailable without using last known', () async {
+      final failure = await failureOf(
+        FakeFixSource(
+          currentError: Exception('platform error'),
+          lastKnown: fix(Duration.zero),
+        ),
+      );
       expect(failure, LocationFailure.unavailable);
     });
   });
@@ -167,29 +223,40 @@ void main() {
       expect((await service.currentPosition()).lat, 61.123);
     });
 
-    testWidgets('hides the test controls unless an offset is provided',
-        (tester) async {
-      await tester.pumpWidget(app(
-        location: FakeLocationService(),
-        scenes: FakeSceneClient(),
-        speech: FakeSpeechService(),
-      ));
+    test('shifts position updates and emits again when the offset changes', () async {
+      final offset = DebugLocationOffset();
+      final inner = FakeLocationService();
+      final updates = await OffsetLocationService(inner, offset).positionUpdates();
+      final received = <double>[];
+      final subscription = updates.listen((position) => received.add(position.lat));
+
+      inner.updates.add(at(61.123, 25.457));
+      await Future<void>.delayed(Duration.zero);
+      offset.moveNorth();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(received, [61.123, 61.124]);
+
+      await subscription.cancel();
+      expect(inner.updates.hasListener, isFalse);
+    });
+
+    testWidgets('hides the test controls unless an offset is provided', (tester) async {
+      await pumpApp(tester);
 
       expect(find.text('Move 150 m north'), findsNothing);
     });
 
-    testWidgets('the control shifts the position sent to the backend',
-        (tester) async {
+    testWidgets('the control shifts the position sent to the backend', (tester) async {
       final offset = DebugLocationOffset();
       final scenes = FakeSceneClient();
-      await tester.pumpWidget(app(
+      await pumpApp(
+        tester,
         location: OffsetLocationService(FakeLocationService(), offset),
         scenes: scenes,
-        speech: FakeSpeechService(),
         debugOffset: offset,
-      ));
+      );
 
-      await tester.ensureVisible(find.text('Move 150 m north'));
       await tester.tap(find.text('Move 150 m north'));
       await tester.pump();
       expect(find.textContaining('moved 150 m north'), findsOneWidget);
@@ -201,7 +268,7 @@ void main() {
     });
   });
 
-  group('request values', () {
+  group('request values and parsing', () {
     test('maps the hour to a time of day', () {
       expect(timeOfDayFor(DateTime(2026, 1, 1, 5)), 'morning');
       expect(timeOfDayFor(DateTime(2026, 1, 1, 12)), 'afternoon');
@@ -216,22 +283,71 @@ void main() {
     });
 
     test('rejects a malformed scene response', () {
-      expect(() => Scene.fromJson({'title': 'Only a title'}),
-          throwsFormatException);
+      expect(() => Scene.fromJson({'title': 'Only a title'}), throwsFormatException);
       expect(() => Scene.fromJson('not an object'), throwsFormatException);
+    });
+
+    test('reads the setting id and tolerates a missing or unknown one', () {
+      Map<String, dynamic> json(Object? setting) => {
+        'title': 'T',
+        'text': 'One. Two.',
+        'mood': 'calm',
+        'setting': ?setting,
+      };
+
+      expect(Scene.fromJson(json('stone_harbour')).setting, SceneSetting.stoneHarbour);
+      expect(Scene.fromJson(json('something_new')).setting, SceneSetting.unknown);
+      expect(Scene.fromJson(json(null)).setting, SceneSetting.unknown);
+    });
+  });
+
+  group('squares and walk session', () {
+    test('a square is derived from a rounded position', () {
+      expect(SquareId.of(at(61.12345, 25.45678)), const SquareId(61123, 25457));
+      expect(SquareId.of(at(61.1234, 25.4574)), SquareId.of(at(61.123, 25.457)));
+      expect(SquareId.of(at(61.124, 25.457)), isNot(SquareId.of(at(61.123, 25.457))));
+    });
+
+    test('visible squares run north to south and west to east', () {
+      final rows = visibleSquares(const SquareId(100, 200), 1);
+
+      expect(rows, hasLength(3));
+      expect(rows.first.first, const SquareId(101, 199));
+      expect(rows.first.last, const SquareId(101, 201));
+      expect(rows[1][1], const SquareId(100, 200));
+      expect(rows.last.first, const SquareId(99, 199));
+    });
+
+    test('only automatic requests count towards the walk limit', () {
+      final session = WalkSession(maxFetchesPerWalk: 2);
+      const scene = Scene(title: 'T', text: 'One. Two.', mood: 'calm');
+
+      session.record(const SquareId(1, 1), scene, automatic: false);
+      session.record(const SquareId(1, 2), scene, automatic: true);
+      expect(session.limitReached, isFalse);
+      session.record(const SquareId(1, 3), scene, automatic: true);
+      expect(session.limitReached, isTrue);
+    });
+
+    test('a new walk resets the limit but keeps visited squares', () {
+      final session = WalkSession(maxFetchesPerWalk: 1);
+      const scene = Scene(title: 'T', text: 'One. Two.', mood: 'calm');
+      session.record(const SquareId(1, 1), scene, automatic: true);
+      expect(session.limitReached, isTrue);
+
+      session.startWalk();
+
+      expect(session.limitReached, isFalse);
+      expect(session.sceneFor(const SquareId(1, 1)), scene);
+      expect(session.sceneFor(const SquareId(9, 9)), isNull);
     });
   });
 
   group('explore screen', () {
-    testWidgets('shows the scene and speaks it, sending rounded coordinates',
-        (tester) async {
+    testWidgets('shows the scene and speaks it, sending rounded coordinates', (tester) async {
       final scenes = FakeSceneClient();
       final speech = FakeSpeechService();
-      await tester.pumpWidget(app(
-        location: FakeLocationService(),
-        scenes: scenes,
-        speech: speech,
-      ));
+      await pumpApp(tester, scenes: scenes, speech: speech);
 
       await tester.tap(find.text('Explore here'));
       await tester.pumpAndSettle();
@@ -244,14 +360,9 @@ void main() {
       expect(scenes.requests.single.timeOfDay, 'evening');
     });
 
-    testWidgets('replay speaks the scene again and stop stops speech',
-        (tester) async {
+    testWidgets('replay speaks the scene again and stop stops speech', (tester) async {
       final speech = FakeSpeechService();
-      await tester.pumpWidget(app(
-        location: FakeLocationService(),
-        scenes: FakeSceneClient(),
-        speech: speech,
-      ));
+      await pumpApp(tester, speech: speech);
       await tester.tap(find.text('Explore here'));
       await tester.pumpAndSettle();
       final stopsBefore = speech.stops;
@@ -265,29 +376,26 @@ void main() {
       expect(speech.stops, stopsBefore + 1);
     });
 
-    testWidgets('shows a friendly message and skips the backend when permission is denied',
-        (tester) async {
+    testWidgets('shows a friendly message and skips the backend when permission is denied', (tester) async {
       final scenes = FakeSceneClient();
-      await tester.pumpWidget(app(
+      await pumpApp(
+        tester,
         location: FakeLocationService(failure: LocationFailure.permissionDenied),
         scenes: scenes,
-        speech: FakeSpeechService(),
-      ));
+      );
 
       await tester.tap(find.text('Explore here'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Location permission is needed'),
-          findsOneWidget);
+      expect(find.textContaining('Location permission is needed'), findsOneWidget);
       expect(scenes.requests, isEmpty);
     });
 
     testWidgets('shows a message when GPS is off', (tester) async {
-      await tester.pumpWidget(app(
+      await pumpApp(
+        tester,
         location: FakeLocationService(failure: LocationFailure.serviceDisabled),
-        scenes: FakeSceneClient(),
-        speech: FakeSpeechService(),
-      ));
+      );
 
       await tester.tap(find.text('Explore here'));
       await tester.pumpAndSettle();
@@ -295,13 +403,11 @@ void main() {
       expect(find.textContaining('Turn on GPS'), findsOneWidget);
     });
 
-    testWidgets('shows a message when there is no GPS fix in time',
-        (tester) async {
-      await tester.pumpWidget(app(
+    testWidgets('shows a message when there is no GPS fix in time', (tester) async {
+      await pumpApp(
+        tester,
         location: FakeLocationService(failure: LocationFailure.timeout),
-        scenes: FakeSceneClient(),
-        speech: FakeSpeechService(),
-      ));
+      );
 
       await tester.tap(find.text('Explore here'));
       await tester.pumpAndSettle();
@@ -310,31 +416,206 @@ void main() {
     });
 
     testWidgets('shows a message when the network fails', (tester) async {
-      await tester.pumpWidget(app(
-        location: FakeLocationService(),
-        scenes: FakeSceneClient(failure: SceneFailure.network),
-        speech: FakeSpeechService(),
-      ));
+      await pumpApp(tester, scenes: FakeSceneClient(failure: SceneFailure.network));
 
       await tester.tap(find.text('Explore here'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Could not reach the story server'),
-          findsOneWidget);
+      expect(find.textContaining('Could not reach the story server'), findsOneWidget);
     });
 
     testWidgets('shows a message when the server fails', (tester) async {
-      await tester.pumpWidget(app(
-        location: FakeLocationService(),
-        scenes: FakeSceneClient(failure: SceneFailure.server),
-        speech: FakeSpeechService(),
-      ));
+      await pumpApp(tester, scenes: FakeSceneClient(failure: SceneFailure.server));
 
       await tester.tap(find.text('Explore here'));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('story server had a problem'),
-          findsOneWidget);
+      expect(find.textContaining('story server had a problem'), findsOneWidget);
+    });
+  });
+
+  group('walk mode', () {
+    testWidgets('fetches a scene only when entering a new square, and reuses visited squares', (tester) async {
+      final location = FakeLocationService();
+      final scenes = FakeSceneClient();
+      final speech = FakeSpeechService();
+      await pumpApp(tester, location: location, scenes: scenes, speech: speech);
+      await turnWalkModeOn(tester);
+      expect(location.updates.hasListener, isTrue);
+
+      await walkTo(tester, location, 61.123, 25.457);
+      expect(scenes.requests, hasLength(1));
+      expect(find.text('The Whispering Shore'), findsOneWidget);
+
+      // Still the same rounded square: no new request.
+      await walkTo(tester, location, 61.1234, 25.4574);
+      expect(scenes.requests, hasLength(1));
+
+      // A new square: a new request.
+      await walkTo(tester, location, 61.124, 25.457);
+      expect(scenes.requests, hasLength(2));
+      expect(scenes.requests.last.position.lat, 61.124);
+
+      // Back in the first square: its scene is shown again without a request.
+      await walkTo(tester, location, 61.123, 25.457);
+      expect(scenes.requests, hasLength(2));
+      expect(speech.spoken, hasLength(3));
+    });
+
+    testWidgets('stops fetching after the walk limit and says so', (tester) async {
+      final location = FakeLocationService();
+      final scenes = FakeSceneClient();
+      await pumpApp(tester, location: location, scenes: scenes, maxFetchesPerWalk: 1);
+      await turnWalkModeOn(tester);
+
+      await walkTo(tester, location, 61.123, 25.457);
+      await walkTo(tester, location, 61.124, 25.457);
+
+      expect(scenes.requests, hasLength(1));
+      expect(find.textContaining('Walk limit reached'), findsOneWidget);
+    });
+
+    testWidgets('retries a square after a failed request on the next update', (tester) async {
+      final location = FakeLocationService();
+      final scenes = FakeSceneClient(failFirst: 1);
+      await pumpApp(tester, location: location, scenes: scenes);
+      await turnWalkModeOn(tester);
+
+      await walkTo(tester, location, 61.123, 25.457);
+      expect(find.textContaining('Could not reach the story server'), findsOneWidget);
+
+      await walkTo(tester, location, 61.123, 25.457);
+      expect(scenes.requests, hasLength(2));
+      expect(find.text('The Whispering Shore'), findsOneWidget);
+    });
+
+    testWidgets('stops when the app goes to the background (foreground only)', (tester) async {
+      final location = FakeLocationService();
+      await pumpApp(tester, location: location);
+      await turnWalkModeOn(tester);
+      expect(walkSwitchIsOn(tester), isTrue);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+
+      // Position updates stop at once. Flutter does not draw frames while the app
+      // is paused, so the screen shows the change when the app is opened again.
+      expect(location.updates.hasListener, isFalse);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+
+      expect(walkSwitchIsOn(tester), isFalse);
+      expect(find.textContaining('went to the background'), findsOneWidget);
+    });
+
+    testWidgets('turning walk mode off stops listening', (tester) async {
+      final location = FakeLocationService();
+      await pumpApp(tester, location: location);
+      await turnWalkModeOn(tester);
+
+      await tester.tap(find.text('Walk mode'));
+      await tester.pumpAndSettle();
+
+      expect(walkSwitchIsOn(tester), isFalse);
+      expect(location.updates.hasListener, isFalse);
+    });
+
+    testWidgets('stays off and explains when location permission is denied', (tester) async {
+      await pumpApp(
+        tester,
+        location: FakeLocationService(failure: LocationFailure.permissionDenied),
+      );
+
+      await turnWalkModeOn(tester);
+
+      expect(walkSwitchIsOn(tester), isFalse);
+      expect(find.textContaining('Location permission is needed'), findsOneWidget);
+    });
+
+    testWidgets('moving with the debug offset enters a new square in walk mode', (tester) async {
+      final offset = DebugLocationOffset();
+      final inner = FakeLocationService();
+      final scenes = FakeSceneClient();
+      await pumpApp(
+        tester,
+        location: OffsetLocationService(inner, offset),
+        scenes: scenes,
+        debugOffset: offset,
+      );
+      await turnWalkModeOn(tester);
+      await walkTo(tester, inner, 61.123, 25.457);
+      expect(scenes.requests, hasLength(1));
+
+      await tester.tap(find.text('Move 150 m north'));
+      await tester.pumpAndSettle();
+
+      expect(scenes.requests, hasLength(2));
+      expect(scenes.requests.last.position.lat, 61.124);
+    });
+  });
+
+  group('scenery view', () {
+    testWidgets('draws every setting without errors', (tester) async {
+      var column = 25457;
+      final visited = {
+        for (final setting in SceneSetting.values)
+          SquareId(61123, column++): Scene(
+            title: 'T',
+            text: 'One. Two.',
+            mood: 'calm',
+            setting: setting,
+          ),
+      };
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DrawnWorldView(
+              state: WorldState(current: const SquareId(61123, 25460), visited: visited),
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byType(DrawnWorldView), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('draws before the first position is known', (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: DrawnWorldView(state: WorldState(current: null, visited: {})),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('another world view, such as a real map, can replace the drawing', (tester) async {
+      final location = FakeLocationService();
+      WorldState? lastState;
+      await pumpApp(
+        tester,
+        location: location,
+        worldViewBuilder: (context, state) {
+          lastState = state;
+          return const Text('custom map');
+        },
+      );
+      expect(find.text('custom map'), findsOneWidget);
+      expect(lastState!.current, isNull);
+
+      await tester.tap(find.text('Explore here'));
+      await tester.pumpAndSettle();
+
+      expect(lastState!.current, const SquareId(61123, 25457));
+      expect(lastState!.visited[const SquareId(61123, 25457)]?.setting, SceneSetting.pineForest);
     });
   });
 }

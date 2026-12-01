@@ -34,6 +34,10 @@ class LocationException implements Exception {
 
 abstract class LocationService {
   Future<RoundedPosition> currentPosition();
+
+  /// A stream of rounded positions while the app is open. Checks permission and
+  /// GPS first and throws [LocationException]. Cancel the subscription to stop.
+  Future<Stream<RoundedPosition>> positionUpdates();
 }
 
 /// A raw fix from the platform. It never leaves this file unrounded.
@@ -113,8 +117,31 @@ class GeolocatorFixSource implements FixSource {
 class GeolocatorLocationService implements LocationService {
   const GeolocatorLocationService();
 
+  /// Distance the phone must move before the next position update.
+  static const _updateDistanceMeters = 20;
+
   @override
   Future<RoundedPosition> currentPosition() async {
+    await _ensureReady();
+    return resolvePosition(const GeolocatorFixSource());
+  }
+
+  @override
+  Future<Stream<RoundedPosition>> positionUpdates() async {
+    await _ensureReady();
+    // No foreground-service settings are given, so updates run only while the app is open.
+    return Geolocator.getPositionStream(
+      locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.medium,
+        distanceFilter: _updateDistanceMeters,
+      ),
+    ).map(
+      (position) =>
+          RoundedPosition.fromRaw(position.latitude, position.longitude),
+    );
+  }
+
+  Future<void> _ensureReady() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw const LocationException(LocationFailure.serviceDisabled);
     }
@@ -130,7 +157,5 @@ class GeolocatorLocationService implements LocationService {
         permission == LocationPermission.unableToDetermine) {
       throw const LocationException(LocationFailure.permissionDenied);
     }
-
-    return resolvePosition(const GeolocatorFixSource());
   }
 }
