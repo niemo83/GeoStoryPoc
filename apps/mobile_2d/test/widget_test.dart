@@ -3,12 +3,16 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mobile_2d/compass_service.dart';
 import 'package:mobile_2d/debug_location_offset.dart';
 import 'package:mobile_2d/explore_screen.dart';
 import 'package:mobile_2d/location_service.dart';
+import 'package:mobile_2d/look_around_view.dart';
+import 'package:mobile_2d/panorama.dart';
 import 'package:mobile_2d/scene.dart';
 import 'package:mobile_2d/scene_client.dart';
 import 'package:mobile_2d/speech_service.dart';
+import 'package:mobile_2d/square_motion.dart';
 import 'package:mobile_2d/scenery_painter.dart';
 import 'package:mobile_2d/squares.dart';
 import 'package:mobile_2d/walk_session.dart';
@@ -36,6 +40,24 @@ class FakeLocationService implements LocationService {
     if (failure != null) throw LocationException(failure!);
     return updates.stream;
   }
+}
+
+class FakeCompassService implements CompassService {
+  /// Headings are pushed through this controller. It is a broadcast stream so the
+  /// view can stop and listen again, as it does when the app is hidden and shown.
+  final updates = StreamController<double>.broadcast();
+
+  @override
+  Stream<double> headings() => updates.stream;
+}
+
+class FakeMotionService implements SquareMotionService {
+  /// Offsets are pushed through this controller. It is a broadcast stream so the
+  /// view can stop and listen again, as it does when the app is hidden and shown.
+  final updates = StreamController<SquareOffset>.broadcast();
+
+  @override
+  Stream<SquareOffset> offsets() => updates.stream;
 }
 
 class FakeFixSource implements FixSource {
@@ -101,6 +123,8 @@ Future<void> pumpApp(
   DebugLocationOffset? debugOffset,
   WorldViewBuilder worldViewBuilder = drawnWorldViewBuilder,
   int maxFetchesPerWalk = WalkSession.defaultMaxFetchesPerWalk,
+  CompassService? compass,
+  SquareMotionService? motion,
 }) async {
   tester.view.physicalSize = const Size(400, 1400);
   tester.view.devicePixelRatio = 1;
@@ -116,6 +140,8 @@ Future<void> pumpApp(
         debugOffset: debugOffset,
         worldViewBuilder: worldViewBuilder,
         maxFetchesPerWalk: maxFetchesPerWalk,
+        compassService: compass,
+        motionService: motion,
       ),
     ),
   );
@@ -136,8 +162,23 @@ Future<void> walkTo(
   await tester.pumpAndSettle();
 }
 
-bool walkSwitchIsOn(WidgetTester tester) =>
-    tester.widget<Switch>(find.byType(Switch)).value;
+bool walkSwitchIsOn(WidgetTester tester) => tester
+    .widget<Switch>(
+      find.descendant(
+        of: find.byType(SwitchListTile),
+        matching: find.byType(Switch),
+      ),
+    )
+    .value;
+
+bool compassSwitchIsOn(WidgetTester tester) => tester
+    .widget<Switch>(
+      find.descendant(
+        of: find.byType(LookAroundView),
+        matching: find.byType(Switch),
+      ),
+    )
+    .value;
 
 void main() {
   group('location privacy', () {
@@ -303,6 +344,188 @@ void main() {
     });
   });
 
+  group('compass', () {
+    // Sensor readings for known phone positions. The phone's axes are x to the
+    // right, y up the screen and z out of the screen. Gravity reads as "up".
+    double? heading(Vec3 gravity, Vec3 magnetic) =>
+        headingFromSensors(gravity: gravity, magnetic: magnetic);
+
+    test('lying flat with the top edge pointing north gives 0', () {
+      expect(heading(const Vec3(0, 0, 9.81), const Vec3(0, 20, -40)), closeTo(0, 0.01));
+    });
+
+    test('lying flat with the top edge pointing east gives 90', () {
+      expect(heading(const Vec3(0, 0, 9.81), const Vec3(-20, 0, -40)), closeTo(90, 0.01));
+    });
+
+    test('held upright with the back camera pointing north, east or south', () {
+      const upright = Vec3(0, 9.81, 0);
+      expect(heading(upright, const Vec3(0, -40, -20)), closeTo(0, 0.01));
+      expect(heading(upright, const Vec3(-20, -40, 0)), closeTo(90, 0.01));
+      expect(heading(upright, const Vec3(0, -40, 20)), closeTo(180, 0.01));
+    });
+
+    test('gives no heading when the sensors give no direction', () {
+      expect(heading(const Vec3(0, 0, 0), const Vec3(0, 20, -40)), isNull);
+      expect(heading(const Vec3(0, 0, 9.81), const Vec3(0, 0, -40)), isNull);
+    });
+
+    test('smoothing takes the short way round north', () {
+      expect(smoothHeading(350, 10, 0.5), closeTo(0, 0.01));
+      expect(smoothHeading(10, 350, 0.5), closeTo(0, 0.01));
+      expect(smoothHeading(90, 100, 0.5), closeTo(95, 0.01));
+    });
+
+    test('headings get a short compass name', () {
+      expect(compassLabel(0), 'N');
+      expect(compassLabel(90), 'E');
+      expect(compassLabel(200), 'S');
+      expect(compassLabel(315), 'NW');
+      expect(compassLabel(359), 'N');
+    });
+  });
+
+  group('moving inside a square', () {
+    test('the centre of a square has no offset', () {
+      final offset = squareOffsetOf(61.123, 25.457);
+      expect(offset.northMeters, closeTo(0, 0.01));
+      expect(offset.eastMeters, closeTo(0, 0.01));
+    });
+
+    test('offsets are in metres, east is shorter than a degree of latitude', () {
+      final offset = squareOffsetOf(61.1234, 25.4574);
+      expect(offset.northMeters, closeTo(44.5, 0.5));
+      // 0.0004 degrees of longitude at 61 degrees north is about 21 m.
+      expect(offset.eastMeters, closeTo(21.6, 0.5));
+    });
+
+    test('the offset is always inside the square, so it matches the rounded position', () {
+      for (final lat in [61.1226, 61.1230, 61.12349, 61.1235]) {
+        final offset = squareOffsetOf(lat, 25.4566);
+        expect(offset.northMeters.abs(), lessThanOrEqualTo(55.7), reason: '$lat');
+        expect(offset.eastMeters.abs(), lessThanOrEqualTo(55.7), reason: '$lat');
+      }
+    });
+
+    test('smoothing moves part of the way to the new reading', () {
+      final smooth = smoothOffset(const SquareOffset(0, 0), const SquareOffset(10, -20), 0.25);
+      expect(smooth.eastMeters, closeTo(2.5, 0.001));
+      expect(smooth.northMeters, closeTo(-5, 0.001));
+    });
+
+    // One object 40 m north of the middle of the square.
+    final ahead = Panorama(
+      setting: SceneSetting.pineForest,
+      sprites: const [
+        Sprite(kind: SpriteKind.pine, azimuth: 0, distance: 40 / horizonMeters),
+      ],
+      groundTop: 0,
+      groundBottom: 0,
+      farHills: 0,
+      nearHills: 0,
+      hillHeight: 0.1,
+      phase: 0,
+    );
+
+    test('standing in the middle changes nothing', () {
+      expect(spritesSeenFrom(ahead, SquareOffset.zero), same(ahead.sprites));
+    });
+
+    test('walking towards an object brings it closer in the same direction', () {
+      final seen = spritesSeenFrom(ahead, const SquareOffset(0, 25)).single;
+      expect(seen.distance, closeTo(15 / horizonMeters, 0.001));
+      expect(angleFromHeading(seen.azimuth, 0).abs(), lessThan(0.5));
+    });
+
+    test('walking past an object moves it to the side and then behind you', () {
+      final beside = spritesSeenFrom(ahead, const SquareOffset(0, 40 - 0.001)).single;
+      expect(beside.distance, closeTo(0.04, 0.001));
+
+      final past = spritesSeenFrom(ahead, const SquareOffset(0, 60)).single;
+      expect(angleFromHeading(past.azimuth, 180).abs(), lessThan(0.5));
+
+      // Walking east puts a northern object to your left.
+      final left = spritesSeenFrom(ahead, const SquareOffset(10, 0)).single;
+      expect(angleFromHeading(left.azimuth, 0), lessThan(0));
+    });
+
+    test('objects stay between your feet and the horizon and are ordered far to near', () {
+      for (final setting in SceneSetting.values) {
+        final panorama = panoramaFor(setting, 9);
+        for (final offset in const [
+          SquareOffset(-50, -50),
+          SquareOffset(50, 50),
+          SquareOffset(0, 30),
+        ]) {
+          final seen = spritesSeenFrom(panorama, offset);
+          expect(seen, hasLength(panorama.sprites.length), reason: setting.id);
+          for (var i = 0; i < seen.length; i++) {
+            expect(seen[i].distance, inInclusiveRange(0.04, 1));
+            expect(seen[i].azimuth, inInclusiveRange(0, 360));
+            if (i > 0) {
+              expect(seen[i].distance, lessThanOrEqualTo(seen[i - 1].distance));
+            }
+          }
+        }
+      }
+    });
+  });
+
+  group('panorama', () {
+    test('angles wrap round north', () {
+      expect(angleFromHeading(10, 350), closeTo(20, 0.001));
+      expect(angleFromHeading(350, 10), closeTo(-20, 0.001));
+      expect(angleFromHeading(180, 0).abs(), closeTo(180, 0.001));
+    });
+
+    test('an object straight ahead is in the middle of the screen', () {
+      expect(screenX(120, 120, 100, 400), closeTo(200, 0.001));
+      expect(screenX(145, 120, 100, 400), closeTo(300, 0.001));
+      expect(screenX(95, 120, 100, 400), closeTo(100, 0.001));
+    });
+
+    test('the same setting and seed give the same view, another seed differs', () {
+      List<double> azimuths(Panorama p) => [for (final s in p.sprites) s.azimuth];
+
+      final first = panoramaFor(SceneSetting.pineForest, 42);
+      expect(azimuths(first), azimuths(panoramaFor(SceneSetting.pineForest, 42)));
+      expect(azimuths(first), isNot(azimuths(panoramaFor(SceneSetting.pineForest, 43))));
+    });
+
+    test('every setting has objects, ordered from far to near, with sensible values', () {
+      for (final setting in SceneSetting.values) {
+        final panorama = panoramaFor(setting, 7);
+        expect(panorama.sprites, isNotEmpty, reason: setting.id);
+        for (var i = 1; i < panorama.sprites.length; i++) {
+          expect(
+            panorama.sprites[i].distance,
+            lessThanOrEqualTo(panorama.sprites[i - 1].distance),
+            reason: setting.id,
+          );
+        }
+        for (final sprite in panorama.sprites) {
+          expect(sprite.distance, inInclusiveRange(0, 1));
+          expect(sprite.size, greaterThan(0));
+        }
+      }
+    });
+
+    test('each setting has its own objects', () {
+      Set<SpriteKind> kinds(SceneSetting setting) => {
+        for (final sprite in panoramaFor(setting, 7).sprites) sprite.kind,
+      };
+
+      expect(kinds(SceneSetting.lakesideVillage), containsAll([SpriteKind.lake, SpriteKind.cottage]));
+      expect(kinds(SceneSetting.pineForest), containsAll([SpriteKind.pine, SpriteKind.trail]));
+      expect(kinds(SceneSetting.stoneHarbour),
+          containsAll([SpriteKind.water, SpriteKind.boat, SpriteKind.lighthouse]));
+      expect(kinds(SceneSetting.windmillMeadow), containsAll([SpriteKind.windmill, SpriteKind.flower]));
+      expect(kinds(SceneSetting.lookoutHill), contains(SpriteKind.lookoutTower));
+      expect(kinds(SceneSetting.villageSquare),
+          containsAll([SpriteKind.clockTower, SpriteKind.fountain]));
+    });
+  });
+
   group('squares and walk session', () {
     test('a square is derived from a rounded position', () {
       expect(SquareId.of(at(61.12345, 25.45678)), const SquareId(61123, 25457));
@@ -433,6 +656,260 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.textContaining('story server had a problem'), findsOneWidget);
+    });
+  });
+
+  group('look around', () {
+    Finder lookAroundPaint() => find.descendant(
+      of: find.byType(LookAroundView),
+      matching: find.byType(CustomPaint),
+    );
+
+    testWidgets('appears after a scene is loaded and follows the compass', (tester) async {
+      final compass = FakeCompassService();
+      await pumpApp(tester, compass: compass);
+      expect(find.text('Look around'), findsNothing);
+      expect(compass.updates.hasListener, isFalse);
+
+      await tester.tap(find.text('Explore here'));
+      await tester.pumpAndSettle();
+      expect(find.text('Look around'), findsOneWidget);
+      expect(compass.updates.hasListener, isTrue);
+
+      compass.updates.add(90);
+      await tester.pumpAndSettle();
+      expect(find.text('Facing E (90°)'), findsOneWidget);
+    });
+
+    testWidgets('dragging the view turns it and switches the compass off', (tester) async {
+      final compass = FakeCompassService();
+      await pumpApp(tester, compass: compass);
+      await tester.tap(find.text('Explore here'));
+      await tester.pumpAndSettle();
+      compass.updates.add(90);
+      await tester.pumpAndSettle();
+      expect(compassSwitchIsOn(tester), isTrue);
+
+      await tester.drag(lookAroundPaint().first, const Offset(-90, 0));
+      await tester.pump();
+
+      expect(compassSwitchIsOn(tester), isFalse);
+      expect(compass.updates.hasListener, isFalse);
+      expect(find.text('Facing E (90°)'), findsNothing);
+      expect(find.textContaining('Facing'), findsOneWidget);
+    });
+
+    testWidgets('the compass switch starts and stops listening', (tester) async {
+      final compass = FakeCompassService();
+      await pumpApp(tester, compass: compass);
+      await tester.tap(find.text('Explore here'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.descendant(of: find.byType(LookAroundView), matching: find.byType(Switch)));
+      await tester.pump();
+      expect(compass.updates.hasListener, isFalse);
+
+      await tester.tap(find.descendant(of: find.byType(LookAroundView), matching: find.byType(Switch)));
+      await tester.pump();
+      expect(compass.updates.hasListener, isTrue);
+    });
+
+    testWidgets('a compass error switches it off and says so', (tester) async {
+      final compass = FakeCompassService();
+      await pumpApp(tester, compass: compass);
+      await tester.tap(find.text('Explore here'));
+      await tester.pumpAndSettle();
+
+      compass.updates.addError(Exception('no sensor'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('compass is not available'), findsOneWidget);
+      expect(compassSwitchIsOn(tester), isFalse);
+    });
+
+    testWidgets('stops reading the compass in the background and resumes after', (tester) async {
+      final compass = FakeCompassService();
+      await pumpApp(tester, compass: compass);
+      await tester.tap(find.text('Explore here'));
+      await tester.pumpAndSettle();
+      expect(compass.updates.hasListener, isTrue);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      expect(compass.updates.hasListener, isFalse);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(compass.updates.hasListener, isTrue);
+    });
+
+    SquareOffset shownOffset(WidgetTester tester) =>
+        (tester.widget<CustomPaint>(lookAroundPaint().first).painter!
+                as PanoramaPainter)
+            .offset;
+
+    testWidgets('glides to a new position inside the square', (tester) async {
+      final motion = FakeMotionService();
+      await pumpApp(tester, motion: motion);
+      await tester.tap(find.text('Explore here'));
+      await tester.pumpAndSettle();
+      expect(shownOffset(tester), SquareOffset.zero);
+
+      motion.updates.add(const SquareOffset(0, 10));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(shownOffset(tester).northMeters, greaterThan(0));
+      expect(shownOffset(tester).northMeters, lessThan(10));
+
+      await tester.pumpAndSettle();
+      expect(shownOffset(tester), const SquareOffset(0, 10));
+    });
+
+    testWidgets('debug builds show where you stand in the square', (tester) async {
+      final motion = FakeMotionService();
+      await pumpApp(tester, motion: motion, debugOffset: DebugLocationOffset());
+      await tester.tap(find.text('Explore here'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('0 m north and 0 m east'), findsOneWidget);
+
+      motion.updates.add(const SquareOffset(-12, 20));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('20 m north and 12 m west'), findsOneWidget);
+    });
+
+    group('debug step buttons', () {
+      Future<void> press(WidgetTester tester, String label) async {
+        await tester.ensureVisible(find.text(label));
+        await tester.tap(find.text(label));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('move you 10 m at a time in the four directions', (tester) async {
+        final offset = DebugLocationOffset();
+        await pumpApp(
+          tester,
+          debugOffset: offset,
+          motion: OffsetSquareMotionService(FakeMotionService(), offset),
+        );
+        await tester.tap(find.text('Explore here'));
+        await tester.pumpAndSettle();
+
+        await press(tester, 'Step 10 m north');
+        await press(tester, 'Step 10 m north');
+        await press(tester, 'Step 10 m east');
+        expect(shownOffset(tester), const SquareOffset(10, 20));
+        expect(find.textContaining('20 m north and 10 m east'), findsOneWidget);
+
+        await press(tester, 'Step 10 m south');
+        await press(tester, 'Step 10 m west');
+        await press(tester, 'Step 10 m west');
+        expect(shownOffset(tester), const SquareOffset(-10, 10));
+        expect(find.textContaining('10 m north and 10 m west'), findsOneWidget);
+      });
+
+      testWidgets('replace the real position until Reset, which brings it back', (tester) async {
+        final offset = DebugLocationOffset();
+        final real = FakeMotionService();
+        await pumpApp(
+          tester,
+          debugOffset: offset,
+          motion: OffsetSquareMotionService(real, offset),
+        );
+        await tester.tap(find.text('Explore here'));
+        await tester.pumpAndSettle();
+
+        real.updates.add(const SquareOffset(5, 5));
+        await tester.pumpAndSettle();
+        expect(shownOffset(tester), const SquareOffset(5, 5));
+
+        await press(tester, 'Step 10 m north');
+        expect(shownOffset(tester), const SquareOffset(0, 10));
+
+        real.updates.add(const SquareOffset(40, 40));
+        await tester.pumpAndSettle();
+        expect(shownOffset(tester), const SquareOffset(0, 10));
+
+        await press(tester, 'Reset');
+        expect(shownOffset(tester), const SquareOffset(40, 40));
+      });
+
+      testWidgets('work when no real position is available', (tester) async {
+        final offset = DebugLocationOffset();
+        final real = FakeMotionService();
+        await pumpApp(
+          tester,
+          debugOffset: offset,
+          motion: OffsetSquareMotionService(real, offset),
+        );
+        await tester.tap(find.text('Explore here'));
+        await tester.pumpAndSettle();
+
+        await press(tester, 'Step 10 m east');
+        real.updates.addError(Exception('no position'));
+        await tester.pumpAndSettle();
+        await press(tester, 'Step 10 m east');
+        expect(shownOffset(tester), const SquareOffset(20, 0));
+      });
+
+      test('stop 30 m from the middle of the square', () {
+        final offset = DebugLocationOffset();
+        for (var i = 0; i < 8; i++) {
+          offset.step(north: 1);
+          offset.step(east: -1);
+        }
+        expect(offset.stepNorthMeters, 30);
+        expect(offset.stepEastMeters, -30);
+      });
+    });
+
+    testWidgets('release builds do not show the position text', (tester) async {
+      await pumpApp(tester, motion: FakeMotionService());
+      await tester.tap(find.text('Explore here'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('of the middle'), findsNothing);
+    });
+
+    testWidgets('stops reading the position in the background and resumes after', (tester) async {
+      final motion = FakeMotionService();
+      await pumpApp(tester, motion: motion);
+      await tester.tap(find.text('Explore here'));
+      await tester.pumpAndSettle();
+      expect(motion.updates.hasListener, isTrue);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      expect(motion.updates.hasListener, isFalse);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(motion.updates.hasListener, isTrue);
+    });
+
+    testWidgets('stays in the middle when the position is not available', (tester) async {
+      final motion = FakeMotionService();
+      await pumpApp(tester, motion: motion);
+      await tester.tap(find.text('Explore here'));
+      await tester.pumpAndSettle();
+
+      motion.updates.addError(Exception('no permission'));
+      await tester.pumpAndSettle();
+
+      expect(shownOffset(tester), SquareOffset.zero);
+      expect(find.byType(LookAroundView), findsOneWidget);
+    });
+
+    testWidgets('can be turned by dragging when there is no compass', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.text('Explore here'));
+      await tester.pumpAndSettle();
+      expect(find.text('Compass'), findsNothing);
+      final before = tester.widget<Text>(find.textContaining('Facing ')).data;
+
+      await tester.drag(lookAroundPaint().first, const Offset(-90, 0));
+      await tester.pump();
+
+      expect(tester.widget<Text>(find.textContaining('Facing ')).data, isNot(before));
     });
   });
 

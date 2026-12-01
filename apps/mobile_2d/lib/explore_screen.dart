@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'compass_service.dart';
 import 'debug_location_offset.dart';
 import 'location_service.dart';
+import 'look_around_view.dart';
 import 'scene.dart';
 import 'scene_client.dart';
+import 'scenery_painter.dart';
 import 'speech_service.dart';
+import 'square_motion.dart';
 import 'squares.dart';
 import 'walk_session.dart';
 import 'world_view.dart';
@@ -23,6 +27,8 @@ class ExploreScreen extends StatefulWidget {
     this.debugOffset,
     this.worldViewBuilder = drawnWorldViewBuilder,
     this.maxFetchesPerWalk = WalkSession.defaultMaxFetchesPerWalk,
+    this.compassService,
+    this.motionService,
   });
 
   final LocationService locationService;
@@ -38,6 +44,12 @@ class ExploreScreen extends StatefulWidget {
 
   /// Cost limit for automatic scene requests per walk-mode run.
   final int maxFetchesPerWalk;
+
+  /// Turns the look-around view with the phone. Null means dragging only.
+  final CompassService? compassService;
+
+  /// Moves you inside the look-around view as you walk. Null keeps you in the middle.
+  final SquareMotionService? motionService;
 
   @override
   State<ExploreScreen> createState() => _ExploreScreenState();
@@ -266,6 +278,9 @@ class _ExploreScreenState extends State<ExploreScreen>
     final theme = Theme.of(context);
     final scene = _scene;
     final debugOffset = widget.debugOffset;
+    final square = _currentSquare;
+    final lookAroundSetting =
+        square == null ? null : _session.sceneFor(square)?.setting;
 
     return Scaffold(
       appBar: AppBar(title: const Text('GeoStory')),
@@ -318,6 +333,19 @@ class _ExploreScreenState extends State<ExploreScreen>
                   ),
                 ),
               ),
+              if (square != null && lookAroundSetting != null) ...[
+                const SizedBox(height: 16),
+                Text('Look around', style: theme.textTheme.titleMedium),
+                const SizedBox(height: 8),
+                LookAroundView(
+                  setting: lookAroundSetting,
+                  seed: tileSeed(square.latCell, square.lonCell),
+                  timeOfDay: timeOfDayFor(widget.clock()),
+                  compass: widget.compassService,
+                  motion: widget.motionService,
+                  showOffset: debugOffset != null,
+                ),
+              ],
               const SizedBox(height: 16),
               if (_status == _Status.loading)
                 const Center(child: CircularProgressIndicator()),
@@ -385,6 +413,36 @@ class _ExploreScreenState extends State<ExploreScreen>
                         onPressed: () => setState(debugOffset.reset),
                         child: const Text('Reset'),
                       ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Debug: step inside the square '
+                  '(${debugOffset.stepNorthMeters.round()} m north, '
+                  '${debugOffset.stepEastMeters.round()} m east)',
+                  style: theme.textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton(
+                      onPressed: () => setState(() => debugOffset.step(north: 1)),
+                      child: const Text('Step 10 m north'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () => setState(() => debugOffset.step(east: 1)),
+                      child: const Text('Step 10 m east'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () => setState(() => debugOffset.step(north: -1)),
+                      child: const Text('Step 10 m south'),
+                    ),
+                    OutlinedButton(
+                      onPressed: () => setState(() => debugOffset.step(east: -1)),
+                      child: const Text('Step 10 m west'),
                     ),
                   ],
                 ),
