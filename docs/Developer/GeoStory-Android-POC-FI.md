@@ -308,6 +308,7 @@ Graafinen POC rakentuu edellä kuvatun painikepohjaisen POC:n päälle. Se lisä
 |---|---|
 | **Maisemanäkymä** | 5 x 5 -ruudukko ympärilläsi olevista pyöristetyistä ruuduista, piirretty sovelluksen sisällä. Pohjoinen on ylhäällä. Tutkimattomat ruudut ovat sumuisia ja pilvisiä. Käyty ruutu näyttää miljöönsä yksityiskohtaisen maiseman: järvenrantakylä mökkeineen ja laitureineen, mäntymetsä polkuineen, kivinen satama veneineen ja majakkoineen, tuulimyllyniitty kukkineen, näköalakukkula torneineen tai kylän tori suihkulähteineen ja kellotorneineen. Saman miljöön ruudut eroavat pienissä yksityiskohdissa, ja yksityiskohdat eivät muutu uudelleenpiirrossa. Oman ruutusi reuna on sininen ja siinä on merkki. |
 | **Taaksepäin katsominen** | Vedä karttaa nähdäksesi käymäsi ruudut. Kartta pysyy siinä, mihin sen vedät, ja **Recenter**-painike palauttaa sen omaan ruutuusi. Karttaa ei voi vetää kauemmas kuin yhden ruudun tutkittujen ruutujen ulkopuolelle. Kartan vetäminen ei vieritä sivua. Käydyt ruudut muistetaan vain tämän sovelluksen ajon ajan. |
+| **Katso ympärillesi** | Ensimmäisen persoonan näkymä nykyisestä ruudusta: taivas, kukkulat ja miljöön esineet. Se kääntyy puhelimen kompassin mukana tai vetämällä, ja esineet tulevat lähemmäs tai ohitse, kun kävelet ruudun sisällä (luku 12.7). |
 | **Kävelytila** | Kytkin pääkuvassa. Kun se on päällä, sovellus seuraa sijaintiasi (päivitys noin 20 metrin liikkeen välein). Kun astut ruutuun, jolle ei ole vielä kohtausta, sovellus hakee sen automaattisesti, näyttää sen ja lukee sen ääneen. |
 | **Tutki tästä (Explore here)** | Toimii edelleen kertapyyntönä nykyiselle paikallesi. |
 | **Ruutuun palaaminen** | Näyttää kohtauksen muistista ja lukee sen ääneen. Uutta pyyntöä ei tehdä. |
@@ -321,7 +322,9 @@ Ruutu on 0,001 astetta, eli noin 110 m pohjois-eteläsuunnassa ja noin 50 m itä
 - **Pyöristys ei muutu:** sijainti pyöristetään kolmeen desimaaliin puhelimessa ennen kuin mikään muu käyttää sitä, ja taustapalvelu pyöristää vielä uudelleen.
 - **Kävelyreittiä ei tallenneta eikä lähetetä.** Käydyt ruudut ovat vain muistissa ja katoavat, kun sovellus suljetaan.
 - **Ei karttalaattoja.** Maisema piirretään puhelimessa eikä se tarvitse verkkoyhteyttä, joten mikään kolmas osapuoli ei saa tietää, millä alueella olet.
-- **Vain debug-versiossa:** painikkeet "Move 150 m north" toimivat myös kävelytilassa. Jokainen painallus siirtää uuteen ruutuun, joten voit testata sisätiloissa. Julkaisuversiossa niitä ei ole.
+- **Kompassi:** ympärilläsi-näkymä käyttää kompassin suuntaa, joka ei ole sijainti. Sitä ei koskaan tallenneta eikä lähetetä, ja sitä luetaan vain, kun sovellus on auki.
+- **Sijainti ruudun sisällä:** jotta esineet liikkuvat kävellessäsi, ympärilläsi-näkymä lukee sijaintisi tiheämmin (noin 2 metrin välein) ja säilyttää vain sen, kuinka monta metriä olet ruudun keskeltä. Tämä tarkempi sijainti pysyy puhelimessa muistissa, ja sitä käytetään vain näkymän piirtämiseen. Sitä ei koskaan tallenneta, kirjata lokiin eikä lähetetä, sitä luetaan vain, kun näkymä on ruudulla ja sovellus on auki, eikä se tarvitse uutta lupaa.
+- **Vain debug-versiossa:** painikkeet "Move 150 m north" toimivat myös kävelytilassa. Jokainen painallus siirtää uuteen ruutuun, joten voit testata sisätiloissa. Neljä muuta painiketta, **Step 10 m north / east / south / west**, siirtää sinua 10 m nykyisen ruudun sisällä, joten voit testata ympärilläsi-näkymän liikettä sisällä (GPS on sisällä usein vain noin 100 m tarkka eikä näytä lyhyttä kävelyä). Voit mennä enintään 30 m ruudun keskeltä. Ensimmäisen askeleen jälkeen todellinen sijainti ruudun sisällä sivuutetaan; **Reset** antaa ohjauksen takaisin sille. Ympärilläsi-näkymän alla oleva debug-rivi näyttää, missä sovellus luulee sinun olevan. Julkaisuversiossa mitään näistä ei ole.
 
 ### 12.3 Taustapalvelun muutos
 
@@ -341,6 +344,11 @@ Tiedostot kansiossa `apps/mobile_2d/lib`:
 | `scene.dart` | Kohtauksen jäsennys, mukaan lukien miljöötunniste |
 | `scenery_painter.dart` | Piirtää maisemaruudut ja sumun, ruutukohtaisin pienin pysyvin vaihteluin |
 | `world_camera.dart` | Minne näkymä katsoo: seuraa sinua tai pysyy siinä, mihin sen vedit |
+| `compass_service.dart` | Laskee suunnan kiihtyvyys- ja magneettianturista ja tasoittaa sen |
+| `panorama.dart` | Ympärilläsi olevat esineet miljöölle ja ruudulle sekä suuntalaskenta |
+| `panorama_painter.dart` | Piirtää ensimmäisen persoonan näkymän taivaan, kukkulat, maan ja esineet |
+| `look_around_view.dart` | Katso ympärillesi -komponentti: kompassi, kävely, vetäminen ja taustakäsittely |
+| `square_motion.dart` | Missä seisot ruudun sisällä, metreinä keskeltä, sekä sen tasoitus |
 
 ### 12.5 Oikean kartan lisääminen myöhemmin
 
@@ -353,7 +361,7 @@ Näkymä piirtää maailmankuvansa `WorldViewBuilder`-funktion kautta, joka saa 
 
 1. Käynnistä taustapalvelu (luku 4, vaihe 8), kytke puhelin ja aja sovellus kuten aiemmin.
 2. Ulkona kytke **Walk mode** päälle, salli sijainti "vain sovellusta käytettäessä" ja kävele.
-3. Sisällä käytä debug-versiota ja **Move 150 m north** -painikkeita.
+3. Sisällä käytä debug-versiota, **Move 150 m north** -painiketta uusiin ruutuihin siirtymiseen ja **Step 10 m ...** -painikkeita liikkumiseen ruudun sisällä.
 
 | Testi | Odotettu tulos |
 |---|---|
@@ -365,3 +373,24 @@ Näkymä piirtää maailmankuvansa `WorldViewBuilder`-funktion kautta, joka saa 
 | Pysäytä taustapalvelu ja kävele uuteen ruutuun | Ystävällinen virhe; seuraava päivitys yrittää uudelleen |
 | Debug-versio: paina **Move 150 m north** kävelytilassa | Uusi ruutu ja uusi kohtaus |
 | Vedä karttaa usean ruudun käymisen jälkeen | Kartta liikkuu sormen mukana eikä sivu vieritä; **Recenter** ilmestyy ja palauttaa näkymän omaan ruutuusi |
+| Paina **Explore here** | Kartan alle ilmestyy **Look around** -näkymä, jossa on taivas, kukkulat ja ruudun miljöön esineet |
+| Pidä puhelinta pystyssä ja käänny hitaasti ympäri | Näkymä kääntyy mukanasi; teksti näyttää suunnan, esimerkiksi "Facing NE (45°)" |
+| Vedä Look around -näkymää sivusuunnassa | Näkymä kääntyy ja **Compass**-kytkin menee pois päältä; kytkimen kytkeminen päälle antaa ohjauksen takaisin kompassille |
+| Paina Koti-painiketta ja palaa takaisin | Kompassi ja sijainnin luku pysähtyvät, kun sovellus on piilossa, ja käynnistyvät uudelleen, kun palaat |
+| Käänny kohti jotakin näkymän esinettä ja kävele sitä kohti 20-30 m | Se kasvaa ja siirtyy alemmas ruudulla; ohi kävellessäsi se liukuu sivulle ja sitten pois näkyvistä |
+| Seiso paikallasi | Näkymä rauhoittuu. Muutaman metrin GPS-hyppäykset liikuttavat esineitä vain vähän |
+| Debug-versio: paina **Step 10 m north** kaksi tai kolme kertaa **Explore here** -painalluksen jälkeen | Edessä olevat esineet liukuvat lähemmäs ja kasvavat; näkymän alla oleva debug-rivi näyttää uuden sijainnin, esimerkiksi "20 m north and 0 m east" |
+| Debug-versio: paina **Step 10 m east** ja sitten **Step 10 m west** kahdesti | Esineet liukuvat sivulle ja takaisin; sijainti ei mene yli 30 m ruudun keskeltä |
+| Debug-versio: paina **Reset** | Askeleet nollataan ja todellista sijaintia käytetään taas |
+
+### 12.7 Ympärilläsi-näkymä
+
+Ympärilläsi-näkymä näyttää nykyisen ruudun sisältäpäin, ikään kuin seisoisit siinä, ja kääntyy, kun käännyt.
+
+- **Mitä näet:** ensimmäisen persoonan näkymä, jossa on vuorokaudenajan mukainen taivas (aamu, iltapäivä, ilta tai yö tähtineen ja kuineen), kukkuloita horisontissa ja ruudun miljöön esineitä: mökkejä ja järvi; mäntyjä ja polku; satama veneineen ja majakkoineen; tuulimyllyjä ja kukkia; näkötorneja; kylän tori taloineen, kellotorneineen ja suihkulähteineen. Esineet sijoitetaan ympärillesi ilmansuunnan ja etäisyyden mukaan, joten lähempänä olevat ovat suurempia ja alempana ruudulla. Tämä on 2,5D-piirros, ei oikea 3D-maailma.
+- **Kääntyminen:** näkymä seuraa puhelimen kompassia. Pidä puhelinta pystyssä kuin kameraa ja käänny ympäri. Jos kompassi on pois päältä tai ei ole käytettävissä, vedä näkymää sivusuunnassa. Vetäminen kytkee kompassin pois; **Compass**-kytkin kytkee sen takaisin.
+- **Sama ruutu, sama näkymä:** esineiden asettelu määräytyy ruudusta, joten se on sama aina kun palaat, ja eri seuraavassa ruudussa.
+- **Tietosuoja:** kompassin suunta ei ole sijainti. Sitä käytetään vain näkymän piirtämiseen, eikä sitä koskaan tallenneta eikä lähetetä. Kompassia luetaan vain, kun sovellus on auki, ja se pysähtyy, kun sovellus siirtyy taustalle. Uutta Android-lupaa ei tarvita.
+- **Uusi paketti:** `sensors_plus` (BSD-3-Clause-lisenssi) lukee kiihtyvyys- ja magneettianturia. Suunta lasketaan sovelluksessa, tiedostossa `compass_service.dart`.
+- **Kävely:** esineet ovat kiinteillä paikoilla ruudussa, enintään noin 50 m päässä sen keskeltä. Kun kävelet, sovellus laskee jokaisen esineen paikan siitä, missä seisot: edessä olevat esineet tulevat lähemmäs ja kasvavat, ja ohittamasi siirtyvät sivulle ja sitten taaksesi. Jokainen GPS-lukema siirtää sinua vain osan matkasta, mikä tasoittaa hyppäykset. Jos sijaintia ei saada, pysyt ruudun keskellä.
+- **Rajoitukset:** suunta on epätarkempi metallin tai magneettien lähellä ja joissakin rakennuksissa, ja puhelimen GPS on tarkka vain noin 5-10 m, joten esineet voivat ajelehtia hieman. Esineet ovat edelleen piirroksia kiinteillä paikoilla; asettelu vaihtuu, kun astut uuteen ruutuun. Oikea 3D ja AR kameralla on käsitelty [Unity-suunnitelmassa](../Architecture/GeoStory-Unity-Suunnitelma-FI.md).

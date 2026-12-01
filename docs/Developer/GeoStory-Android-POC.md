@@ -306,6 +306,7 @@ The graphical POC builds on the button-only POC above. It adds a drawn scenery v
 |---|---|
 | **Scenery view** | A 5 x 5 grid of the rounded squares around you, drawn inside the app. North is up. Unexplored squares are foggy with clouds. A visited square shows detailed scenery for its setting: a lakeside village with cottages and a dock, a pine forest with a trail, a stone harbour with boats and a lighthouse, a windmill meadow with flowers, a lookout hill with a tower, or a village square with a fountain and a clock tower. Tiles of the same setting differ in small details, and the details never change between redraws. Your square has a blue border and a marker. |
 | **Looking back** | Drag the map to look at squares you have visited. The map stays where you drag it, and a **Recenter** button brings it back to your square. You cannot drag further than one square beyond the squares you have explored. Dragging the map does not scroll the page. Visited squares are remembered for this app run only. |
+| **Look around** | A first-person view of the current square, with a sky, hills and objects for its setting. It turns with the phone's compass, or by dragging, and objects come closer or move past as you walk inside the square (section 12.7). |
 | **Walk mode** | A switch on the main screen. When it is on, the app follows your position (an update every 20 m or so of movement). When you enter a square that has no scene yet, it fetches one automatically, shows it and reads it aloud. |
 | **Explore here** | Still works as a one-off request for where you are now. |
 | **Revisiting a square** | Shows the scene from memory and reads it aloud. No new request is made. |
@@ -319,7 +320,9 @@ A square is 0.001 degrees, which is about 110 m north-south and about 50 m east-
 - **Rounding is unchanged:** positions are rounded to 3 decimals on the phone before anything else uses them, and the backend rounds again.
 - **No walk history is stored or sent.** Visited squares are kept in memory only and are gone when the app closes.
 - **No map tiles.** The scenery is drawn on the phone and needs no network, so no third party learns which area you are in.
-- **Debug builds only:** the "Move 150 m north" buttons also work in walk mode. Each press enters a new square, so you can test indoors. Release builds do not include them.
+- **Compass:** the look-around view uses the compass direction, which is not a location. It is never stored or sent, and it is read only while the app is open.
+- **Position inside the square:** to move the objects as you walk, the look-around view reads your position more often (about every 2 m) and keeps only how many metres you are from the middle of the square. This finer position stays on the phone, in memory, and is only used to draw the view. It is never stored, logged or sent, it is read only while the view is on screen and the app is open, and it needs no new permission.
+- **Debug builds only:** the "Move 150 m north" buttons also work in walk mode. Each press enters a new square, so you can test indoors. Four more buttons, **Step 10 m north / east / south / west**, move you 10 m inside the current square, so you can test the look-around movement indoors (GPS indoors is often only accurate to about 100 m and cannot show a short walk). You can go at most 30 m from the middle of the square. After the first step the real position inside the square is ignored; **Reset** gives control back to it. A debug line under the look-around view shows where the app thinks you are. Release builds do not include any of these.
 
 ### 12.3 Backend change
 
@@ -339,6 +342,11 @@ Files in `apps/mobile_2d/lib`:
 | `scene.dart` | Scene parsing, including the setting id |
 | `scenery_painter.dart` | Draws the scenery tiles and the fog, with small stable variations per square |
 | `world_camera.dart` | Where the view is looking: follows you, or stays where you dragged it |
+| `compass_service.dart` | Works out the heading from the accelerometer and magnetometer, and smooths it |
+| `panorama.dart` | The objects around you for a setting and square, and the direction maths |
+| `panorama_painter.dart` | Draws the sky, hills, ground and objects of the first-person view |
+| `look_around_view.dart` | The look-around widget: compass, walking, dragging and background handling |
+| `square_motion.dart` | Where you stand inside the square, in metres from its centre, and the smoothing of it |
 
 ### 12.5 Adding a real map later
 
@@ -351,7 +359,7 @@ The screen draws its world view through a `WorldViewBuilder` function, which rec
 
 1. Start the backend (section 4, step 8), then connect the phone and run the app as before.
 2. Outdoors, turn on **Walk mode**, allow location "while using the app", and walk.
-3. Indoors, use a debug build and the **Move 150 m north** buttons.
+3. Indoors, use a debug build, the **Move 150 m north** button to enter new squares, and the **Step 10 m ...** buttons to move inside a square.
 
 | Test | Expected |
 |---|---|
@@ -363,3 +371,24 @@ The screen draws its world view through a `WorldViewBuilder` function, which rec
 | Stop the backend, then walk to a new square | A friendly error; the next update retries |
 | Debug build: press **Move 150 m north** in walk mode | A new square and a new scene |
 | Drag the map after visiting several squares | The map moves with your finger and the page does not scroll; **Recenter** appears and returns the view to your square |
+| Press **Explore here** | A **Look around** view appears under the map, with a sky, hills and objects for the square's setting |
+| Hold the phone upright and turn around slowly | The view turns with you; the label shows the direction, for example "Facing NE (45°)" |
+| Drag the look-around view sideways | The view turns and the **Compass** switch goes off; switching it on gives control back to the compass |
+| Press the Home button, then return | The compass and the position reading stop while the app is hidden and start again when you return |
+| Face an object in the view and walk towards it for 20-30 m | It gets bigger and lower on the screen; walking past it makes it slide sideways and then out of view |
+| Stand still | The view settles. Small GPS jumps of a few metres move objects only a little |
+| Debug build: press **Step 10 m north** two or three times after **Explore here** | The objects ahead glide closer and get bigger; the debug line under the view shows the new position, for example "20 m north and 0 m east" |
+| Debug build: press **Step 10 m east**, then **Step 10 m west** twice | Objects slide sideways and back; the position never goes beyond 30 m from the middle |
+| Debug build: press **Reset** | The steps are cleared and the real position is used again |
+
+### 12.7 Look-around view
+
+The look-around view shows the current square from the inside, as if you were standing in it, and turns when you turn.
+
+- **What you see:** a first-person view with a sky that follows the time of day (morning, afternoon, evening, or night with stars and a moon), hills on the horizon, and objects for the square's setting: cottages and a lake; pine trees and a trail; a harbour with boats and a lighthouse; windmills and flowers; lookout towers; a village square with houses, a clock tower and a fountain. Objects are placed around you by compass direction and distance, so nearer ones are bigger and lower on the screen. This is a 2.5D drawing, not a real 3D world.
+- **Turning:** the view follows the phone's compass. Hold the phone upright, like a camera, and turn around. If the compass is off or not available, drag the view sideways. Dragging switches the compass off; the **Compass** switch turns it back on.
+- **Same square, same view:** the arrangement of objects comes from the square, so it is the same each time you return, and different in the next square.
+- **Privacy:** the compass direction is not a location. It is used only to draw the view, and it is never stored or sent. The compass is read only while the app is open and stops when the app goes to the background. No new Android permission is needed.
+- **New package:** `sensors_plus` (BSD-3-Clause licence) reads the accelerometer and magnetometer. The heading is worked out in the app, in `compass_service.dart`.
+- **Walking:** objects stand at fixed spots in the square, up to about 50 m from its centre. As you walk, the app works out where each object is from where you stand, so objects ahead get closer and bigger, and ones you pass move to the side and then behind you. Each GPS reading moves you only part of the way, which smooths out jumps. If the position is not available, you stay in the middle of the square.
+- **Limits:** the heading is less accurate near metal or magnets and in some buildings, and phone GPS is only accurate to about 5-10 m, so objects may drift a little. The objects are still drawings at fixed spots; the arrangement changes when you enter a new square. Real 3D, and AR with the camera, are covered in the [Unity plan](../Architecture/GeoStory-Unity-Plan.md).
