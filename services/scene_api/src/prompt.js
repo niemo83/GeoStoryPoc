@@ -1,6 +1,26 @@
-// Fixed prompt template (versioned). Only validated, rounded values are interpolated.
-// Changing the template means bumping PROMPT_VERSION so generated packs stay auditable.
-export const PROMPT_VERSION = "scene-v1";
+// Fixed prompt template (versioned). Only validated, rounded values and items from the
+// fixed SETTINGS list are interpolated; no user text enters the prompt.
+// Changing the template or the list means bumping PROMPT_VERSION so generated packs stay auditable.
+export const PROMPT_VERSION = "scene-v2";
+
+// Story settings, all family-friendly and generic (no real places or brands).
+export const SETTINGS = [
+  "a mysterious lakeside village",
+  "a quiet pine forest with winding trails",
+  "an old stone harbour with small fishing boats",
+  "a sunny meadow with a creaky windmill",
+  "a hilltop with an old lookout tower",
+  "a cosy village square with a clock tower",
+];
+
+// Picks the setting for a rounded position. The same square always gets the same
+// setting, and squares next to each other (north or east) always get different ones.
+export function settingFor(lat, lon) {
+  const latCell = Math.round(lat * 1000);
+  const lonCell = Math.round(lon * 1000);
+  const index = (((latCell * 5 + lonCell) % SETTINGS.length) + SETTINGS.length) % SETTINGS.length;
+  return SETTINGS[index];
+}
 
 export function buildMessages({ lat, lon, lang, timeOfDay }) {
   return [
@@ -13,7 +33,7 @@ Never mention real people, brands, or addresses. No violence or scary content.`,
     },
     {
       role: "user",
-      content: `Theme: a mysterious lakeside village.
+      content: `Theme: ${settingFor(lat, lon)}.
 Time of day: ${timeOfDay}.
 Area code: ${lat},${lon}.
 Write the scene.`,
