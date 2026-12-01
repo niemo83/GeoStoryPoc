@@ -306,7 +306,8 @@ Graafinen POC rakentuu edellä kuvatun painikepohjaisen POC:n päälle. Se lisä
 
 | Ominaisuus | Toiminta |
 |---|---|
-| **Maisemanäkymä** | 5 x 5 -ruudukko ympärilläsi olevista pyöristetyistä ruuduista, piirretty sovelluksen sisällä. Pohjoinen on ylhäällä. Tutkimattomat ruudut ovat sumuisia. Käyty ruutu näyttää miljöönsä maiseman: järvenrantakylä, mäntymetsä, kivinen satama, tuulimyllyniitty, näköalakukkula tai kylän tori. Oman ruutusi reuna on sininen ja siinä on merkki. |
+| **Maisemanäkymä** | 5 x 5 -ruudukko ympärilläsi olevista pyöristetyistä ruuduista, piirretty sovelluksen sisällä. Pohjoinen on ylhäällä. Tutkimattomat ruudut ovat sumuisia ja pilvisiä. Käyty ruutu näyttää miljöönsä yksityiskohtaisen maiseman: järvenrantakylä mökkeineen ja laitureineen, mäntymetsä polkuineen, kivinen satama veneineen ja majakkoineen, tuulimyllyniitty kukkineen, näköalakukkula torneineen tai kylän tori suihkulähteineen ja kellotorneineen. Saman miljöön ruudut eroavat pienissä yksityiskohdissa, ja yksityiskohdat eivät muutu uudelleenpiirrossa. Oman ruutusi reuna on sininen ja siinä on merkki. |
+| **Taaksepäin katsominen** | Vedä karttaa nähdäksesi käymäsi ruudut. Kartta pysyy siinä, mihin sen vedät, ja **Recenter**-painike palauttaa sen omaan ruutuusi. Karttaa ei voi vetää kauemmas kuin yhden ruudun tutkittujen ruutujen ulkopuolelle. Kartan vetäminen ei vieritä sivua. Käydyt ruudut muistetaan vain tämän sovelluksen ajon ajan. |
 | **Kävelytila** | Kytkin pääkuvassa. Kun se on päällä, sovellus seuraa sijaintiasi (päivitys noin 20 metrin liikkeen välein). Kun astut ruutuun, jolle ei ole vielä kohtausta, sovellus hakee sen automaattisesti, näyttää sen ja lukee sen ääneen. |
 | **Tutki tästä (Explore here)** | Toimii edelleen kertapyyntönä nykyiselle paikallesi. |
 | **Ruutuun palaaminen** | Näyttää kohtauksen muistista ja lukee sen ääneen. Uutta pyyntöä ei tehdä. |
@@ -338,6 +339,8 @@ Tiedostot kansiossa `apps/mobile_2d/lib`:
 | `walk_session.dart` | Käydyt ruudut ja pyyntöraja, vain muistissa |
 | `location_service.dart` | Lisää pyöristettyjen sijaintipäivitysten virran, kun sovellus on auki |
 | `scene.dart` | Kohtauksen jäsennys, mukaan lukien miljöötunniste |
+| `scenery_painter.dart` | Piirtää maisemaruudut ja sumun, ruutukohtaisin pienin pysyvin vaihteluin |
+| `world_camera.dart` | Minne näkymä katsoo: seuraa sinua tai pysyy siinä, mihin sen vedit |
 
 ### 12.5 Oikean kartan lisääminen myöhemmin
 
@@ -361,3 +364,4 @@ Näkymä piirtää maailmankuvansa `WorldViewBuilder`-funktion kautta, joka saa 
 | Astu yli 20 uuteen ruutuun yhdellä ajolla | Viesti kertoo, että kävelyraja on täynnä |
 | Pysäytä taustapalvelu ja kävele uuteen ruutuun | Ystävällinen virhe; seuraava päivitys yrittää uudelleen |
 | Debug-versio: paina **Move 150 m north** kävelytilassa | Uusi ruutu ja uusi kohtaus |
+| Vedä karttaa usean ruudun käymisen jälkeen | Kartta liikkuu sormen mukana eikä sivu vieritä; **Recenter** ilmestyy ja palauttaa näkymän omaan ruutuusi |

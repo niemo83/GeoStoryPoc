@@ -304,7 +304,8 @@ The graphical POC builds on the button-only POC above. It adds a drawn scenery v
 
 | Feature | Behaviour |
 |---|---|
-| **Scenery view** | A 5 x 5 grid of the rounded squares around you, drawn inside the app. North is up. Unexplored squares are foggy. A visited square shows scenery for its setting: lakeside village, pine forest, stone harbour, windmill meadow, lookout hill or village square. Your square has a blue border and a marker. |
+| **Scenery view** | A 5 x 5 grid of the rounded squares around you, drawn inside the app. North is up. Unexplored squares are foggy with clouds. A visited square shows detailed scenery for its setting: a lakeside village with cottages and a dock, a pine forest with a trail, a stone harbour with boats and a lighthouse, a windmill meadow with flowers, a lookout hill with a tower, or a village square with a fountain and a clock tower. Tiles of the same setting differ in small details, and the details never change between redraws. Your square has a blue border and a marker. |
+| **Looking back** | Drag the map to look at squares you have visited. The map stays where you drag it, and a **Recenter** button brings it back to your square. You cannot drag further than one square beyond the squares you have explored. Dragging the map does not scroll the page. Visited squares are remembered for this app run only. |
 | **Walk mode** | A switch on the main screen. When it is on, the app follows your position (an update every 20 m or so of movement). When you enter a square that has no scene yet, it fetches one automatically, shows it and reads it aloud. |
 | **Explore here** | Still works as a one-off request for where you are now. |
 | **Revisiting a square** | Shows the scene from memory and reads it aloud. No new request is made. |
@@ -336,6 +337,8 @@ Files in `apps/mobile_2d/lib`:
 | `walk_session.dart` | Visited squares and the request limit, kept in memory only |
 | `location_service.dart` | Adds a stream of rounded position updates, while the app is open |
 | `scene.dart` | Scene parsing, including the setting id |
+| `scenery_painter.dart` | Draws the scenery tiles and the fog, with small stable variations per square |
+| `world_camera.dart` | Where the view is looking: follows you, or stays where you dragged it |
 
 ### 12.5 Adding a real map later
 
@@ -359,3 +362,4 @@ The screen draws its world view through a `WorldViewBuilder` function, which rec
 | Enter more than 20 new squares in one run | A message says the walk limit is reached |
 | Stop the backend, then walk to a new square | A friendly error; the next update retries |
 | Debug build: press **Move 150 m north** in walk mode | A new square and a new scene |
+| Drag the map after visiting several squares | The map moves with your finger and the page does not scroll; **Recenter** appears and returns the view to your square |
