@@ -39,7 +39,7 @@ The Flutter app already has a drawn map and a 2.5D look-around view. A real 3D w
 | Phase | Goal | Done when |
 |---|---|---|
 | **0. Decide** | The owner answers the questions in section 9 and approves the dependencies in section 7. | The answers are written down. |
-| **1. Spike** | A Unity project builds and runs on the test phone. It shows one hard-coded 3D setting (the lakeside village, simple low-poly) and turns with the phone's direction. | It runs on a real phone at a steady frame rate. |
+| **1. Spike** | A Unity project builds and runs on the test phone. It shows one hard-coded 3D setting (the lakeside village, simple low-poly) and turns with the phone's direction. The detailed plan is in the [spike plan](GeoStory-Unity-Spike-Plan.md). | It runs on a real phone at a steady frame rate. |
 | **2. Scene API** | The app sends the rounded position, language and time of day, shows the title and text, and speaks it. There is one set of objects for each of the six settings. | A walk-through of all six settings works against the real backend. |
 | **3. Walk mode** | The same behaviour as the Flutter app: a new scene when you enter a new square, the 20-request limit per run, and memory of visited squares. | The test table in the POC guide passes in Unity. |
 | **4. AR** | A camera view with objects placed in it. | The privacy review for the camera is done first (see section 6). |

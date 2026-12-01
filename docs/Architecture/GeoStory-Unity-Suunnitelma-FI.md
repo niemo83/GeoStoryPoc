@@ -39,7 +39,7 @@ Flutter-sovelluksessa on jo piirretty kartta ja 2,5D-ympärilläsi-näkymä. Oik
 | Vaihe | Tavoite | Valmis, kun |
 |---|---|---|
 | **0. Päätökset** | Omistaja vastaa luvun 9 kysymyksiin ja hyväksyy luvun 7 riippuvuudet. | Vastaukset on kirjattu. |
-| **1. Kokeilu** | Unity-projekti rakentuu ja toimii testipuhelimessa. Se näyttää yhden kovakoodatun 3D-miljöön (järvenrantakylä, yksinkertainen low-poly) ja kääntyy puhelimen suunnan mukana. | Se toimii oikeassa puhelimessa tasaisella ruudunpäivityksellä. |
+| **1. Kokeilu** | Unity-projekti rakentuu ja toimii testipuhelimessa. Se näyttää yhden kovakoodatun 3D-miljöön (järvenrantakylä, yksinkertainen low-poly) ja kääntyy puhelimen suunnan mukana. Yksityiskohtainen suunnitelma on [kokeilusuunnitelmassa](GeoStory-Unity-Spike-Suunnitelma-FI.md). | Se toimii oikeassa puhelimessa tasaisella ruudunpäivityksellä. |
 | **2. Kohtaus-API** | Sovellus lähettää pyöristetyn sijainnin, kielen ja vuorokaudenajan, näyttää otsikon ja tekstin sekä lukee sen ääneen. Jokaiselle kuudelle miljöölle on oma esinejoukko. | Kaikkien kuuden miljöön läpikäynti toimii oikeaa taustapalvelua vastaan. |
 | **3. Kävelytila** | Sama toiminta kuin Flutter-sovelluksessa: uusi kohtaus uuteen ruutuun astuttaessa, 20 pyynnön raja ajoa kohti ja käytyjen ruutujen muisti. | POC-oppaan testitaulukko menee läpi Unityssa. |
 | **4. AR** | Kameranäkymä, johon esineet on sijoitettu. | Kameran tietosuojatarkastus on tehty ensin (ks. luku 6). |
