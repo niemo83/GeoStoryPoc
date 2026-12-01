@@ -9,8 +9,10 @@ import 'package:mobile_2d/location_service.dart';
 import 'package:mobile_2d/scene.dart';
 import 'package:mobile_2d/scene_client.dart';
 import 'package:mobile_2d/speech_service.dart';
+import 'package:mobile_2d/scenery_painter.dart';
 import 'package:mobile_2d/squares.dart';
 import 'package:mobile_2d/walk_session.dart';
+import 'package:mobile_2d/world_camera.dart';
 import 'package:mobile_2d/world_view.dart';
 
 RoundedPosition at(double lat, double lon) => RoundedPosition.fromRaw(lat, lon);
@@ -555,7 +557,134 @@ void main() {
     });
   });
 
+  group('world camera', () {
+    const here = SquareId(100, 200);
+    const known = [SquareId(100, 200), SquareId(101, 200), SquareId(100, 201)];
+
+    test('follows the current square by default', () {
+      const camera = WorldCamera.following();
+
+      expect(camera.following, isTrue);
+      expect(camera.latCenter(here), 100);
+      expect(camera.lonCenter(here), 200);
+    });
+
+    test('dragging the map right moves the view west, dragging down moves it north', () {
+      final camera = const WorldCamera.following().panned(
+        current: here,
+        dxCells: 0.5,
+        dyCells: 0.25,
+        known: known,
+      );
+
+      expect(camera.following, isFalse);
+      expect(camera.lonCenter(here), 199.5);
+      expect(camera.latCenter(here), 100.25);
+    });
+
+    test('stays where it was dragged when the current square changes', () {
+      final camera = const WorldCamera.following().panned(
+        current: here,
+        dxCells: 0.5,
+        dyCells: 0,
+        known: known,
+      );
+
+      expect(camera.lonCenter(const SquareId(100, 201)), 199.5);
+    });
+
+    test('cannot be dragged further than one square outside the explored squares', () {
+      final camera = const WorldCamera.following().panned(
+        current: here,
+        dxCells: -50,
+        dyCells: -50,
+        known: known,
+      );
+
+      expect(camera.lonCenter(here), 202);
+      expect(camera.latCenter(here), 99);
+    });
+
+    test('recentering follows the current square again', () {
+      final camera = const WorldCamera.following()
+          .panned(current: here, dxCells: 1, dyCells: 1, known: known)
+          .recentered();
+
+      expect(camera.following, isTrue);
+      expect(camera.lonCenter(here), 200);
+    });
+  });
+
+  group('tile variation', () {
+    test('a square always gets the same seed, and neighbouring squares differ', () {
+      expect(tileSeed(61123, 25457), tileSeed(61123, 25457));
+      expect(tileSeed(61124, 25457), isNot(tileSeed(61123, 25457)));
+      expect(tileSeed(61123, 25458), isNot(tileSeed(61123, 25457)));
+    });
+  });
+
   group('scenery view', () {
+    const scene = Scene(
+      title: 'T',
+      text: 'One. Two.',
+      mood: 'calm',
+      setting: SceneSetting.pineForest,
+    );
+    final visited = {
+      const SquareId(100, 200): scene,
+      const SquareId(100, 201): scene,
+      const SquareId(101, 200): scene,
+    };
+
+    Future<void> pumpMap(WidgetTester tester, {bool inScrollView = false}) async {
+      tester.view.physicalSize = const Size(400, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final map = DrawnWorldView(
+        state: WorldState(current: const SquareId(100, 200), visited: visited),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: inScrollView
+                ? SingleChildScrollView(
+                    child: Column(children: [map, const SizedBox(height: 2000)]),
+                  )
+                : Center(child: SizedBox(width: 300, child: map)),
+          ),
+        ),
+      );
+    }
+
+    Finder mapPaint() => find.descendant(
+      of: find.byType(DrawnWorldView),
+      matching: find.byType(CustomPaint),
+    );
+
+    testWidgets('dragging the map shows Recenter, and Recenter brings the view back', (tester) async {
+      await pumpMap(tester);
+      expect(find.text('Recenter'), findsNothing);
+
+      await tester.drag(mapPaint().first, const Offset(-70, 0));
+      await tester.pump();
+      expect(find.text('Recenter'), findsOneWidget);
+
+      await tester.tap(find.text('Recenter'));
+      await tester.pump();
+      expect(find.text('Recenter'), findsNothing);
+    });
+
+    testWidgets('dragging the map does not scroll the page behind it', (tester) async {
+      await pumpMap(tester, inScrollView: true);
+
+      await tester.drag(mapPaint().first, const Offset(0, -150));
+      await tester.pump();
+
+      final scrollable = tester.state<ScrollableState>(find.byType(Scrollable));
+      expect(scrollable.position.pixels, 0);
+      expect(find.text('Recenter'), findsOneWidget);
+    });
+
     testWidgets('draws every setting without errors', (tester) async {
       var column = 25457;
       final visited = {
@@ -589,7 +718,14 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
-            body: DrawnWorldView(state: WorldState(current: null, visited: {})),
+            body: Center(
+              child: SizedBox(
+                width: 280,
+                child: DrawnWorldView(
+                  state: WorldState(current: null, visited: {}),
+                ),
+              ),
+            ),
           ),
         ),
       );
