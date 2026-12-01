@@ -90,7 +90,7 @@ On the phone, enable **Developer options → USB debugging** (tap *Build number*
 | AI provider | OpenAI API for speed; move to Azure OpenAI later |
 | Scene language | English first, then add Finnish (a language parameter in the prompt) |
 | Test device | Physical phone |
-| Theme of the story | Pick one short theme, for example "a mysterious lakeside village" |
+| Theme of the story | The scene setting is picked from a fixed list of six settings (see section 5), based on the rounded position |
 
 ---
 
@@ -182,11 +182,22 @@ Output ONLY JSON: {"title": string, "text": string, "mood": string}.
 Never mention real people, brands, or addresses. No violence or scary content.
 
 User:
-Theme: a mysterious lakeside village.
+Theme: {setting}.
 Time of day: {timeOfDay}.
 Area code: {roundedLat},{roundedLon}.
 Write the scene.
 ```
+
+`{setting}` comes from a fixed list (prompt version `scene-v2`), so no user text enters the prompt:
+
+1. a mysterious lakeside village
+2. a quiet pine forest with winding trails
+3. an old stone harbour with small fishing boats
+4. a sunny meadow with a creaky windmill
+5. a hilltop with an old lookout tower
+6. a cosy village square with a clock tower
+
+The setting is chosen from the rounded position. The same square always gets the same setting, and squares next to each other (north or east) always get different ones, so moving about 100 m changes the setting.
 
 The same rounded coordinates should give the same kind of scene, so a simple in-memory cache keyed by the rounded coordinates, language and time of day saves cost and speeds up repeat requests.
 

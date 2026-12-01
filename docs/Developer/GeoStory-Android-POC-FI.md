@@ -90,7 +90,7 @@ Ota puhelimessa käyttöön **Kehittäjävaihtoehdot → USB-virheenkorjaus** (n
 | Tekoälypalvelu | OpenAI API nopeuden vuoksi; siirtyminen Azure OpenAI:hin myöhemmin |
 | Kohtauksen kieli | Ensin englanti, sitten suomi (kielivalinta kehotteen parametrina) |
 | Testilaite | Fyysinen puhelin |
-| Tarinan teema | Valitse yksi lyhyt teema, esimerkiksi "salaperäinen järvenrantakylä" |
+| Tarinan teema | Kohtauksen miljöö valitaan kiinteästä kuuden miljöön listasta (ks. luku 5) pyöristetyn sijainnin perusteella |
 
 ---
 
@@ -182,11 +182,22 @@ Output ONLY JSON: {"title": string, "text": string, "mood": string}.
 Never mention real people, brands, or addresses. No violence or scary content.
 
 User:
-Theme: a mysterious lakeside village.
+Theme: {setting}.
 Time of day: {timeOfDay}.
 Area code: {roundedLat},{roundedLon}.
 Write the scene.
 ```
+
+`{setting}` tulee kiinteästä listasta (kehotteen versio `scene-v2`), joten kehotteeseen ei päädy käyttäjän tekstiä. Lista on tarkoituksella englanniksi, koska se on osa kehotepohjaa:
+
+1. a mysterious lakeside village
+2. a quiet pine forest with winding trails
+3. an old stone harbour with small fishing boats
+4. a sunny meadow with a creaky windmill
+5. a hilltop with an old lookout tower
+6. a cosy village square with a clock tower
+
+Miljöö valitaan pyöristetystä sijainnista. Sama ruutu saa aina saman miljöön, ja vierekkäiset ruudut (pohjoiseen tai itään) saavat aina eri miljöön, joten noin 100 metrin siirtyminen vaihtaa miljöön.
 
 Samoilla pyöristetyillä koordinaateilla pitäisi syntyä samankaltainen kohtaus, joten yksinkertainen muistinvarainen välimuisti (avaimena pyöristetyt koordinaatit, kieli ja vuorokaudenaika) säästää kustannuksia ja nopeuttaa toistuvia pyyntöjä.
 
