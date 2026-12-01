@@ -5,6 +5,7 @@ import { createCache } from "../src/cache.js";
 import { createLogger } from "../src/logger.js";
 import { createOpenAiClient } from "../src/aiClient.js";
 import { parseSceneRequest } from "../src/validate.js";
+import { settingFor } from "../src/prompt.js";
 
 const request = parseSceneRequest({ lat: 61.12345, lon: 25.45678, lang: "en", timeOfDay: "evening" });
 const goodScene = {
@@ -27,7 +28,25 @@ test("returns the AI scene when its output is valid", async () => {
   });
   const result = await getScene(request);
   assert.equal(result.source, "ai");
-  assert.deepEqual(result.scene, goodScene);
+  assert.deepEqual(result.scene, { ...goodScene, setting: settingFor(request.lat, request.lon).id });
+});
+
+test("every scene carries the setting id for the position: AI, cached and fallback", async () => {
+  const expected = settingFor(request.lat, request.lon).id;
+  const { logger } = captureLogger();
+
+  const working = createSceneService({ generate: async () => goodScene, cache: createCache(), logger });
+  assert.equal((await working(request)).scene.setting, expected);
+  assert.equal((await working(request)).scene.setting, expected);
+
+  const failing = createSceneService({
+    generate: async () => ({ title: "bad" }),
+    cache: createCache(),
+    logger,
+  });
+  const fallback = await failing(request);
+  assert.equal(fallback.source, "fallback");
+  assert.equal(fallback.scene.setting, expected);
 });
 
 test("returns the fallback scene when AI output is invalid", async () => {

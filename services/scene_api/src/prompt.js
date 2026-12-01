@@ -4,13 +4,14 @@
 export const PROMPT_VERSION = "scene-v2";
 
 // Story settings, all family-friendly and generic (no real places or brands).
+// The id is returned to the app so it can draw matching scenery; the description goes into the prompt.
 export const SETTINGS = [
-  "a mysterious lakeside village",
-  "a quiet pine forest with winding trails",
-  "an old stone harbour with small fishing boats",
-  "a sunny meadow with a creaky windmill",
-  "a hilltop with an old lookout tower",
-  "a cosy village square with a clock tower",
+  { id: "lakeside_village", description: "a mysterious lakeside village" },
+  { id: "pine_forest", description: "a quiet pine forest with winding trails" },
+  { id: "stone_harbour", description: "an old stone harbour with small fishing boats" },
+  { id: "windmill_meadow", description: "a sunny meadow with a creaky windmill" },
+  { id: "lookout_hill", description: "a hilltop with an old lookout tower" },
+  { id: "village_square", description: "a cosy village square with a clock tower" },
 ];
 
 // Picks the setting for a rounded position. The same square always gets the same
@@ -33,7 +34,7 @@ Never mention real people, brands, or addresses. No violence or scary content.`,
     },
     {
       role: "user",
-      content: `Theme: ${settingFor(lat, lon)}.
+      content: `Theme: ${settingFor(lat, lon).description}.
 Time of day: ${timeOfDay}.
 Area code: ${lat},${lon}.
 Write the scene.`,
