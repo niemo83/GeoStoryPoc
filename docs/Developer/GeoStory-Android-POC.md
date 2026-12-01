@@ -117,7 +117,7 @@ On the phone, enable **Developer options → USB debugging** (tap *Build number*
    ```
    flutter devices
    ```
-4. **Create the AI key** with your chosen provider and store it in an environment variable or an `.env` file that is listed in `.gitignore`. Never put the key in the app, in code, or in a file that Git tracks. The variable name depends on your provider (OpenAI is used as the example here).
+4. **Create the AI key** with your chosen provider and store it in an environment variable or in `services/scene-api/.env`, which is excluded by the repository-root `.gitignore`. Never put the key in the app, in code, or in a file that Git tracks. The variable name depends on your provider (OpenAI is used as the example here).
    - **Temporary** (current PowerShell window only): `$env:OPENAI_API_KEY = "<your-api-key>"`
    - **Permanent** for your Windows account: open *Edit environment variables for your account*, click **New** under *User variables*, enter the name `OPENAI_API_KEY` and paste the key as the value. Restart VS Code afterwards.
 5. **Create the project skeleton:**
@@ -221,7 +221,7 @@ geostory-poc/
 ├─ services/
 │  └─ scene-api/          # Node.js backend
 │     ├─ server.js
-│     ├─ .env             # NOT committed (AI key)
+│     ├─ .env             # services/scene-api/.env; NOT committed (AI key)
 │     └─ package.json
 ├─ .gitignore             # include .env, node_modules, build outputs
 └─ README.md

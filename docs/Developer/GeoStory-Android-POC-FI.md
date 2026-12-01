@@ -117,7 +117,7 @@ Ota puhelimessa käyttöön **Kehittäjävaihtoehdot → USB-virheenkorjaus** (n
    ```
    flutter devices
    ```
-4. **Luo tekoälyavain** valitsemallasi palvelulla ja tallenna se ympäristömuuttujaan tai `.env`-tiedostoon, joka on listattu `.gitignore`-tiedostossa. Avainta ei saa koskaan laittaa sovellukseen, koodiin tai tiedostoon, jonka Git seuraa. Muuttujan nimi riippuu palveluntarjoajasta (esimerkissä käytetään OpenAI:ta).
+4. **Luo tekoälyavain** valitsemallasi palvelulla ja tallenna se ympäristömuuttujaan tai tiedostoon `services/scene-api/.env`, jonka projektin juuren `.gitignore` jättää versionhallinnan ulkopuolelle. Avainta ei saa koskaan laittaa sovellukseen, koodiin tai tiedostoon, jonka Git seuraa. Muuttujan nimi riippuu palveluntarjoajasta (esimerkissä käytetään OpenAI:ta).
    - **Väliaikaisesti** (vain nykyinen PowerShell-ikkuna): `$env:OPENAI_API_KEY = "<oma-avain>"`
    - **Pysyvästi** Windows-tilillesi: avaa *Muokkaa oman tilin ympäristömuuttujia*, valitse *Käyttäjän muuttujat* -kohdasta **Uusi**, anna nimeksi `OPENAI_API_KEY` ja liitä avain arvoksi. Käynnistä VS Code sen jälkeen uudelleen.
 5. **Luo projektin runko:**
@@ -221,7 +221,7 @@ geostory-poc/
 ├─ services/
 │  └─ scene-api/          # Node.js-taustapalvelu
 │     ├─ server.js
-│     ├─ .env             # EI versionhallintaan (tekoälyavain)
+│     ├─ .env             # services/scene-api/.env; EI versionhallintaan (tekoälyavain)
 │     └─ package.json
 ├─ .gitignore             # sisällytä .env, node_modules, build-tulosteet
 └─ README.md
