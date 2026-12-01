@@ -97,17 +97,30 @@ On the phone, enable **Developer options → USB debugging** (tap *Build number*
 ## 4. Setup steps
 
 1. **Install** Android Studio, then open it once and let it download the Android SDK. In *Settings → Languages & Frameworks → Android SDK*, ensure an SDK Platform and *Command-line Tools* are installed.
-2. **Install Flutter** and run:
-   ```
-   flutter doctor
-   flutter doctor --android-licenses
-   ```
-   All Android items should be green.
+2. **Install the Flutter SDK (Windows):**
+   1. Download the Flutter SDK zip file from https://docs.flutter.dev/install/manual.
+   2. Extract it to a folder whose path has no spaces or special characters, for example `C:\src\flutter`. Don't use `C:\Program Files`, because Flutter needs write access to its own folder.
+   3. Add the `bin` folder to your user `PATH` environment variable:
+      1. Press **Win**, type `environment variables`, and open **Edit environment variables for your account**.
+      2. Under *User variables*, select **Path**, then click **Edit → New**.
+      3. Enter `C:\src\flutter\bin` (or your own folder path), then click OK on all windows.
+   4. Restart VS Code and any open terminals, so they load the new `PATH`.
+   5. In a new terminal, check the installation:
+      ```
+      flutter --version
+      flutter doctor
+      flutter doctor --android-licenses
+      ```
+   All Android items should be green. If `flutter` is not recognized, the `PATH` entry is missing or the terminal was opened before you changed it.
+
+   On macOS or Linux, follow the manual install guide and add the `bin` folder to your shell profile, for example `export PATH="$PATH:$HOME/development/flutter/bin"` in `~/.zshrc` or `~/.bashrc`.
 3. **Connect the phone** via USB, accept the debugging prompt, and verify:
    ```
    flutter devices
    ```
-4. **Create the AI key** with your chosen provider and store it in an environment variable or an `.env` file that is listed in `.gitignore`.
+4. **Create the AI key** with your chosen provider and store it in an environment variable or an `.env` file that is listed in `.gitignore`. Never put the key in the app, in code, or in a file that Git tracks. The variable name depends on your provider (OpenAI is used as the example here).
+   - **Temporary** (current PowerShell window only): `$env:OPENAI_API_KEY = "<your-api-key>"`
+   - **Permanent** for your Windows account: open *Edit environment variables for your account*, click **New** under *User variables*, enter the name `OPENAI_API_KEY` and paste the key as the value. Restart VS Code afterwards.
 5. **Create the project skeleton:**
    ```
    mkdir geostory-poc
@@ -236,6 +249,7 @@ geostory-poc/
 
 | Problem | Likely cause and fix |
 |---|---|
+| `flutter` is not recognized in the terminal | The Flutter `bin` folder is missing from `PATH` (step 2). Add it, then restart VS Code |
 | `flutter doctor` shows Android license problems | Run `flutter doctor --android-licenses` and accept all |
 | Phone not listed in `flutter devices` | Use a data-capable USB cable, enable USB debugging, accept the RSA prompt, set USB mode to "File transfer" |
 | App can't reach the backend | Check the URL from the table in section 6, check the firewall, and confirm `usesCleartextTraffic` is set for development |

@@ -97,17 +97,30 @@ Ota puhelimessa käyttöön **Kehittäjävaihtoehdot → USB-virheenkorjaus** (n
 ## 4. Asennusvaiheet
 
 1. **Asenna** Android Studio, avaa se kerran ja anna sen ladata Android SDK. Varmista kohdassa *Settings → Languages & Frameworks → Android SDK*, että SDK Platform ja *Command-line Tools* on asennettu.
-2. **Asenna Flutter** ja aja:
-   ```
-   flutter doctor
-   flutter doctor --android-licenses
-   ```
-   Kaikkien Android-kohtien pitäisi olla vihreitä.
+2. **Asenna Flutter SDK (Windows):**
+   1. Lataa Flutter SDK -zip-tiedosto osoitteesta https://docs.flutter.dev/install/manual.
+   2. Pura se kansioon, jonka polussa ei ole välilyöntejä tai erikoismerkkejä, esimerkiksi `C:\src\flutter`. Älä käytä `C:\Program Files` -kansiota, koska Flutter tarvitsee kirjoitusoikeuden omaan kansioonsa.
+   3. Lisää `bin`-kansio käyttäjäsi `PATH`-ympäristömuuttujaan:
+      1. Paina **Win**-näppäintä, kirjoita `ympäristömuuttujat` ja avaa **Muokkaa oman tilin ympäristömuuttujia**.
+      2. Valitse kohdasta *Käyttäjän muuttujat* **Path** ja valitse **Muokkaa → Uusi**.
+      3. Kirjoita `C:\src\flutter\bin` (tai oma kansiopolkusi) ja vahvista kaikki ikkunat OK-painikkeella.
+   4. Käynnistä VS Code ja kaikki avoimet terminaalit uudelleen, jotta ne lataavat uuden `PATH`-muuttujan.
+   5. Tarkista asennus uudessa terminaalissa:
+      ```
+      flutter --version
+      flutter doctor
+      flutter doctor --android-licenses
+      ```
+   Kaikkien Android-kohtien pitäisi olla vihreitä. Jos `flutter` ei tunnistu, `PATH`-merkintä puuttuu tai terminaali avattiin ennen muutosta.
+
+   macOS:lla tai Linuxilla seuraa manuaalista asennusohjetta ja lisää `bin`-kansio shell-profiiliisi, esimerkiksi `export PATH="$PATH:$HOME/development/flutter/bin"` tiedostoon `~/.zshrc` tai `~/.bashrc`.
 3. **Kytke puhelin** USB:llä, hyväksy virheenkorjauskehote ja varmista:
    ```
    flutter devices
    ```
-4. **Luo tekoälyavain** valitsemallasi palvelulla ja tallenna se ympäristömuuttujaan tai `.env`-tiedostoon, joka on listattu `.gitignore`-tiedostossa.
+4. **Luo tekoälyavain** valitsemallasi palvelulla ja tallenna se ympäristömuuttujaan tai `.env`-tiedostoon, joka on listattu `.gitignore`-tiedostossa. Avainta ei saa koskaan laittaa sovellukseen, koodiin tai tiedostoon, jonka Git seuraa. Muuttujan nimi riippuu palveluntarjoajasta (esimerkissä käytetään OpenAI:ta).
+   - **Väliaikaisesti** (vain nykyinen PowerShell-ikkuna): `$env:OPENAI_API_KEY = "<oma-avain>"`
+   - **Pysyvästi** Windows-tilillesi: avaa *Muokkaa oman tilin ympäristömuuttujia*, valitse *Käyttäjän muuttujat* -kohdasta **Uusi**, anna nimeksi `OPENAI_API_KEY` ja liitä avain arvoksi. Käynnistä VS Code sen jälkeen uudelleen.
 5. **Luo projektin runko:**
    ```
    mkdir geostory-poc
@@ -236,6 +249,7 @@ geostory-poc/
 
 | Ongelma | Todennäköinen syy ja korjaus |
 |---|---|
+| `flutter` ei tunnistu komentoriviltä | Flutterin `bin`-kansio puuttuu `PATH`-muuttujasta (vaihe 2). Lisää se ja käynnistä VS Code uudelleen |
 | `flutter doctor` ilmoittaa Android-lisenssiongelmista | Aja `flutter doctor --android-licenses` ja hyväksy kaikki |
 | Puhelin ei näy komennossa `flutter devices` | Käytä datakaapelia, ota USB-virheenkorjaus käyttöön, hyväksy RSA-kehote, aseta USB-tilaksi "Tiedostonsiirto" |
 | Sovellus ei tavoita taustapalvelua | Tarkista osoite luvun 6 taulukosta, tarkista palomuuri ja varmista, että `usesCleartextTraffic` on asetettu kehitystä varten |
