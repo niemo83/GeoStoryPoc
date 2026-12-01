@@ -109,7 +109,6 @@ On the phone, enable **Developer options → USB debugging** (tap *Build number*
       ```
       flutter --version
       flutter doctor
-      flutter doctor --android-licenses
       ```
    All Android items should be green. If `flutter` is not recognized, the `PATH` entry is missing or the terminal was opened before you changed it.
 
@@ -250,7 +249,7 @@ geostory-poc/
 | Problem | Likely cause and fix |
 |---|---|
 | `flutter` is not recognized in the terminal | The Flutter `bin` folder is missing from `PATH` (step 2). Add it, then restart VS Code |
-| `flutter doctor` shows Android license problems | Run `flutter doctor --android-licenses` and accept all |
+| `flutter doctor` reports Android problems | Follow the fix that `flutter doctor` suggests for each Android item, then run it again |
 | Phone not listed in `flutter devices` | Use a data-capable USB cable, enable USB debugging, accept the RSA prompt, set USB mode to "File transfer" |
 | App can't reach the backend | Check the URL from the table in section 6, check the firewall, and confirm `usesCleartextTraffic` is set for development |
 | No speech | Install/enable a TTS engine and voice for the chosen language in Android *Settings → System → Languages → Text-to-speech* |

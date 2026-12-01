@@ -109,7 +109,6 @@ Ota puhelimessa käyttöön **Kehittäjävaihtoehdot → USB-virheenkorjaus** (n
       ```
       flutter --version
       flutter doctor
-      flutter doctor --android-licenses
       ```
    Kaikkien Android-kohtien pitäisi olla vihreitä. Jos `flutter` ei tunnistu, `PATH`-merkintä puuttuu tai terminaali avattiin ennen muutosta.
 
@@ -250,7 +249,7 @@ geostory-poc/
 | Ongelma | Todennäköinen syy ja korjaus |
 |---|---|
 | `flutter` ei tunnistu komentoriviltä | Flutterin `bin`-kansio puuttuu `PATH`-muuttujasta (vaihe 2). Lisää se ja käynnistä VS Code uudelleen |
-| `flutter doctor` ilmoittaa Android-lisenssiongelmista | Aja `flutter doctor --android-licenses` ja hyväksy kaikki |
+| `flutter doctor` ilmoittaa Android-ongelmista | Noudata `flutter doctor`:n jokaiselle Android-kohdalle antamaa korjausohjetta ja aja komento uudelleen |
 | Puhelin ei näy komennossa `flutter devices` | Käytä datakaapelia, ota USB-virheenkorjaus käyttöön, hyväksy RSA-kehote, aseta USB-tilaksi "Tiedostonsiirto" |
 | Sovellus ei tavoita taustapalvelua | Tarkista osoite luvun 6 taulukosta, tarkista palomuuri ja varmista, että `usesCleartextTraffic` on asetettu kehitystä varten |
 | Ei puhetta | Asenna/ota käyttöön TTS-moottori ja ääni valitulle kielelle Androidin kohdassa *Asetukset → Järjestelmä → Kielet → Tekstistä puheeksi* |
