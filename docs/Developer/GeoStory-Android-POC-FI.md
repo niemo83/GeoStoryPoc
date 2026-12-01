@@ -168,9 +168,12 @@ Vastaus (validoidaan tätä skeemaa vastaan ennen palautusta):
 {
   "title": "The Whispering Shore",
   "text": "Mist curls over the water as an old lantern flickers by the path...",
-  "mood": "mysterious"
+  "mood": "mysterious",
+  "setting": "lakeside_village"
 }
 ```
+
+Kentät `title`, `text` ja `mood` tulevat tekoälyltä ja ne validoidaan. `setting` lisätään taustapalvelussa pyöristetystä sijainnista, ei tekoälyllä, joten se on mukana myös välimuistista haetuissa ja varakohtauksissa. Arvo on jokin seuraavista: `lakeside_village`, `pine_forest`, `stone_harbour`, `windmill_meadow`, `lookout_hill` tai `village_square`. Graafinen POC (luku 12) piirtää maiseman tämän perusteella.
 
 ### Kehotepohja (kiinteä, ei vapaata käyttäjätekstiä)
 
@@ -292,3 +295,69 @@ geostory-poc/
 > Create a minimal Android proof of concept in this repository. Part 1: a Flutter app in `apps/mobile_2d` with one screen: it requests "while using the app" location permission, and an "Explore here" button reads the GPS position, rounds latitude and longitude to 3 decimals, sends them with `lang` and `timeOfDay` to `POST /scene` on a configurable base URL, shows the returned title and text, and reads the text aloud with `flutter_tts`. Handle permission denied, GPS off, network and server errors. Part 2: a Node.js (Express) backend in `services/scene_api` with `POST /scene` that validates and rounds the input, calls an AI model using a key from an environment variable with the fixed prompt template in section 5 of `GeoStory-Android-POC.md`, validates the JSON output (`title`, `text`, `mood`), caches by rounded location, language and time of day, returns a fallback scene on failure, applies rate limiting, and never logs coordinates. Keep the API key out of the app and out of Git. Add a README with run instructions.
 
 (Kehote on tarkoituksella englanniksi, koska se annetaan koodausavustajalle. Tekoälyn kehotepohja luvussa 5 on myös englanniksi, koska se on osa toteutusta. Pohjan `{lang}`-parametrilla voi pyytää kohtauksen suomeksi.)
+
+---
+
+## 12. Graafinen POC (haara `graphical-poc`)
+
+Graafinen POC rakentuu edellä kuvatun painikepohjaisen POC:n päälle. Se lisää piirretyn maisemanäkymän ja kävelytilan, joka hakee kohtauksen automaattisesti, kun astut uuteen ruutuun. Sitä kehitetään `graphical-poc`-haarassa; `main` säilyttää painikepohjaisen version.
+
+### 12.1 Mitä se tekee
+
+| Ominaisuus | Toiminta |
+|---|---|
+| **Maisemanäkymä** | 5 x 5 -ruudukko ympärilläsi olevista pyöristetyistä ruuduista, piirretty sovelluksen sisällä. Pohjoinen on ylhäällä. Tutkimattomat ruudut ovat sumuisia. Käyty ruutu näyttää miljöönsä maiseman: järvenrantakylä, mäntymetsä, kivinen satama, tuulimyllyniitty, näköalakukkula tai kylän tori. Oman ruutusi reuna on sininen ja siinä on merkki. |
+| **Kävelytila** | Kytkin pääkuvassa. Kun se on päällä, sovellus seuraa sijaintiasi (päivitys noin 20 metrin liikkeen välein). Kun astut ruutuun, jolle ei ole vielä kohtausta, sovellus hakee sen automaattisesti, näyttää sen ja lukee sen ääneen. |
+| **Tutki tästä (Explore here)** | Toimii edelleen kertapyyntönä nykyiselle paikallesi. |
+| **Ruutuun palaaminen** | Näyttää kohtauksen muistista ja lukee sen ääneen. Uutta pyyntöä ei tehdä. |
+| **Vain etualalla** | Kävelytila toimii vain, kun sovellus on auki. Se pysähtyy, kun sovellus siirtyy taustalle, ja palatessasi viesti kertoo siitä. Taustasijaintilupaa ei ole. |
+
+Ruutu on 0,001 astetta, eli noin 110 m pohjois-eteläsuunnassa ja noin 50 m itä-länsisuunnassa Suomen leveyspiireillä. Näkymä piirtää ruudut yksinkertaisuuden vuoksi yhtä suurina neliöinä.
+
+### 12.2 Kustannukset ja tietosuoja
+
+- **Kustannusrajat:** enintään 20 automaattista pyyntöä kävelytilan ajoa kohti (laskuri nollautuu, kun kävelytila kytketään uudelleen päälle), yksi pyyntö kerrallaan, kohtaukset muistetaan ruuduittain sovelluksessa, taustapalvelun välimuisti pyöristettyä sijaintia kohti sekä taustapalvelun pyyntörajoitus.
+- **Pyöristys ei muutu:** sijainti pyöristetään kolmeen desimaaliin puhelimessa ennen kuin mikään muu käyttää sitä, ja taustapalvelu pyöristää vielä uudelleen.
+- **Kävelyreittiä ei tallenneta eikä lähetetä.** Käydyt ruudut ovat vain muistissa ja katoavat, kun sovellus suljetaan.
+- **Ei karttalaattoja.** Maisema piirretään puhelimessa eikä se tarvitse verkkoyhteyttä, joten mikään kolmas osapuoli ei saa tietää, millä alueella olet.
+- **Vain debug-versiossa:** painikkeet "Move 150 m north" toimivat myös kävelytilassa. Jokainen painallus siirtää uuteen ruutuun, joten voit testata sisätiloissa. Julkaisuversiossa niitä ei ole.
+
+### 12.3 Taustapalvelun muutos
+
+Taustapalvelu palauttaa jokaisen kohtauksen mukana `setting`-tunnisteen (ks. luku 5). Se valitaan pyöristetystä sijainnista, joten sovelluksen ei tarvitse toistaa tätä logiikkaa. Tuntematon tunniste piirretään tavallisena laattana, joten uudempi taustapalvelu ei rikota sovellusta.
+
+### 12.4 Miten se on toteutettu
+
+Tiedostot kansiossa `apps/mobile_2d/lib`:
+
+| Tiedosto | Tarkoitus |
+|---|---|
+| `explore_screen.dart` | Näkymä: Explore here, kävelytilan kytkin, maisemanäkymä ja kohtaus |
+| `world_view.dart` | `WorldState`, `WorldViewBuilder`-tyyppi ja piirretty maisema |
+| `squares.dart` | `SquareId` (pyöristetty ruutu) ja ympärilläsi oleva ruudukko |
+| `walk_session.dart` | Käydyt ruudut ja pyyntöraja, vain muistissa |
+| `location_service.dart` | Lisää pyöristettyjen sijaintipäivitysten virran, kun sovellus on auki |
+| `scene.dart` | Kohtauksen jäsennys, mukaan lukien miljöötunniste |
+
+### 12.5 Oikean kartan lisääminen myöhemmin
+
+Näkymä piirtää maailmankuvansa `WorldViewBuilder`-funktion kautta, joka saa nykyisen ruudun ja tähän mennessä käydyt kohtaukset. Oikea kartta voidaan lisätä antamalla toinen builder; kävelylogiikka ei muutu. Ennen sitä:
+
+1. **Karttalaattalähteen tietosuojatarkastus.** Karttalaattapyynnöt paljastavat alueen laattapalvelimelle. Suosi itse ylläpidettyjä tai offline-laattoja (esimerkiksi MapLibre, kuten luvussa 10), äläkä koskaan lähetä tarkkoja koordinaatteja.
+2. **Uuden riippuvuuden hyväksyntä** sekä sen lisenssin, laattojen lisenssin ja lähdemerkintävaatimusten tarkistus.
+
+### 12.6 Ajaminen ja testaaminen
+
+1. Käynnistä taustapalvelu (luku 4, vaihe 8), kytke puhelin ja aja sovellus kuten aiemmin.
+2. Ulkona kytke **Walk mode** päälle, salli sijainti "vain sovellusta käytettäessä" ja kävele.
+3. Sisällä käytä debug-versiota ja **Move 150 m north** -painikkeita.
+
+| Testi | Odotettu tulos |
+|---|---|
+| Kytke kävelytila päälle ulkona | Lupakysely tulee näkyviin ensimmäisellä käyttökerralla; kytkin pysyy päällä; merkkisi ilmestyy ensimmäisen sijainnin jälkeen |
+| Kävele noin 150 m | Latausindikaattori, sitten uusi kohtaus, joka luetaan ääneen; jättämäsi ruutu näyttää maiseman |
+| Kävele takaisin ensimmäiseen ruutuun | Sen aiempi kohtaus näytetään ilman uutta pyyntöä (taustapalvelun lokissa ei uutta `scene_served`-riviä) |
+| Paina Koti-painiketta tai vaihda toiseen sovellukseen | Kävelytila pysähtyy; viesti kertoo siitä, kun palaat |
+| Astu yli 20 uuteen ruutuun yhdellä ajolla | Viesti kertoo, että kävelyraja on täynnä |
+| Pysäytä taustapalvelu ja kävele uuteen ruutuun | Ystävällinen virhe; seuraava päivitys yrittää uudelleen |
+| Debug-versio: paina **Move 150 m north** kävelytilassa | Uusi ruutu ja uusi kohtaus |

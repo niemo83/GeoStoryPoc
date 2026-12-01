@@ -168,9 +168,12 @@ Response (validated against this schema before returning):
 {
   "title": "The Whispering Shore",
   "text": "Mist curls over the water as an old lantern flickers by the path...",
-  "mood": "mysterious"
+  "mood": "mysterious",
+  "setting": "lakeside_village"
 }
 ```
+
+`title`, `text` and `mood` come from the AI and are validated. `setting` is added by the backend from the rounded position, not by the AI, so it is also present on cached and fallback scenes. It is one of `lakeside_village`, `pine_forest`, `stone_harbour`, `windmill_meadow`, `lookout_hill` or `village_square`. The graphical POC (section 12) uses it to draw the scenery.
 
 ### Prompt template (fixed, no free user text)
 
@@ -290,3 +293,69 @@ geostory-poc/
 ## 11. Handy prompt for GitHub Copilot on the other computer
 
 > Create a minimal Android proof of concept in this repository. Part 1: a Flutter app in `apps/mobile_2d` with one screen: it requests "while using the app" location permission, and an "Explore here" button reads the GPS position, rounds latitude and longitude to 3 decimals, sends them with `lang` and `timeOfDay` to `POST /scene` on a configurable base URL, shows the returned title and text, and reads the text aloud with `flutter_tts`. Handle permission denied, GPS off, network and server errors. Part 2: a Node.js (Express) backend in `services/scene_api` with `POST /scene` that validates and rounds the input, calls an AI model using a key from an environment variable with the fixed prompt template in section 5 of `GeoStory-Android-POC.md`, validates the JSON output (`title`, `text`, `mood`), caches by rounded location, language and time of day, returns a fallback scene on failure, applies rate limiting, and never logs coordinates. Keep the API key out of the app and out of Git. Add a README with run instructions.
+
+---
+
+## 12. Graphical POC (branch `graphical-poc`)
+
+The graphical POC builds on the button-only POC above. It adds a drawn scenery view and a walk mode that fetches a scene automatically when you enter a new square. It is developed on the `graphical-poc` branch; `main` keeps the button-only version.
+
+### 12.1 What it does
+
+| Feature | Behaviour |
+|---|---|
+| **Scenery view** | A 5 x 5 grid of the rounded squares around you, drawn inside the app. North is up. Unexplored squares are foggy. A visited square shows scenery for its setting: lakeside village, pine forest, stone harbour, windmill meadow, lookout hill or village square. Your square has a blue border and a marker. |
+| **Walk mode** | A switch on the main screen. When it is on, the app follows your position (an update every 20 m or so of movement). When you enter a square that has no scene yet, it fetches one automatically, shows it and reads it aloud. |
+| **Explore here** | Still works as a one-off request for where you are now. |
+| **Revisiting a square** | Shows the scene from memory and reads it aloud. No new request is made. |
+| **Foreground only** | Walk mode works only while the app is open. It stops when the app goes to the background, and a message explains this when you return. There is no background location permission. |
+
+A square is 0.001 degrees, which is about 110 m north-south and about 50 m east-west at Finnish latitudes. The view draws squares as equal squares to keep it simple.
+
+### 12.2 Cost and privacy
+
+- **Cost limits:** at most 20 automatic requests per walk-mode run (the counter restarts when you turn walk mode on again), one request at a time, scenes remembered per square in the app, the backend cache per rounded location, and the backend rate limit.
+- **Rounding is unchanged:** positions are rounded to 3 decimals on the phone before anything else uses them, and the backend rounds again.
+- **No walk history is stored or sent.** Visited squares are kept in memory only and are gone when the app closes.
+- **No map tiles.** The scenery is drawn on the phone and needs no network, so no third party learns which area you are in.
+- **Debug builds only:** the "Move 150 m north" buttons also work in walk mode. Each press enters a new square, so you can test indoors. Release builds do not include them.
+
+### 12.3 Backend change
+
+The backend returns a `setting` id with every scene (see section 5). It is chosen from the rounded position, so the app does not repeat that logic. An unknown id is drawn as a plain tile, so a newer backend cannot break the app.
+
+### 12.4 How it is built
+
+Files in `apps/mobile_2d/lib`:
+
+| File | Purpose |
+|---|---|
+| `explore_screen.dart` | The screen: Explore here, the walk-mode switch, the scenery view and the scene |
+| `world_view.dart` | `WorldState`, the `WorldViewBuilder` type and the drawn scenery |
+| `squares.dart` | `SquareId` (a rounded square) and the grid of squares around you |
+| `walk_session.dart` | Visited squares and the request limit, kept in memory only |
+| `location_service.dart` | Adds a stream of rounded position updates, while the app is open |
+| `scene.dart` | Scene parsing, including the setting id |
+
+### 12.5 Adding a real map later
+
+The screen draws its world view through a `WorldViewBuilder` function, which receives the current square and the scenes visited so far. A real map can be added by supplying another builder; the walk logic does not change. Before doing that:
+
+1. **Privacy review of the tile source.** Map tile requests reveal the area to the tile server. Prefer self-hosted or offline tiles (for example MapLibre, as in section 10), and never send raw coordinates.
+2. **Approval of the new dependency** and a check of its licence, tile licence and attribution rules.
+
+### 12.6 Running and testing
+
+1. Start the backend (section 4, step 8), then connect the phone and run the app as before.
+2. Outdoors, turn on **Walk mode**, allow location "while using the app", and walk.
+3. Indoors, use a debug build and the **Move 150 m north** buttons.
+
+| Test | Expected |
+|---|---|
+| Turn on walk mode outdoors | The permission dialog appears on first use; the switch stays on; your marker appears after the first position |
+| Walk about 150 m | A loading indicator, then a new scene that is read aloud; the square you left shows scenery |
+| Walk back to the first square | Its earlier scene is shown without a new request (the backend log shows no new `scene_served`) |
+| Press the Home button or switch to another app | Walk mode stops; a message explains this when you return |
+| Enter more than 20 new squares in one run | A message says the walk limit is reached |
+| Stop the backend, then walk to a new square | A friendly error; the next update retries |
+| Debug build: press **Move 150 m north** in walk mode | A new square and a new scene |
