@@ -117,28 +117,35 @@ On the phone, enable **Developer options → USB debugging** (tap *Build number*
    ```
    flutter devices
    ```
-4. **Create the AI key** with your chosen provider and store it in an environment variable or in `services/scene-api/.env`, which is excluded by the repository-root `.gitignore`. Never put the key in the app, in code, or in a file that Git tracks. The variable name depends on your provider (OpenAI is used as the example here).
+4. **Create the AI key** with your chosen provider and store it in an environment variable or in `services/scene_api/.env`, which is excluded by the repository-root `.gitignore`. Never put the key in the app, in code, or in a file that Git tracks. The variable name depends on your provider (OpenAI is used as the example here).
    - **Temporary** (current PowerShell window only): `$env:OPENAI_API_KEY = "<your-api-key>"`
    - **Permanent** for your Windows account: open *Edit environment variables for your account*, click **New** under *User variables*, enter the name `OPENAI_API_KEY` and paste the key as the value. Restart VS Code afterwards.
 5. **Create the project skeleton:**
    ```
    mkdir geostory-poc
    cd geostory-poc
-   flutter create apps/mobile-2d
-   mkdir services\scene-api
+   flutter create apps/mobile_2d
+   mkdir services\scene_api
    ```
-6. **Add Flutter packages** (in `apps/mobile-2d`):
+6. **Add Flutter packages** (in `apps/mobile_2d`):
    ```
    flutter pub add geolocator flutter_tts http
    ```
-7. **Android permissions** in `apps/mobile-2d/android/app/src/main/AndroidManifest.xml` (inside `<manifest>`):
+7. **Android permissions** in `apps/mobile_2d/android/app/src/main/AndroidManifest.xml` (inside `<manifest>`):
    ```xml
    <uses-permission android:name="android.permission.INTERNET"/>
    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
    ```
-   For **development only**, plain-HTTP traffic to your PC needs `android:usesCleartextTraffic="true"` on the `<application>` tag. Remove it once the backend runs over HTTPS.
-8. **Backend:** in `services/scene-api`, run `npm init -y` and add a small Express (or Fastify) server with the `POST /scene` endpoint described below.
+   For **development only**, plain-HTTP traffic to your PC needs `android:usesCleartextTraffic="true"` in `android/app/src/debug/AndroidManifest.xml`, not in the main manifest, so release builds never allow plain HTTP. Remove it once the backend runs over HTTPS.
+8. **Backend:** the scene API is in `services/scene_api`. Install its packages, run the tests, then start it:
+   ```
+   cd services\scene_api
+   npm install
+   npm test
+   npm start
+   ```
+   Set `OPENAI_API_KEY` (step 4) in the same terminal before `npm start`. Optional settings: `OPENAI_MODEL` (default `gpt-6-luna`), `PORT` (default `3000`) and `RATE_LIMIT_PER_MINUTE` (default `10`). Without a key, the server still runs and returns fallback scenes.
 
 ---
 
@@ -186,7 +193,7 @@ The same rounded coordinates should give the same kind of scene, so a simple in-
 **Optional improvement (second iteration):** look up public map context for the area (park, water, forest, road) from OpenStreetMap through the Overpass API, and put it in the prompt ("Surroundings: water, forest"). This makes scenes match the real place better.
 
 ### Failure behaviour
-If the AI call fails or the output doesn't match the schema, return a fixed fallback scene so the app never shows an empty screen.
+If the AI call fails or the output doesn't match the schema, return a fixed fallback scene so the app never shows an empty screen. The same applies when the text breaks the content rules: violence or scary content, brand names, or real addresses. These checks live in `services/scene_api/src/guardrails.js` and are covered by tests. They are a basic safety net, not a full moderation service.
 
 ---
 
@@ -217,11 +224,11 @@ If the AI call fails or the output doesn't match the schema, return a fixed fall
 ```
 geostory-poc/
 ├─ apps/
-│  └─ mobile-2d/          # Flutter app
+│  └─ mobile_2d/          # Flutter app
 ├─ services/
-│  └─ scene-api/          # Node.js backend
-│     ├─ server.js
-│     ├─ .env             # services/scene-api/.env; NOT committed (AI key)
+│  └─ scene_api/          # Node.js backend
+│     ├─ src/            # server, validation, AI client, cache
+│     ├─ .env             # services/scene_api/.env; NOT committed (AI key)
 │     └─ package.json
 ├─ .gitignore             # include .env, node_modules, build outputs
 └─ README.md
@@ -271,4 +278,4 @@ geostory-poc/
 
 ## 11. Handy prompt for GitHub Copilot on the other computer
 
-> Create a minimal Android proof of concept in this repository. Part 1: a Flutter app in `apps/mobile-2d` with one screen: it requests "while using the app" location permission, and an "Explore here" button reads the GPS position, rounds latitude and longitude to 3 decimals, sends them with `lang` and `timeOfDay` to `POST /scene` on a configurable base URL, shows the returned title and text, and reads the text aloud with `flutter_tts`. Handle permission denied, GPS off, network and server errors. Part 2: a Node.js (Express) backend in `services/scene-api` with `POST /scene` that validates and rounds the input, calls an AI model using a key from an environment variable with the fixed prompt template in section 5 of `GeoStory-Android-POC.md`, validates the JSON output (`title`, `text`, `mood`), caches by rounded location, language and time of day, returns a fallback scene on failure, applies rate limiting, and never logs coordinates. Keep the API key out of the app and out of Git. Add a README with run instructions.
+> Create a minimal Android proof of concept in this repository. Part 1: a Flutter app in `apps/mobile_2d` with one screen: it requests "while using the app" location permission, and an "Explore here" button reads the GPS position, rounds latitude and longitude to 3 decimals, sends them with `lang` and `timeOfDay` to `POST /scene` on a configurable base URL, shows the returned title and text, and reads the text aloud with `flutter_tts`. Handle permission denied, GPS off, network and server errors. Part 2: a Node.js (Express) backend in `services/scene_api` with `POST /scene` that validates and rounds the input, calls an AI model using a key from an environment variable with the fixed prompt template in section 5 of `GeoStory-Android-POC.md`, validates the JSON output (`title`, `text`, `mood`), caches by rounded location, language and time of day, returns a fallback scene on failure, applies rate limiting, and never logs coordinates. Keep the API key out of the app and out of Git. Add a README with run instructions.

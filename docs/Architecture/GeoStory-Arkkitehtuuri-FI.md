@@ -507,10 +507,11 @@ Nyt tehtävät suunnitteluratkaisut, jotka helpottavat moninpelin lisäämistä 
 ```
 geostory/
 ├─ apps/
-│  ├─ mobile-2d/          # Flutter-sovellus
+│  ├─ mobile_2d/          # Flutter-sovellus
 │  ├─ mobile-ar/          # Unity-projekti
 │  └─ admin-portal/       # React/Next.js-sisällöntuotantoportaali
 ├─ services/
+│  ├─ scene_api/          # POC-taustapalvelu (kehittyy ai-gatewayksi)
 │  ├─ game-api/
 │  ├─ content-api/
 │  ├─ auth-staypass/

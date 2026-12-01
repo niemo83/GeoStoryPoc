@@ -117,28 +117,35 @@ Ota puhelimessa käyttöön **Kehittäjävaihtoehdot → USB-virheenkorjaus** (n
    ```
    flutter devices
    ```
-4. **Luo tekoälyavain** valitsemallasi palvelulla ja tallenna se ympäristömuuttujaan tai tiedostoon `services/scene-api/.env`, jonka projektin juuren `.gitignore` jättää versionhallinnan ulkopuolelle. Avainta ei saa koskaan laittaa sovellukseen, koodiin tai tiedostoon, jonka Git seuraa. Muuttujan nimi riippuu palveluntarjoajasta (esimerkissä käytetään OpenAI:ta).
+4. **Luo tekoälyavain** valitsemallasi palvelulla ja tallenna se ympäristömuuttujaan tai tiedostoon `services/scene_api/.env`, jonka projektin juuren `.gitignore` jättää versionhallinnan ulkopuolelle. Avainta ei saa koskaan laittaa sovellukseen, koodiin tai tiedostoon, jonka Git seuraa. Muuttujan nimi riippuu palveluntarjoajasta (esimerkissä käytetään OpenAI:ta).
    - **Väliaikaisesti** (vain nykyinen PowerShell-ikkuna): `$env:OPENAI_API_KEY = "<oma-avain>"`
    - **Pysyvästi** Windows-tilillesi: avaa *Muokkaa oman tilin ympäristömuuttujia*, valitse *Käyttäjän muuttujat* -kohdasta **Uusi**, anna nimeksi `OPENAI_API_KEY` ja liitä avain arvoksi. Käynnistä VS Code sen jälkeen uudelleen.
 5. **Luo projektin runko:**
    ```
    mkdir geostory-poc
    cd geostory-poc
-   flutter create apps/mobile-2d
-   mkdir services\scene-api
+   flutter create apps/mobile_2d
+   mkdir services\scene_api
    ```
-6. **Lisää Flutter-paketit** (kansiossa `apps/mobile-2d`):
+6. **Lisää Flutter-paketit** (kansiossa `apps/mobile_2d`):
    ```
    flutter pub add geolocator flutter_tts http
    ```
-7. **Android-luvat** tiedostossa `apps/mobile-2d/android/app/src/main/AndroidManifest.xml` (`<manifest>`-elementin sisällä):
+7. **Android-luvat** tiedostossa `apps/mobile_2d/android/app/src/main/AndroidManifest.xml` (`<manifest>`-elementin sisällä):
    ```xml
    <uses-permission android:name="android.permission.INTERNET"/>
    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
    ```
-   **Vain kehityksessä** salaamaton HTTP-liikenne omalle koneelle vaatii `android:usesCleartextTraffic="true"` -määrityksen `<application>`-elementtiin. Poista se, kun taustapalvelu toimii HTTPS:llä.
-8. **Taustapalvelu:** aja kansiossa `services/scene-api` komento `npm init -y` ja lisää pieni Express- (tai Fastify-) palvelin, jossa on alla kuvattu `POST /scene` -päätepiste.
+   **Vain kehityksessä** salaamaton HTTP-liikenne omalle koneelle vaatii `android:usesCleartextTraffic="true"` -määrityksen tiedostoon `android/app/src/debug/AndroidManifest.xml` (ei pääasetustiedostoon, jottei julkaisuversio koskaan salli salaamatonta HTTP:tä). Poista se, kun taustapalvelu toimii HTTPS:llä.
+8. **Taustapalvelu:** palvelu on kansiossa `services/scene_api`. Asenna paketit, aja testit ja käynnistä palvelu:
+   ```
+   cd services\scene_api
+   npm install
+   npm test
+   npm start
+   ```
+   Aseta `OPENAI_API_KEY` (vaihe 4) samaan terminaaliin ennen `npm start`-komentoa. Valinnaiset asetukset: `OPENAI_MODEL` (oletus `gpt-6-luna`), `PORT` (oletus `3000`) ja `RATE_LIMIT_PER_MINUTE` (oletus `10`). Ilman avainta palvelu käynnistyy silti ja palauttaa varakohtauksia.
 
 ---
 
@@ -186,7 +193,7 @@ Samoilla pyöristetyillä koordinaateilla pitäisi syntyä samankaltainen kohtau
 **Valinnainen parannus (toinen kierros):** hae alueen julkinen karttakonteksti (puisto, vesi, metsä, tie) OpenStreetMapista Overpass API:n kautta ja lisää se kehotteeseen ("Surroundings: water, forest"). Tällöin kohtaukset vastaavat paremmin oikeaa paikkaa.
 
 ### Toiminta virhetilanteessa
-Jos tekoälykutsu epäonnistuu tai vastaus ei vastaa skeemaa, palauta kiinteä varakohtaus, jotta sovellus ei koskaan näytä tyhjää ruutua.
+Jos tekoälykutsu epäonnistuu tai vastaus ei vastaa skeemaa, palauta kiinteä varakohtaus, jotta sovellus ei koskaan näytä tyhjää ruutua. Sama koskee tilannetta, jossa teksti rikkoo sisältösääntöjä: väkivalta tai pelottava sisältö, tuotemerkit tai oikeat osoitteet. Tarkistukset ovat tiedostossa `services/scene_api/src/guardrails.js` ja niitä testataan. Ne ovat perustason suojaverkko, eivät täysi sisällönvalvonta.
 
 ---
 
@@ -217,11 +224,11 @@ Jos tekoälykutsu epäonnistuu tai vastaus ei vastaa skeemaa, palauta kiinteä v
 ```
 geostory-poc/
 ├─ apps/
-│  └─ mobile-2d/          # Flutter-sovellus
+│  └─ mobile_2d/          # Flutter-sovellus
 ├─ services/
-│  └─ scene-api/          # Node.js-taustapalvelu
-│     ├─ server.js
-│     ├─ .env             # services/scene-api/.env; EI versionhallintaan (tekoälyavain)
+│  └─ scene_api/          # Node.js-taustapalvelu
+│     ├─ src/            # palvelin, validointi, AI-asiakas, välimuisti
+│     ├─ .env             # services/scene_api/.env; EI versionhallintaan (tekoälyavain)
 │     └─ package.json
 ├─ .gitignore             # sisällytä .env, node_modules, build-tulosteet
 └─ README.md
@@ -271,6 +278,6 @@ geostory-poc/
 
 ## 11. Valmis kehote GitHub Copilotille toisella tietokoneella
 
-> Create a minimal Android proof of concept in this repository. Part 1: a Flutter app in `apps/mobile-2d` with one screen: it requests "while using the app" location permission, and an "Explore here" button reads the GPS position, rounds latitude and longitude to 3 decimals, sends them with `lang` and `timeOfDay` to `POST /scene` on a configurable base URL, shows the returned title and text, and reads the text aloud with `flutter_tts`. Handle permission denied, GPS off, network and server errors. Part 2: a Node.js (Express) backend in `services/scene-api` with `POST /scene` that validates and rounds the input, calls an AI model using a key from an environment variable with the fixed prompt template in section 5 of `GeoStory-Android-POC.md`, validates the JSON output (`title`, `text`, `mood`), caches by rounded location, language and time of day, returns a fallback scene on failure, applies rate limiting, and never logs coordinates. Keep the API key out of the app and out of Git. Add a README with run instructions.
+> Create a minimal Android proof of concept in this repository. Part 1: a Flutter app in `apps/mobile_2d` with one screen: it requests "while using the app" location permission, and an "Explore here" button reads the GPS position, rounds latitude and longitude to 3 decimals, sends them with `lang` and `timeOfDay` to `POST /scene` on a configurable base URL, shows the returned title and text, and reads the text aloud with `flutter_tts`. Handle permission denied, GPS off, network and server errors. Part 2: a Node.js (Express) backend in `services/scene_api` with `POST /scene` that validates and rounds the input, calls an AI model using a key from an environment variable with the fixed prompt template in section 5 of `GeoStory-Android-POC.md`, validates the JSON output (`title`, `text`, `mood`), caches by rounded location, language and time of day, returns a fallback scene on failure, applies rate limiting, and never logs coordinates. Keep the API key out of the app and out of Git. Add a README with run instructions.
 
 (Kehote on tarkoituksella englanniksi, koska se annetaan koodausavustajalle. Tekoälyn kehotepohja luvussa 5 on myös englanniksi, koska se on osa toteutusta. Pohjan `{lang}`-parametrilla voi pyytää kohtauksen suomeksi.)
