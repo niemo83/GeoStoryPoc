@@ -1,0 +1,261 @@
+# GeoStory: Android POC (stand-alone guide)
+
+A self-contained guide to building the first proof of concept (POC) on Android. It can be used on any computer without the rest of the project files. It is a slice of the larger [GeoStory architecture plan](../Architecture/GeoStory-Architecture.md) (optional reading).
+
+---
+
+## 1. Goal of the POC
+
+Prove the core idea end to end with the least possible work:
+
+> The phone reads its GPS position, an AI writes a short story scene for that place, and the app shows it as text and reads it aloud.
+
+**Success criteria (done when all are true):**
+- [ ] The app runs on a real Android phone and asks for location permission ("while using the app").
+- [ ] Pressing a button gets the current position and fetches a scene for it.
+- [ ] A title and a short scene text (2–4 sentences) appear on screen.
+- [ ] The scene is read aloud via Android text-to-speech.
+- [ ] Walking to a clearly different place (a few hundred metres) gives a different scene.
+- [ ] The AI key is **not** inside the app, and the raw coordinates are **never** sent to the server.
+
+**Out of scope for the POC:** map, login, database, story graph, AR, multiplayer, offline packs, cloud hosting.
+
+---
+
+## 2. How it works
+
+```
+[ ANDROID PHONE (Flutter app) ]
+    GPS -> round to ~100 m -> POST /scene
+    show title + text, speak text (Android TTS)
+          |
+          |  HTTP (local network, dev only)
+          v
+[ BACKEND (Node.js, runs on your PC) ]
+    POST /scene
+      1. validate + round input
+      2. fixed prompt template (no user identifiers)
+      3. call AI model (key from environment variable)
+      4. validate JSON -> return {title, text, mood}
+          |
+          v
+[ AI PROVIDER (OpenAI / Azure OpenAI / Ollama) ]
+```
+
+**Privacy rules for the POC (keep from day one):**
+1. Raw GPS stays on the phone. Only coordinates rounded to 3 decimals (about 100 m) are sent.
+2. The prompt contains no user identifier, device ID or name.
+3. The AI key lives only in the backend environment, never in the app or in Git.
+4. The backend does not log coordinates.
+
+---
+
+## 3. What you need
+
+### 3.1 Software on your computer (one-time)
+
+| Item | Notes |
+|---|---|
+| **Android Studio** (includes Android SDK and JDK) | https://developer.android.com/studio. On Windows: `winget install Google.AndroidStudio` |
+| **Flutter SDK** | Follow https://docs.flutter.dev/get-started/install, then run `flutter doctor` and fix what it reports |
+| **Node.js 20+** | https://nodejs.org (for the backend) |
+| **Git** | https://git-scm.com |
+| Code editor | VS Code with the Flutter extension, or Android Studio |
+
+Windows, macOS and Linux all work for building the Android app. (iOS builds would need a Mac and are not part of this POC.)
+
+### 3.2 Hardware
+
+| Item | Notes |
+|---|---|
+| **Android phone** (Android 8+) with a USB cable | Strongly recommended: real GPS and real text-to-speech |
+| Alternative: Android Emulator | Works, but you must set the location by hand in the emulator's *Extended controls → Location*. Speech depends on the system image. |
+
+On the phone, enable **Developer options → USB debugging** (tap *Build number* 7 times in *About phone*).
+
+### 3.3 AI access (choose one)
+
+| Option | What you need | Notes |
+|---|---|---|
+| **OpenAI API** | API key from https://platform.openai.com | Easiest start; a small, cheap model is enough |
+| **Azure OpenAI (EU Data Zone)** | Azure subscription, deployed model, endpoint + key | Matches the long-term plan |
+| **Ollama (local)** | Ollama installed, a model pulled (e.g. an 8B instruct model) | Free and fully local, but slower and weaker in Finnish |
+
+> Use **your own personal** accounts and keys on a personal computer. Don't reuse employer credentials, subscriptions or tenants.
+
+### 3.4 Decisions to make before starting
+
+| Decision | Suggested default |
+|---|---|
+| AI provider | OpenAI API for speed; move to Azure OpenAI later |
+| Scene language | English first, then add Finnish (a language parameter in the prompt) |
+| Test device | Physical phone |
+| Theme of the story | Pick one short theme, for example "a mysterious lakeside village" |
+
+---
+
+## 4. Setup steps
+
+1. **Install** Android Studio, then open it once and let it download the Android SDK. In *Settings → Languages & Frameworks → Android SDK*, ensure an SDK Platform and *Command-line Tools* are installed.
+2. **Install Flutter** and run:
+   ```
+   flutter doctor
+   flutter doctor --android-licenses
+   ```
+   All Android items should be green.
+3. **Connect the phone** via USB, accept the debugging prompt, and verify:
+   ```
+   flutter devices
+   ```
+4. **Create the AI key** with your chosen provider and store it in an environment variable or an `.env` file that is listed in `.gitignore`.
+5. **Create the project skeleton:**
+   ```
+   mkdir geostory-poc
+   cd geostory-poc
+   flutter create apps/mobile-2d
+   mkdir services\scene-api
+   ```
+6. **Add Flutter packages** (in `apps/mobile-2d`):
+   ```
+   flutter pub add geolocator flutter_tts http
+   ```
+7. **Android permissions** in `apps/mobile-2d/android/app/src/main/AndroidManifest.xml` (inside `<manifest>`):
+   ```xml
+   <uses-permission android:name="android.permission.INTERNET"/>
+   <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+   <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+   ```
+   For **development only**, plain-HTTP traffic to your PC needs `android:usesCleartextTraffic="true"` on the `<application>` tag. Remove it once the backend runs over HTTPS.
+8. **Backend:** in `services/scene-api`, run `npm init -y` and add a small Express (or Fastify) server with the `POST /scene` endpoint described below.
+
+---
+
+## 5. Backend contract
+
+### `POST /scene`
+
+Request:
+```json
+{ "lat": 61.123, "lon": 25.456, "lang": "en", "timeOfDay": "evening" }
+```
+
+Rules:
+- Reject anything that is not a number in range, and round `lat`/`lon` to 3 decimals again server-side.
+- Don't log the body.
+- Rate limit (for example 10 requests per minute per IP) and set a body size limit.
+
+Response (validated against this schema before returning):
+```json
+{
+  "title": "The Whispering Shore",
+  "text": "Mist curls over the water as an old lantern flickers by the path...",
+  "mood": "mysterious"
+}
+```
+
+### Prompt template (fixed, no free user text)
+
+```
+System:
+You write short scenes for a family-friendly story game.
+Output ONLY JSON: {"title": string, "text": string, "mood": string}.
+"text" has 2-4 sentences, max 60 words, in language "{lang}".
+Never mention real people, brands, or addresses. No violence or scary content.
+
+User:
+Theme: a mysterious lakeside village.
+Time of day: {timeOfDay}.
+Area code: {roundedLat},{roundedLon}.
+Write the scene.
+```
+
+The same rounded coordinates should give the same kind of scene, so a simple in-memory cache keyed by the rounded coordinates, language and time of day saves cost and speeds up repeat requests.
+
+**Optional improvement (second iteration):** look up public map context for the area (park, water, forest, road) from OpenStreetMap through the Overpass API, and put it in the prompt ("Surroundings: water, forest"). This makes scenes match the real place better.
+
+### Failure behaviour
+If the AI call fails or the output doesn't match the schema, return a fixed fallback scene so the app never shows an empty screen.
+
+---
+
+## 6. App behaviour (one screen)
+
+1. On start, request location permission (while in use).
+2. Button **"Explore here"**:
+   1. Get the current position (`geolocator`).
+   2. Round to 3 decimals.
+   3. `POST /scene` to the backend.
+   4. Show the title and text.
+   5. Speak the text with `flutter_tts` (set language to match, e.g. `fi-FI` or `en-US`).
+3. Buttons: **Stop / Replay speech**.
+4. Show clear messages for: permission denied, GPS off, no network, server error.
+
+**Backend address while developing:**
+
+| Setup | URL the app should use |
+|---|---|
+| Real phone, same Wi-Fi as PC | `http://<PC-LAN-IP>:3000` (allow port 3000 in the PC firewall) |
+| Real phone over USB | run `adb reverse tcp:3000 tcp:3000`, then use `http://localhost:3000` |
+| Android emulator | `http://10.0.2.2:3000` |
+
+---
+
+## 7. Suggested folder structure
+
+```
+geostory-poc/
+├─ apps/
+│  └─ mobile-2d/          # Flutter app
+├─ services/
+│  └─ scene-api/          # Node.js backend
+│     ├─ server.js
+│     ├─ .env             # NOT committed (AI key)
+│     └─ package.json
+├─ .gitignore             # include .env, node_modules, build outputs
+└─ README.md
+```
+
+---
+
+## 8. Test checklist
+
+| Test | Expected |
+|---|---|
+| First launch | Permission dialog appears; "while using the app" works |
+| Press "Explore here" outdoors | Scene appears in a few seconds and is spoken |
+| Walk 300+ m and press again | A different scene |
+| Deny permission | A friendly message, no crash |
+| Turn off Wi-Fi/data | A friendly error message |
+| Stop the backend | Fallback scene or error message, no crash |
+| Inspect the APK / Git history | No API key anywhere |
+| Backend logs | No coordinates |
+
+---
+
+## 9. Troubleshooting
+
+| Problem | Likely cause and fix |
+|---|---|
+| `flutter doctor` shows Android license problems | Run `flutter doctor --android-licenses` and accept all |
+| Phone not listed in `flutter devices` | Use a data-capable USB cable, enable USB debugging, accept the RSA prompt, set USB mode to "File transfer" |
+| App can't reach the backend | Check the URL from the table in section 6, check the firewall, and confirm `usesCleartextTraffic` is set for development |
+| No speech | Install/enable a TTS engine and voice for the chosen language in Android *Settings → System → Languages → Text-to-speech* |
+| Emulator gives the same location every time | Set the location in the emulator's *Extended controls → Location* |
+| AI output isn't valid JSON | Use the provider's structured/JSON output mode and keep the schema check with fallback |
+
+---
+
+## 10. After the POC works: the next steps
+
+1. Add a **map** (MapLibre) with the player's position.
+2. Add **geofenced story points** and a simple story graph (the shared story-pack format from the architecture plan).
+3. Pre-generate scenes for a defined area instead of calling the AI on every request.
+4. Move the backend to **HTTPS** (Azure Container Apps or a self-hosted server) and remove cleartext traffic.
+5. Add the **stay-pass** identity, then device attestation (Play Integrity).
+6. Add better voice quality (cloud TTS) and Finnish content review.
+
+---
+
+## 11. Handy prompt for GitHub Copilot on the other computer
+
+> Create a minimal Android proof of concept in this repository. Part 1: a Flutter app in `apps/mobile-2d` with one screen: it requests "while using the app" location permission, and an "Explore here" button reads the GPS position, rounds latitude and longitude to 3 decimals, sends them with `lang` and `timeOfDay` to `POST /scene` on a configurable base URL, shows the returned title and text, and reads the text aloud with `flutter_tts`. Handle permission denied, GPS off, network and server errors. Part 2: a Node.js (Express) backend in `services/scene-api` with `POST /scene` that validates and rounds the input, calls an AI model using a key from an environment variable with the fixed prompt template in section 5 of `GeoStory-Android-POC.md`, validates the JSON output (`title`, `text`, `mood`), caches by rounded location, language and time of day, returns a fallback scene on failure, applies rate limiting, and never logs coordinates. Keep the API key out of the app and out of Git. Add a README with run instructions.
