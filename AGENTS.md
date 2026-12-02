@@ -54,6 +54,7 @@ If you're unsure whether something breaks these rules, treat it as breaking them
 - **Don't add dependencies** without naming them and explaining why. Prefer the standard library or packages already in use. Check licences.
 - **Don't add tooling** (linters, CI, Docker, IaC) unless the task requires it.
 - **Keep AI behaviour in one place** (`services/scene_api`, the prompt template module). Don't scatter prompts across files.
+- **Build for reuse where it pays off.** Keep logic that two places need (rounding, limits, distance maths) in one module, and keep it separate from UI and framework code so it can be tested. Don't duplicate it across apps without saying so. Apply this to new code and to code the task already touches. Ask before a larger refactor.
 - **Never delete or overwrite** user work, files outside the task, or history. Don't run destructive commands (`rm -rf`, `git reset --hard`, `git push --force`, dropping database tables) without explicit confirmation.
 
 ### After changing code
@@ -84,6 +85,7 @@ If you're unsure whether something breaks these rules, treat it as breaking them
   - Logs don't contain coordinates.
 - Use fake AI responses in tests. Never call a real AI service from automated tests, and never commit real keys for test runs.
 - Say clearly when something needs manual testing on a device (GPS, text-to-speech, permissions).
+- **Tools.** Backend: `node --test`. Flutter: `flutter_test` and `flutter analyze`. Unity: Unity Test Framework (Edit Mode for logic, Play Mode for scenes). Put pure logic in plain classes so it can be unit-tested. Adding a test library or a CI pipeline needs approval.
 
 ---
 
