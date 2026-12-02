@@ -20,6 +20,7 @@ public class ExploreController : MonoBehaviour
     private SettingScene scenery;
     private SceneClient client;
     private int lastReading = -1;
+    private bool hasServer;
 
     public ExploreSession Session { get; } = new ExploreSession();
 
@@ -30,7 +31,9 @@ public class ExploreController : MonoBehaviour
         gps = GetComponent<GpsOffset>();
         speech = GetComponent<Speech>();
         scenery = FindAnyObjectByType<SettingScene>();
-        client = new SceneClient(new UnityWebRequestTransport(), SceneApiConfig.BaseUrl());
+        var baseUrl = SceneApiConfig.BaseUrl();
+        hasServer = baseUrl != null;
+        client = new SceneClient(new UnityWebRequestTransport(), baseUrl);
     }
 
     public void Explore()
@@ -47,29 +50,68 @@ public class ExploreController : MonoBehaviour
         RequestScene(position, false);
     }
 
-    public void SetWalking(bool on)
+    // The message for the walk-mode switch, or null. Set when walk mode is refused or
+    // stops, and when the limit is reached; cleared when the walk goes on.
+    public string WalkMessage { get; private set; }
+
+    // The one line shown with the switch.
+    public string WalkNote
     {
-        if (on == Walk.IsWalking)
+        get { return WalkMessages.Note(Walk.IsWalking, WalkMessage, Location); }
+    }
+
+    private LocationState Location
+    {
+        get { return gps == null ? LocationState.Starting : gps.Location; }
+    }
+
+    // The walk-mode switch.
+    public void ToggleWalking()
+    {
+        if (Walk.IsWalking)
         {
+            StopWalking(null, "switch");
             return;
         }
-        if (on)
+        if (gps != null && Location == LocationState.ServiceOff)
         {
-            Walk.Start();
-            // The reading already there counts as the first update of the run.
-            lastReading = -1;
-            Debug.Log("walk_started");
+            // GPS may have been turned back on since it failed.
+            gps.Retry();
         }
-        else
+        var refusal = WalkStart.Refusal(hasServer, Location);
+        if (refusal != null)
         {
-            Walk.Stop();
-            Debug.Log("walk_stopped");
+            WalkMessage = refusal;
+            Debug.Log("walk_refused");
+            return;
         }
+        WalkMessage = null;
+        Walk.Start();
+        // The reading already there counts as the first update of the run.
+        lastReading = -1;
+        Debug.Log("walk_started");
+    }
+
+    private void StopWalking(string message, string reason)
+    {
+        Walk.Stop();
+        WalkMessage = message;
+        Debug.Log("walk_stopped reason=" + reason);
     }
 
     private void Update()
     {
-        if (!Walk.IsWalking || gps == null || gps.ReadingCount == lastReading)
+        if (!Walk.IsWalking)
+        {
+            return;
+        }
+        var stopReason = WalkStart.StopReason(Location);
+        if (stopReason != null)
+        {
+            StopWalking(stopReason, "location");
+            return;
+        }
+        if (gps == null || gps.ReadingCount == lastReading)
         {
             return;
         }
@@ -84,9 +126,9 @@ public class ExploreController : MonoBehaviour
     // Walk mode only runs in the foreground.
     private void OnApplicationPause(bool paused)
     {
-        if (paused)
+        if (paused && Walk.IsWalking)
         {
-            SetWalking(false);
+            StopWalking(WalkMessages.Background, "background");
         }
     }
 
@@ -96,16 +138,19 @@ public class ExploreController : MonoBehaviour
         {
             case WalkAction.FetchNew:
                 Debug.Log("walk_new_square");
+                WalkMessage = null;
                 RequestScene(move.Position, true);
                 break;
             case WalkAction.ShowVisited:
                 Debug.Log("walk_visited_square");
+                WalkMessage = null;
                 speech.Stop();
                 Session.ShowRemembered(move.Scene);
                 Present(move.Scene, move.Square, Language());
                 break;
             case WalkAction.LimitReached:
                 Debug.Log("walk_limit_reached");
+                WalkMessage = WalkMessages.LimitReached(WalkSession.DefaultMaxAutomaticRequests);
                 break;
         }
     }

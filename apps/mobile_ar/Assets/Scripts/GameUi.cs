@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 
 // The on-screen interface, drawn with Unity's built-in UI Toolkit. Everyone sees the
-// "Explore here" button and the scene card. A development build also shows a readout
+// "Explore here" button, the walk-mode switch and the scene card. A development build also shows a readout
 // of the direction and the position inside the square, and the four step buttons, as
 // the Flutter app does. It only shows state and passes taps on: the rules live in
 // ExploreSession, StepControls and SquareMotion.
@@ -29,6 +29,7 @@ public class GameUi : MonoBehaviour
     private static readonly Color ExploreColour = new Color32(0x2E, 0x7D, 0x32, 0xFF);
     private static readonly Color BusyColour = new Color32(0x61, 0x61, 0x61, 0xFF);
     private static readonly Color StepColour = new Color(0.1f, 0.2f, 0.3f, 0.8f);
+    private static readonly Color WalkOnColour = new Color32(0x15, 0x65, 0xC0, 0xFF);
 
     private PhoneLook look;
     private StepControls steps;
@@ -38,6 +39,7 @@ public class GameUi : MonoBehaviour
     private SettingScene scenery;
     private Button settingButton;
     private Button walkButton;
+    private Label walkNote;
 
     private Font font;
     private Label readout;
@@ -88,14 +90,6 @@ public class GameUi : MonoBehaviour
             settingButton.style.width = 340;
             settingButton.style.height = 140;
             screen.Add(settingButton);
-
-            walkButton = NewButton("", 30, StepColour, () => explore.SetWalking(!explore.Walk.IsWalking));
-            walkButton.style.position = Position.Absolute;
-            walkButton.style.right = 24;
-            walkButton.style.top = 226;
-            walkButton.style.width = 340;
-            walkButton.style.height = 140;
-            screen.Add(walkButton);
         }
 
         card = new VisualElement();
@@ -137,6 +131,19 @@ public class GameUi : MonoBehaviour
             bottom.Add(position);
             bottom.Add(StepCross());
         }
+
+        // The walk-mode switch, with its note above it, is shown in every build.
+        walkNote = NewLabel(30, FontStyle.Normal);
+        walkNote.style.width = Length.Percent(84);
+        walkNote.style.marginTop = 12;
+        walkNote.style.unityTextAlign = TextAnchor.MiddleCenter;
+        Panel(walkNote.style, 16, 10);
+        bottom.Add(walkNote);
+
+        walkButton = NewButton("", 44, StepColour, () => explore.ToggleWalking());
+        walkButton.style.width = Length.Percent(84);
+        walkButton.style.height = 120;
+        bottom.Add(walkButton);
 
         exploreButton = NewButton("Explore here", 52, ExploreColour, () => explore.Explore());
         exploreButton.style.width = Length.Percent(84);
@@ -216,16 +223,18 @@ public class GameUi : MonoBehaviour
 
             settingButton.text = "Setting: " + scenery.Setting + "\n(tap for the next)";
 
-            // Development only for now. Counts are numbers, never squares or places.
-            var walk = explore.Walk;
-            walkButton.text = walk.IsWalking
-                ? string.Format("Walk mode: on\n{0} of {1} new scenes\n(tap to stop)", walk.Session.AutomaticRequests, WalkSession.DefaultMaxAutomaticRequests)
-                : "Walk mode: off\n(tap to start)";
-
             var source = steps.UsingGps ? "Moving with GPS" : "Moving with the step buttons";
             position.text = string.Format("{0:0} m east, {1:0} m north of the middle\n{2}\n{3}\n{4}",
                 steps.Target.East, steps.Target.North, source, gps.StatusText, speech.StatusText);
         }
+
+        // The count is a number, never a square or a place.
+        var walk = explore.Walk;
+        walkButton.text = walk.IsWalking
+            ? string.Format("Walk mode: on ({0} of {1} new scenes)", walk.Session.AutomaticRequests, WalkSession.DefaultMaxAutomaticRequests)
+            : "Walk mode: off";
+        walkButton.style.backgroundColor = walk.IsWalking ? WalkOnColour : StepColour;
+        Show(walkNote, explore.WalkNote);
 
         var session = explore.Session;
         var busy = session.State == ExploreState.Loading;

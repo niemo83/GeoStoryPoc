@@ -43,6 +43,37 @@ public class GpsOffset : MonoBehaviour
         }
     }
 
+    // How the location is doing, with nothing about where you are.
+    public LocationState Location
+    {
+        get
+        {
+            switch (state)
+            {
+                case State.Running:
+                    return LocationState.Ready;
+                case State.Denied:
+                    return LocationState.PermissionRefused;
+                case State.Unavailable:
+                    return LocationState.ServiceOff;
+                default:
+                    return LocationState.Starting;
+            }
+        }
+    }
+
+    // Tries the location service again after it was off or failed, for example once
+    // the owner has turned GPS back on. It uses the permission already granted.
+    public void Retry()
+    {
+        if (state != State.Unavailable)
+        {
+            return;
+        }
+        Input.location.Stop();
+        state = State.StartingService;
+    }
+
     private void Start()
     {
         steps = GetComponent<StepControls>();
