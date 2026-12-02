@@ -33,6 +33,7 @@ public static class LakesideBuild
         var camera = Camera.main;
         camera.gameObject.AddComponent<DragLook>();
         camera.gameObject.AddComponent<PhoneLook>();
+        camera.gameObject.AddComponent<StepControls>();
         var lakeside = new GameObject("Lakeside").AddComponent<LakesideScene>();
         lakeside.shapeMaterial = ShapeMaterial();
 
