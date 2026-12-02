@@ -1,23 +1,21 @@
+using GeoStory.Core;
 using UnityEngine;
 #if UNITY_ANDROID && !UNITY_EDITOR
 using UnityEngine.Android;
 #endif
 
-// Spike step 6: the phone's GPS moves the viewer inside the square.
-// The first reading becomes the middle of the square. From then on only the
-// offset from it, in metres, goes to StepControls. The first reading is kept in
-// memory for that and nowhere else: it is never stored, logged, shown or sent.
+// The phone's GPS moves the viewer inside the square.
+// Each reading becomes an offset in metres from the centre of the square it is in,
+// the same square the scene API picks the scene for, and only that offset goes to
+// StepControls. No reading is kept: raw coordinates are never stored, logged,
+// shown or sent, and the only way a position leaves this class is rounded.
 // The only thing shown is the accuracy, which is a distance and not a place.
 public class GpsOffset : MonoBehaviour
 {
-    private const float MetersPerDegreeLatitude = 111320f;
-
     private enum State { NeedPermission, WaitingForPermission, StartingService, WaitingForService, Running, Paused, Denied, Unavailable }
 
     private State state = State.NeedPermission;
-    private bool hasOrigin;
-    private double originLatitude;
-    private double originLongitude;
+    private bool hasReading;
     private double lastTimestamp;
     private float accuracyMeters;
     private StepControls steps;
@@ -48,6 +46,19 @@ public class GpsOffset : MonoBehaviour
         steps = GetComponent<StepControls>();
     }
 
+    // Where you are now, already rounded. This is the only way the position leaves
+    // this class, and only in rounded form, so it is safe to send to the scene API.
+    public bool TryGetRoundedPosition(out RoundedPosition position)
+    {
+        position = null;
+        if (state != State.Running || !hasReading)
+        {
+            return false;
+        }
+        var data = Input.location.lastData;
+        return RoundedPosition.TryCreate(data.latitude, data.longitude, out position);
+    }
+
     // The position is read only while the app is open: the location service stops
     // when the app goes to the background and starts again when it comes back.
     private void OnApplicationPause(bool paused)
@@ -57,6 +68,8 @@ public class GpsOffset : MonoBehaviour
             if (state == State.Running || state == State.WaitingForService)
             {
                 Input.location.Stop();
+                // The last reading goes stale while paused, so a fresh one is needed.
+                hasReading = false;
                 state = State.Paused;
             }
         }
@@ -143,19 +156,11 @@ public class GpsOffset : MonoBehaviour
         lastTimestamp = data.timestamp;
         accuracyMeters = data.horizontalAccuracy;
 
-        if (!hasOrigin)
-        {
-            originLatitude = data.latitude;
-            originLongitude = data.longitude;
-            hasOrigin = true;
-        }
+        hasReading = true;
 
-        var north = (float)(data.latitude - originLatitude) * MetersPerDegreeLatitude;
-        var east = (float)(data.longitude - originLongitude) * MetersPerDegreeLatitude
-            * Mathf.Cos((float)originLatitude * Mathf.Deg2Rad);
         if (steps != null)
         {
-            steps.SetGpsOffset(new Vector2(east, north));
+            steps.SetGpsOffset(SquareMotion.FromSquareCentre(data.latitude, data.longitude));
         }
     }
 }

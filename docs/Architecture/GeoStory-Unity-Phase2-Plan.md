@@ -1,6 +1,6 @@
 # GeoStory: Unity phase 2 plan (scene API)
 
-**Status:** a draft for the project owner. Nothing in this plan is built, and the decisions in section 7 are open. Written 2 December 2026.
+**Status:** phase 2 is done, and it passes with two limits. See the [findings](GeoStory-Unity-Phase2-Findings.md) and the [build guide](../Developer/GeoStory-Unity-Build-Guide.md). Decisions 1 to 5, 7 and 8 in section 7 are made. Decision 6, the session limit, is open for the owner. The plan below is kept as it was written on 2 December 2026.
 
 This is the detailed plan for phase 2 of the [Unity plan](GeoStory-Unity-Plan.md). It follows the [spike](GeoStory-Unity-Spike-Findings.md), which passed.
 
@@ -32,11 +32,11 @@ This is the detailed plan for phase 2 of the [Unity plan](GeoStory-Unity-Plan.md
 
 ## 3. Approvals and checks before starting
 
-1. **The internet permission.** The spike has none. Adding it is a privacy-relevant change, so it needs the owner's approval first (AGENTS.md section 10). It would be used only for the scene API.
+1. **The internet permission.** The spike had none. Adding it is a privacy-relevant change, so it needed the owner's approval first (AGENTS.md section 10). Decided: approved, see section 7. It is used only for the scene API.
 2. **Plain HTTP.** In development builds only, to the PC on the local network, as the Flutter app does. A release build must refuse plain HTTP. Unity has a player setting for this, to be confirmed in step 2.
 3. **Speech.** Android's built-in text-to-speech, reached through Unity's Java bridge. This adds no package. The Flutter app uses the same Android feature through a package.
 4. **No new dependencies planned.** The web request module, the Java bridge and Unity Test Framework are already in the project. If one turns out to be needed, it is named and approved first.
-5. **Branch.** The owner decides, see section 7.
+5. **Branch.** Decided: `unity-3d-phase2`, see section 7.
 
 ## 4. Steps
 
@@ -89,13 +89,16 @@ Sizes are rough. One session means one working sitting. The suggested limit is 5
 
 ## 7. Decisions for the owner
 
-1. **The internet permission.** May the Unity app get it, for the scene API only, with plain HTTP in development builds only?
-2. **Speech.** Is Android's built-in text-to-speech through the Java bridge acceptable, for English and Finnish only?
-3. **Interface.** Replace the quick controls with Unity's built-in user interface in this phase, as the spike findings recommended?
-4. **Art.** Keep simple shapes for all six settings, as decided for the spike?
-5. **A development-only setting picker.** Acceptable, like the Flutter app's step buttons?
-6. **Session limit.** Is 5 sessions right?
-7. **Branch.** Continue on `unity-3d-poc`, or merge the spike first, after the review of the GPS code, and start a new branch?
+1. **The internet permission.** Decided (2 December 2026): yes, for the scene API only, with plain HTTP in development builds only. It was added in step 2. The built app's manifest declares only the internet permission and fine and coarse location. The phone's package listing also shows `ACCESS_LOCAL_NETWORK`, but it is not in the app's manifest, so Android adds it, most likely because the app holds the internet permission. The owner chose to keep things as they are. Open for later: whether a release build that talks to an online backend over HTTPS behaves any differently.
+2. **Speech.** Decided (2 December 2026): yes, Android's built-in text-to-speech through the Java bridge, for English and Finnish only, with no package. If it proves fiddly, stop after one session and report before considering a package.
+3. **Interface.** Decided (2 December 2026): yes, replace the quick controls with Unity's built-in user interface. The owner wants to see how it looks, even though the controls are mainly for testing. It was built in step 3 with UI Toolkit, which is built into Unity, because the project has no uGUI package and none was added. The readout and the step buttons show in development builds only.
+4. **Art.** Decided (2 December 2026): yes, keep simple shapes for all six settings for now. The owner will think about better environment models as the work goes on.
+5. **A development-only setting picker.** Decided (2 December 2026): yes, in development builds only, like the Flutter app's step buttons. It belongs to step 5, where the six settings exist to switch between.
+6. **Session limit.** Open. The number of sittings was not tracked, so the owner needs to say whether the limit of 5 was exceeded. If it was, the [findings](GeoStory-Unity-Phase2-Findings.md) are also the stop-rule report.
+7. **Branch.** Decided (2 December 2026): the spike is complete, so phase 2 continues on a new branch, `unity-3d-phase2`, created from `unity-3d-poc`. Merging the spike, and the review of its GPS code that comes before it, stays a separate decision for later.
+8. **The middle of the square.** Decided (2 December 2026): use the Flutter definition, the centre of the 3-decimal square that the scene API picks the scene for. The spike measured from the first GPS reading instead. The change was made in step 3, and it also means the app no longer keeps a raw first position in memory. It can be changed back later if needed.
+
+Decision 6 is the only one still open.
 
 ## 8. Risks
 

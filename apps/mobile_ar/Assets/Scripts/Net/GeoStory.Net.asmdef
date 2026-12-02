@@ -1,0 +1,16 @@
+{
+    "name": "GeoStory.Net",
+    "rootNamespace": "GeoStory.Net",
+    "references": [
+        "GeoStory.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
