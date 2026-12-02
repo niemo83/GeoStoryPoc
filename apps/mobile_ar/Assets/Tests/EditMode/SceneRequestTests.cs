@@ -123,6 +123,60 @@ namespace GeoStory.Tests
             Assert.IsNull(baseUrl);
         }
 
+        private const string Home = "http://192.168.50.113:3000";
+        private const string Tailnet = "http://100.64.0.7:3000";
+
+        [Test]
+        public void Choose_UsesTheLaunchAddressAndRemembersIt()
+        {
+            var chosen = SceneApiUrl.Choose(Tailnet, Home, true, out var toRemember);
+
+            Assert.AreEqual(Tailnet, chosen);
+            Assert.AreEqual(Tailnet, toRemember);
+        }
+
+        [Test]
+        public void Choose_FallsBackToTheRememberedAddressWhenNoneIsGiven()
+        {
+            var chosen = SceneApiUrl.Choose(null, Tailnet, true, out var toRemember);
+
+            Assert.AreEqual(Tailnet, chosen);
+            Assert.AreEqual(Tailnet, toRemember);
+        }
+
+        [Test]
+        public void Choose_ABlankLaunchAddressForgetsTheRememberedOne()
+        {
+            var chosen = SceneApiUrl.Choose("  ", Tailnet, true, out var toRemember);
+
+            Assert.IsNull(chosen);
+            Assert.IsNull(toRemember);
+        }
+
+        [Test]
+        public void Choose_ABadLaunchAddressGivesNoneAndKeepsTheRememberedOne()
+        {
+            var chosen = SceneApiUrl.Choose("100.64.0.7:3000", Tailnet, true, out var toRemember);
+
+            Assert.IsNull(chosen);
+            Assert.AreEqual(Tailnet, toRemember);
+        }
+
+        [Test]
+        public void Choose_NeverUsesPlainHttpWhereItIsNotAllowed()
+        {
+            Assert.IsNull(SceneApiUrl.Choose(Tailnet, null, false, out var fromLaunch));
+            Assert.IsNull(fromLaunch);
+            Assert.IsNull(SceneApiUrl.Choose(null, Tailnet, false, out _));
+        }
+
+        [Test]
+        public void Choose_HasNoAddressWhenNothingIsGivenOrRemembered()
+        {
+            Assert.IsNull(SceneApiUrl.Choose(null, null, true, out var toRemember));
+            Assert.IsNull(toRemember);
+        }
+
         [Test]
         public void Scene_IsTrimmedAndKeepsItsSetting()
         {

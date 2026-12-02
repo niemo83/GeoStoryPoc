@@ -24,5 +24,31 @@ namespace GeoStory.Core
             baseUrl = uri.GetLeftPart(UriPartial.Path).TrimEnd('/');
             return true;
         }
+
+        // For development builds: picks the address to use from the one given at launch
+        // and the one remembered from last time, and says what to remember next. An
+        // address given at launch replaces the remembered one. A blank one clears it.
+        // With none given, the remembered one is used. A bad one gives no address and
+        // leaves the remembered one alone, so a typo shows up as "could not reach the
+        // server" and not as a quiet switch to an old address.
+        public static string Choose(string fromLaunch, string saved, bool allowPlainHttp, out string toRemember)
+        {
+            toRemember = saved;
+            if (fromLaunch == null)
+            {
+                return TryNormalize(saved, allowPlainHttp, out var remembered) ? remembered : null;
+            }
+            if (string.IsNullOrWhiteSpace(fromLaunch))
+            {
+                toRemember = null;
+                return null;
+            }
+            if (!TryNormalize(fromLaunch, allowPlainHttp, out var given))
+            {
+                return null;
+            }
+            toRemember = given;
+            return given;
+        }
     }
 }
