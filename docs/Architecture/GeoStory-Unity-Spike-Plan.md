@@ -1,6 +1,6 @@
 # GeoStory: Unity spike plan
 
-**Status:** the owner's decisions are recorded in section 8 (2 December 2026). The licence check and the Unity install are still open. Nothing is installed or built yet.
+**Status:** the owner's decisions are recorded in section 8 (2 December 2026). Unity Hub and Unity Editor 6000.6.11f1 are installed, and the licence is recorded in section 3. No Unity project has been created yet.
 
 This is the detailed plan for phase 1 of the [Unity plan](GeoStory-Unity-Plan.md). A spike is a small, time-limited experiment. Its job is to answer one question cheaply, not to build a product.
 
@@ -35,7 +35,7 @@ One scene that matches the lakeside setting of the Flutter look-around view:
 Nothing below has been installed or changed yet.
 
 1. **Unity Hub and the Unity Editor** with Android build support, using the current long-term-support release. The owner installs them manually and gives the paths when needed. The download is large (several GB), so check the free disk space.
-2. **Unity's licence terms.** Which plan you may use depends on the organisation's size and income. The owner checks that the project may use it for this purpose, and notes the result. This is still open.
+2. **Unity's licence terms.** Decided by the owner: the project uses Unity's free personal plan, for a demonstration and then as an individual hobby project, not for commercial use. The owner must re-check the current terms before any commercial or business use, because Unity's plans and limits change. The accommodation business must not use the spike or its output under this licence.
 3. **Branch and folder.** Decided: the branch is `unity-3d-poc`, created from `graphical-poc`, and the Unity project goes in `apps/mobile_ar`. This matches the Flutter app's folder, `mobile_2d`. The architecture plan calls the folder `apps/mobile-ar`, so that document should be updated to the new name when the spike starts.
 4. **Android tools.** Unity can use the Android tools that are already installed, or bring its own. I would point it to the existing ones where possible, to avoid two copies.
 
@@ -45,7 +45,7 @@ Sizes are rough. One session means one working sitting, like the ones we have ha
 
 | Step | What | Done when | Size |
 |---|---|---|---|
-| **0. Decide** | The owner answers section 8 and checks the licence | The answers are written down (done, except the licence) | Short |
+| **0. Decide** | The owner answers section 8 and checks the licence | Done: the answers and the licence are written down | Short |
 | **1. Hello world** | Install Unity, create the project, build an empty scene and run it on the phone over wireless debugging | A coloured scene runs on the phone | 1 session |
 | **2. Privacy set-up** | Add the right `.gitignore` for Unity, remove any analytics or advertising packages from the project template, and check the permissions in the built app | Section 6 checks pass for the empty project | Short |
 | **3. The lakeside square** | Build the scene from simple shapes, with objects placed from direction and distance | The scene looks right when you turn the view with the editor's tools | 1 session |
@@ -105,7 +105,7 @@ Stopping is a valid result. It would tell us that Unity is not right for us now,
 5. **Branch** `unity-3d-poc`, created from `graphical-poc`. **Folder** `apps/mobile_ar`.
 6. **Install:** the owner installs Unity Hub and the Editor manually, and gives the paths when needed.
 
-**Still open:** the check of Unity's licence terms for our use (section 3, item 2).
+**Licence:** Unity's free personal plan, for a demonstration and then an individual hobby project, not commercial use (section 3, item 2).
 
 ## 9. What comes after
 

@@ -1,6 +1,6 @@
 # GeoStory: Unity-kokeilun suunnitelma
 
-**Tila:** omistajan päätökset on kirjattu lukuun 8 (2.12.2026). Lisenssin tarkistus ja Unityn asennus ovat vielä auki. Mitään ei ole vielä asennettu tai rakennettu.
+**Tila:** omistajan päätökset on kirjattu lukuun 8 (2.12.2026). Unity Hub ja Unity Editor 6000.6.11f1 on asennettu, ja lisenssi on kirjattu lukuun 3. Unity-projektia ei ole vielä luotu.
 
 Tämä on [Unity-suunnitelman](GeoStory-Unity-Suunnitelma-FI.md) vaiheen 1 yksityiskohtainen suunnitelma. Kokeilu (englanniksi spike) on pieni, aikarajattu koe. Sen tehtävä on vastata yhteen kysymykseen edullisesti, ei rakentaa tuotetta.
 
@@ -35,7 +35,7 @@ Yksi kohtaus, joka vastaa Flutterin ympärilläsi-näkymän järvenrantamiljöö
 Mitään alla olevasta ei ole vielä asennettu tai muutettu.
 
 1. **Unity Hub ja Unity Editor** Android-tuella, nykyisellä pitkäaikaisen tuen (LTS) versiolla. Omistaja asentaa ne itse ja kertoo polut tarvittaessa. Lataus on suuri (useita Gt), joten tarkista vapaa levytila.
-2. **Unityn lisenssiehdot.** Se, mitä tilausta saat käyttää, riippuu organisaation koosta ja tuloista. Omistaja tarkistaa, että projekti saa käyttää sitä tähän tarkoitukseen, ja kirjaa tuloksen. Tämä on vielä auki.
+2. **Unityn lisenssiehdot.** Omistaja on päättänyt: projekti käyttää Unityn ilmaista henkilökohtaista tilausta, ensin demonstraatioon ja sitten yksittäisen henkilön harrasteprojektina, ei kaupalliseen käyttöön. Omistajan on tarkistettava nykyiset ehdot ennen kaupallista tai liiketoiminnallista käyttöä, koska Unityn tilaukset ja rajat muuttuvat. Majoitusliiketoiminta ei saa käyttää kokeilua tai sen tuloksia tämän lisenssin alla.
 3. **Haara ja kansio.** Päätetty: haara on `unity-3d-poc`, luotu haarasta `graphical-poc`, ja Unity-projekti tulee kansioon `apps/mobile_ar`. Tämä vastaa Flutter-sovelluksen kansiota `mobile_2d`. Arkkitehtuurisuunnitelmassa kansio on `apps/mobile-ar`, joten se asiakirja pitää päivittää uuteen nimeen, kun kokeilu alkaa.
 4. **Android-työkalut.** Unity voi käyttää jo asennettuja Android-työkaluja tai tuoda omansa. Osoittaisin sen mahdollisuuksien mukaan olemassa oleviin, jotta ei tule kahta kopiota.
 
@@ -45,7 +45,7 @@ Koot ovat likimääräisiä. Yksi sessio tarkoittaa yhtä työrupeamaa, kuten t�
 
 | Vaihe | Mitä | Valmis, kun | Koko |
 |---|---|---|---|
-| **0. Päätä** | Omistaja vastaa lukuun 8 ja tarkistaa lisenssin | Vastaukset on kirjattu (tehty, lisenssia lukuun ottamatta) | Lyhyt |
+| **0. Päätä** | Omistaja vastaa lukuun 8 ja tarkistaa lisenssin | Tehty: vastaukset ja lisenssi on kirjattu | Lyhyt |
 | **1. Hello world** | Asenna Unity, luo projekti, rakenna tyhjä kohtaus ja aja se puhelimessa langattomalla vianetsinnällä | Värillinen kohtaus toimii puhelimessa | 1 sessio |
 | **2. Tietosuoja-asetukset** | Lisää Unityyn sopiva `.gitignore`, poista projektipohjan analytiikka- ja mainospaketit ja tarkista rakennetun sovelluksen luvat | Luvun 6 tarkistukset menevät läpi tyhjälle projektille | Lyhyt |
 | **3. Järvenrantaruutu** | Rakenna kohtaus yksinkertaisista muodoista, esineet suunnan ja etäisyyden mukaan | Kohtaus näyttää oikealta, kun käännät näkymää editorin työkaluilla | 1 sessio |
@@ -105,7 +105,7 @@ Pysähtyminen on kelvollinen tulos. Se kertoisi, ettei Unity sovi meille nyt, ja
 5. **Haara** `unity-3d-poc`, luotu haarasta `graphical-poc`. **Kansio** `apps/mobile_ar`.
 6. **Asennus:** omistaja asentaa Unity Hubin ja Editorin itse ja kertoo polut tarvittaessa.
 
-**Vielä auki:** Unityn lisenssiehtojen tarkistus käyttöämme varten (luku 3, kohta 2).
+**Lisenssi:** Unityn ilmainen henkilökohtainen tilaus, ensin demonstraatioon ja sitten yksittäisen henkilön harrasteprojektina, ei kaupalliseen käyttöön (luku 3, kohta 2).
 
 ## 9. Mitä seuraa
 
