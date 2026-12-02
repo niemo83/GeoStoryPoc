@@ -78,6 +78,8 @@ Kaikki tarkistetaan puhelimella, joten näet jokaisen tuloksen itse.
 Nämä toistavat Unity-suunnitelman tarkistuslistan kokeilua varten.
 
 - **Ei analytiikkaa, mainontaa eikä seurantaa.** Tarkista projektin pakettilista ja Unityn palveluasetukset, ja poista tai kytke pois kaikki sellainen, mitä projektipohja lisää.
+  - **Kaatumisraportointi ja engine insights pysyvät pois päältä.** Ne lähettävät tietoja Unityn palvelimille. Kumman tahansa kytkeminen päälle vaatii ensin omistajan hyväksynnän. Lokit pysyvät paikallisina (Unityn konsoli ja Androidin `logcat`) eivätkä koskaan sisällä sijaintia, vaan vain tapahtumien nimiä, tilakoodeja ja ajoituksia.
+  - **Tunnettu jäämä, omistajan hyväksymä:** projektipohja sisältää `unityanalytics`-moduulin. Unity Analytics, Ads, Purchasing, Crash Reporting ja Engine Insights ovat kaikki pois päältä tiedostossa `UnityConnectSettings.asset`. Moduuli voi jäädä projektiin ja käännökseen. Ennen kuin ensimmäinen käännös jaetaan, tarkista, onko sen koodi APK:ssa, ja kirjaa tulos havaintomuistioon.
 - **Ei kameraa.** Kokeilu ei käytä sitä.
 - **Sijainti:** pyydä vain lupa "vain sovellusta käytettäessä", älä koskaan taustasijaintia. Lue sijaintia vain, kun sovellus on auki, ja peruuta se, kun sovellus siirtyy taustalle. Säilytä muistissa vain ruudun sisäinen siirtymä. Tarkkoja koordinaatteja ei koskaan tallenneta, kirjata lokiin eikä lähetetä, eikä kokeilu lähetä mitään minnekään.
 - **Luvat:** rakennuksen jälkeen lue yhdistetty Android-manifesti. Siinä saa olla vain sijaintilupa eikä mitään muuta, mitä kokeilu ei tarvitse. Julkaisuversio ei tarvitse internet-lupaa, koska kokeilu ei tee verkkokutsuja.

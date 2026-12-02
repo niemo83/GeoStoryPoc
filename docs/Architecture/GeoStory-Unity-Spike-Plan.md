@@ -78,6 +78,8 @@ Everything is checked on the phone, so you can see each result yourself.
 These repeat the checklist in the Unity plan, for the spike.
 
 - **No analytics, advertising or tracking.** Check the project's package list and Unity's service settings, and remove or turn off anything of that kind that the template adds.
+  - **Crash reporting and engine insights stay off.** They send data to Unity's servers. Turning either on needs the owner's approval first. Logs stay local (the Unity console and Android's `logcat`) and never contain location, only event names, status codes and timings.
+  - **Known leftover, acknowledged by the owner:** the template includes the `unityanalytics` module. Unity Analytics, Ads, Purchasing, Crash Reporting and Engine Insights are all switched off in `UnityConnectSettings.asset`. The module may remain in the project and the build. Before the first build is shared, check whether its code is in the APK, and record the result in the findings note.
 - **No camera.** The spike does not use it.
 - **Location:** ask only for "while using the app" permission, never background location. Read the position only while the app is open, and cancel it when the app goes to the background. Keep only the offset inside the square, in memory. Raw coordinates are never stored, logged or sent, and the spike sends nothing anywhere.
 - **Permissions:** after building, read the merged Android manifest. It should hold only the location permission and nothing else the spike does not need. No internet permission is needed in a release build, because the spike makes no network calls.
