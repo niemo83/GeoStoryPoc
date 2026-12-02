@@ -182,6 +182,13 @@ public class GameUi : MonoBehaviour
         var middle = NewButton("Middle", 32, StepColour, () => steps.GoToMiddle());
         Size(middle.style);
         cross.Add(Row(middle, StepButton("South 10 m", Direction.South), useGps));
+
+        // Crossing into new squares without walking, to test walk mode indoors.
+        var moveNorth = NewButton("Move 150 m\nnorth", 32, StepColour, () => gps.MoveNorth());
+        Size(moveNorth.style);
+        var realPosition = NewButton("Real\nposition", 32, StepColour, () => gps.ResetShift());
+        Size(realPosition.style);
+        cross.Add(Row(moveNorth, Spacer(), realPosition));
         return cross;
     }
 
@@ -224,8 +231,9 @@ public class GameUi : MonoBehaviour
             settingButton.text = "Setting: " + scenery.Setting + "\n(tap for the next)";
 
             var source = steps.UsingGps ? "Moving with GPS" : "Moving with the step buttons";
-            position.text = string.Format("{0:0} m east, {1:0} m north of the middle\n{2}\n{3}\n{4}",
-                steps.Target.East, steps.Target.North, source, gps.StatusText, speech.StatusText);
+            var moved = gps.ShiftNorthMeters > 0 ? string.Format("\nMoved {0:0} m north (test)", gps.ShiftNorthMeters) : "";
+            position.text = string.Format("{0:0} m east, {1:0} m north of the middle\n{2}\n{3}\n{4}{5}",
+                steps.Target.East, steps.Target.North, source, gps.StatusText, speech.StatusText, moved);
         }
 
         // The count is a number, never a square or a place.

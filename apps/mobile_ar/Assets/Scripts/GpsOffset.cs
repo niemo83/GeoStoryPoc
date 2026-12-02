@@ -21,6 +21,7 @@ public class GpsOffset : MonoBehaviour
     private StepControls steps;
     // The square of the last reading, only to tell when a reading crosses into another.
     private SquareId? lastSquare;
+    private double northShiftMeters;
 
     // What the readout shows about the GPS. Never a position.
     public string StatusText
@@ -93,7 +94,47 @@ public class GpsOffset : MonoBehaviour
             return false;
         }
         var data = Input.location.lastData;
-        return RoundedPosition.TryCreate(data.latitude, data.longitude, out position);
+        return RoundedPosition.TryCreate(PositionShift.Latitude(data.latitude, northShiftMeters), data.longitude, out position);
+    }
+
+    // Development only, to test crossing squares without walking: moves where the app
+    // thinks you are 150 m north, and back. The raw reading is shifted before it is
+    // rounded, so the result is still a rounded position, and in a release build these
+    // do nothing. The shift is a distance, kept in memory and never logged.
+    public float ShiftNorthMeters
+    {
+        get { return (float)northShiftMeters; }
+    }
+
+    public void MoveNorth()
+    {
+        if (!Debug.isDebugBuild)
+        {
+            return;
+        }
+        northShiftMeters += PositionShift.StepNorthMeters;
+        ApplyShift();
+    }
+
+    public void ResetShift()
+    {
+        if (northShiftMeters == 0)
+        {
+            return;
+        }
+        northShiftMeters = 0;
+        ApplyShift();
+    }
+
+    // The shifted position counts as a new reading, so walk mode and the view react at once.
+    private void ApplyShift()
+    {
+        Debug.Log("debug_shift_changed");
+        if (state == State.Running && hasReading)
+        {
+            ReadingCount++;
+            Publish(Input.location.lastData);
+        }
     }
 
     // The position is read only while the app is open: the location service stops
@@ -196,9 +237,14 @@ public class GpsOffset : MonoBehaviour
 
         hasReading = true;
         ReadingCount++;
+        Publish(data);
+    }
 
+    private void Publish(LocationInfo data)
+    {
+        var latitude = PositionShift.Latitude(data.latitude, northShiftMeters);
         var newSquare = true;
-        if (RoundedPosition.TryCreate(data.latitude, data.longitude, out var rounded))
+        if (RoundedPosition.TryCreate(latitude, data.longitude, out var rounded))
         {
             var square = SquareId.From(rounded);
             newSquare = !lastSquare.HasValue || lastSquare.Value != square;
@@ -207,7 +253,7 @@ public class GpsOffset : MonoBehaviour
 
         if (steps != null)
         {
-            steps.SetGpsOffset(SquareMotion.FromSquareCentre(data.latitude, data.longitude), newSquare);
+            steps.SetGpsOffset(SquareMotion.FromSquareCentre(latitude, data.longitude), newSquare);
         }
     }
 }

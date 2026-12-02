@@ -35,7 +35,7 @@ namespace GeoStory.Core
         // jumpy reading does not throw the view around.
         public const float GpsSmoothing = 0.35f;
 
-        private const double MetersPerDegree = 111320.0;
+        private const double MetersPerDegree = PositionShift.MetersPerDegree;
 
         // The offset of a raw position from the centre of the square it is in. The
         // square is the 3-decimal cell that PositionRounding gives, the same one the
