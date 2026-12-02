@@ -34,6 +34,7 @@ public static class LakesideBuild
         camera.gameObject.AddComponent<DragLook>();
         camera.gameObject.AddComponent<PhoneLook>();
         camera.gameObject.AddComponent<StepControls>();
+        camera.gameObject.AddComponent<GpsOffset>();
         var lakeside = new GameObject("Lakeside").AddComponent<LakesideScene>();
         lakeside.shapeMaterial = ShapeMaterial();
 

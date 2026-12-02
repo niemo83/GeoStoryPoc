@@ -10,12 +10,43 @@ public class StepControls : MonoBehaviour
     private const float LimitMeters = 30f;
     private const float GlideSeconds = 0.5f;
 
+    // Each GPS reading pulls the target this far towards the reading, so a
+    // jumpy reading does not throw the view around.
+    private const float GpsSmoothing = 0.35f;
+
     // Metres east (x) and north (y) of the middle of the square.
     private Vector2 target;
     private Vector2 current;
     private Vector2 glideVelocity;
     private GUIStyle buttonStyle;
     private GUIStyle labelStyle;
+
+    // The GPS moves the viewer until a step button is pressed. "Use GPS" hands
+    // control back to it.
+    private bool usingGps = true;
+    private bool hasGps;
+    private Vector2 latestGps;
+    private GpsOffset gps;
+
+    private void Start()
+    {
+        gps = GetComponent<GpsOffset>();
+    }
+
+    public void SetGpsOffset(Vector2 metres)
+    {
+        latestGps = LimitToSquare(metres);
+        hasGps = true;
+        if (usingGps)
+        {
+            target = Vector2.Lerp(target, latestGps, GpsSmoothing);
+        }
+    }
+
+    private static Vector2 LimitToSquare(Vector2 metres)
+    {
+        return metres.magnitude > LimitMeters ? metres.normalized * LimitMeters : metres;
+    }
 
     private void Update()
     {
@@ -28,12 +59,17 @@ public class StepControls : MonoBehaviour
 
     private void Step(Vector2 direction)
     {
-        var next = target + direction * StepMeters;
-        if (next.magnitude > LimitMeters)
+        usingGps = false;
+        target = LimitToSquare(target + direction * StepMeters);
+    }
+
+    private void UseGps()
+    {
+        usingGps = true;
+        if (hasGps)
         {
-            next = next.normalized * LimitMeters;
+            target = latestGps;
         }
-        target = next;
     }
 
     private void OnGUI()
@@ -56,8 +92,11 @@ public class StepControls : MonoBehaviour
         var bottom = Screen.height * 0.97f;
         var top = bottom - (3f * size * 0.9f + 2f * gap);
 
-        GUI.Label(new Rect(0f, top - size * 0.45f, Screen.width, size * 0.4f),
-            string.Format("{0:0} m east, {1:0} m north of the middle", target.x, target.y), labelStyle);
+        var source = usingGps ? "Moving with GPS" : "Moving with the step buttons";
+        var gpsStatus = gps != null ? gps.StatusText : "GPS: off";
+        GUI.Label(new Rect(0f, top - size * 0.75f, Screen.width, size * 0.7f),
+            string.Format("{0:0} m east, {1:0} m north of the middle\n{2}\n{3}", target.x, target.y, source, gpsStatus),
+            labelStyle);
 
         if (GUI.Button(new Rect(centreX - size * 0.5f, top, size, size * 0.9f), "North 10 m", buttonStyle))
         {
@@ -74,6 +113,10 @@ public class StepControls : MonoBehaviour
         if (GUI.Button(new Rect(centreX - size * 0.5f, top + 2f * (size * 0.9f + gap), size, size * 0.9f), "South 10 m", buttonStyle))
         {
             Step(Vector2.down);
+        }
+        if (GUI.Button(new Rect(centreX + size * 0.5f + gap, top + 2f * (size * 0.9f + gap), size, size * 0.9f), "Use GPS", buttonStyle))
+        {
+            UseGps();
         }
     }
 }
