@@ -508,7 +508,7 @@ Design choices made now that keep multiplayer easy later:
 geostory/
 ├─ apps/
 │  ├─ mobile_2d/          # Flutter app
-│  ├─ mobile-ar/          # Unity project
+│  ├─ mobile_ar/          # Unity project
 │  └─ admin-portal/       # React/Next.js authoring portal
 ├─ services/
 │  ├─ scene_api/          # POC backend (grows into ai-gateway)

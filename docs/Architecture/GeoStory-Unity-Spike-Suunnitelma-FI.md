@@ -1,6 +1,6 @@
 # GeoStory: Unity-kokeilun suunnitelma
 
-**Tila:** omistajan päätökset on kirjattu lukuun 8 (2.12.2026). Unity Hub ja Unity Editor 6000.6.11f1 on asennettu, ja lisenssi on kirjattu lukuun 3. Unity-projektia ei ole vielä luotu.
+**Tila:** kokeilu on tehty (vaiheet 0–7, 2.12.2026) ja se menee läpi. Tulos, mittaukset ja suositus ovat [havainnoissa](GeoStory-Unity-Spike-Loydokset-FI.md). Omistajan päätökset on kirjattu lukuun 8, ja Unity-projekti on kansiossa `apps/mobile_ar`.
 
 Tämä on [Unity-suunnitelman](GeoStory-Unity-Suunnitelma-FI.md) vaiheen 1 yksityiskohtainen suunnitelma. Kokeilu (englanniksi spike) on pieni, aikarajattu koe. Sen tehtävä on vastata yhteen kysymykseen edullisesti, ei rakentaa tuotetta.
 
@@ -26,17 +26,17 @@ Yksi kohtaus, joka vastaa Flutterin ympärilläsi-näkymän järvenrantamiljöö
 - esineet sijoitetaan ilmansuunnan ja etäisyyden mukaan ruudun keskeltä, horisontti 50 m päässä. Nämä ovat samat luvut kuin Flutter-näkymässä, joten sovelluksia voi verrata rinnakkain;
 - näkymä kääntyy puhelimen suunnan mukaan;
 - **oikea GPS:** kun kävelet ulkona, näkymä liikkuu mukanasi ruudun sisällä kuten Flutter-sovelluksessa. Käytetään vain siirtymää ruudun keskeltä, ja se pysyy muistissa;
-- neljä ruudulla olevaa painiketta, **Step 10 m north / east / south / west**, sisätiloissa testaamiseen, missä GPS on liian epätarkka. Ne toimivat kuten Flutter-sovelluksen debug-painikkeet: ne siirtävät sinua 10 m, enintään 30 m keskeltä, ja näkymä liukuu uuteen paikkaan. Ensimmäisen askeleen jälkeen todellinen sijainti sivuutetaan, ja **Reset**-painike antaa ohjauksen takaisin sille.
+- neljä ruudulla olevaa painiketta, **Step 10 m north / east / south / west**, sisätiloissa testaamiseen, missä GPS on liian epätarkka. Ne toimivat kuten Flutter-sovelluksen debug-painikkeet: ne siirtävät sinua 10 m, enintään 30 m keskeltä, ja näkymä liukuu uuteen paikkaan. Ensimmäisen askeleen jälkeen todellinen sijainti sivuutetaan, ja **Use GPS** -painike antaa ohjauksen takaisin sille.
 
 **Ei kokeilussa:** taustapalvelu, kohtauksen teksti, puhe, kävelytila (uusi kohtaus uuteen ruutuun astuttaessa), AR ja kamera, iOS ja oikea taide.
 
 ## 3. Ennen aloitusta: hyväksynnät ja tarkistukset
 
-Mitään alla olevasta ei ole vielä asennettu tai muutettu.
+Kaikki nämä sovittiin ennen kokeilun alkua.
 
 1. **Unity Hub ja Unity Editor** Android-tuella, nykyisellä pitkäaikaisen tuen (LTS) versiolla. Omistaja asentaa ne itse ja kertoo polut tarvittaessa. Lataus on suuri (useita Gt), joten tarkista vapaa levytila.
 2. **Unityn lisenssiehdot.** Omistaja on päättänyt: projekti käyttää Unityn ilmaista henkilökohtaista tilausta, ensin demonstraatioon ja sitten yksittäisen henkilön harrasteprojektina, ei kaupalliseen käyttöön. Omistajan on tarkistettava nykyiset ehdot ennen kaupallista tai liiketoiminnallista käyttöä, koska Unityn tilaukset ja rajat muuttuvat. Majoitusliiketoiminta ei saa käyttää kokeilua tai sen tuloksia tämän lisenssin alla.
-3. **Haara ja kansio.** Päätetty: haara on `unity-3d-poc`, luotu haarasta `graphical-poc`, ja Unity-projekti tulee kansioon `apps/mobile_ar`. Tämä vastaa Flutter-sovelluksen kansiota `mobile_2d`. Arkkitehtuurisuunnitelmassa kansio on `apps/mobile-ar`, joten se asiakirja pitää päivittää uuteen nimeen, kun kokeilu alkaa.
+3. **Haara ja kansio.** Päätetty: haara on `unity-3d-poc`, luotu haarasta `graphical-poc`, ja Unity-projekti tulee kansioon `apps/mobile_ar`. Tämä vastaa Flutter-sovelluksen kansiota `mobile_2d`. Arkkitehtuurisuunnitelmassa on nyt sama kansion nimi, `apps/mobile_ar`.
 4. **Android-työkalut.** Unity voi käyttää jo asennettuja Android-työkaluja tai tuoda omansa. Osoittaisin sen mahdollisuuksien mukaan olemassa oleviin, jotta ei tule kahta kopiota.
 
 ## 4. Vaiheet
@@ -54,6 +54,8 @@ Koot ovat likimääräisiä. Yksi sessio tarkoittaa yhtä työrupeamaa, kuten t�
 | **6. Oikea GPS** | Lue sijaintia, kun sovellus on auki, säilytä vain siirtymä ruudun sisällä ja liikuta näkymää sillä | Ulkona kävely liikuttaa esineitä kuten Flutter-sovelluksessa | Lyhyt tai 1 sessio |
 | **7. Mittaa** | Täytä luvun 5 taulukko puhelimella | Jokaisella rivillä on luku tai kyllä/ei | Lyhyt |
 | **8. Raportoi** | Kirjoita lyhyt havaintomuistio ja päivitä Unity-suunnitelman vaihe 1 | Voit päättää vaiheesta 2 | Lyhyt |
+
+**Tehty:** vaiheet 0–7 on tehty, ja vaihe 8 on [havaintomuistio](GeoStory-Unity-Spike-Loydokset-FI.md).
 
 Yhteensä noin 4 sessiota, mikä on raja, joten pelivaraa on vähän. Suurin osa tuntemattomasta riskistä on vaiheissa 1 ja 4. Jos aika loppuu kesken, oikea GPS (vaihe 6) jätetään ensimmäisenä pois, ja raportti kertoo sen.
 

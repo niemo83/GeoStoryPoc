@@ -1,6 +1,6 @@
 # GeoStory: Unity spike plan
 
-**Status:** the owner's decisions are recorded in section 8 (2 December 2026). Unity Hub and Unity Editor 6000.6.11f1 are installed, and the licence is recorded in section 3. No Unity project has been created yet.
+**Status:** the spike is done (steps 0 to 7, 2 December 2026) and passes. The result, the measurements and a recommendation are in the [findings](GeoStory-Unity-Spike-Findings.md). The owner's decisions are recorded in section 8, and the Unity project is in `apps/mobile_ar`.
 
 This is the detailed plan for phase 1 of the [Unity plan](GeoStory-Unity-Plan.md). A spike is a small, time-limited experiment. Its job is to answer one question cheaply, not to build a product.
 
@@ -26,17 +26,17 @@ One scene that matches the lakeside setting of the Flutter look-around view:
 - objects placed by compass direction and distance from the middle of the square, with the horizon 50 m away. These are the same numbers the Flutter view uses, so the two apps can be compared side by side;
 - the view turns with the phone's direction;
 - **real GPS:** as you walk outdoors, the view moves with you inside the square, as in the Flutter app. Only the offset from the middle of the square is used, and it stays in memory;
-- four on-screen buttons, **Step 10 m north / east / south / west**, for testing indoors, where GPS is too inaccurate. They work like the debug buttons in the Flutter app: they move you 10 m, up to 30 m from the middle, and the view glides to the new place. After the first step the real position is ignored, and a **Reset** button hands control back to it.
+- four on-screen buttons, **Step 10 m north / east / south / west**, for testing indoors, where GPS is too inaccurate. They work like the debug buttons in the Flutter app: they move you 10 m, up to 30 m from the middle, and the view glides to the new place. After the first step the real position is ignored, and a **Use GPS** button hands control back to it.
 
 **Not in the spike:** the backend, scene text, speech, walk mode (a new scene when you enter a new square), AR and the camera, iOS, and real art.
 
 ## 3. Before starting: approvals and checks
 
-Nothing below has been installed or changed yet.
+All of these were settled before the spike started.
 
 1. **Unity Hub and the Unity Editor** with Android build support, using the current long-term-support release. The owner installs them manually and gives the paths when needed. The download is large (several GB), so check the free disk space.
 2. **Unity's licence terms.** Decided by the owner: the project uses Unity's free personal plan, for a demonstration and then as an individual hobby project, not for commercial use. The owner must re-check the current terms before any commercial or business use, because Unity's plans and limits change. The accommodation business must not use the spike or its output under this licence.
-3. **Branch and folder.** Decided: the branch is `unity-3d-poc`, created from `graphical-poc`, and the Unity project goes in `apps/mobile_ar`. This matches the Flutter app's folder, `mobile_2d`. The architecture plan calls the folder `apps/mobile-ar`, so that document should be updated to the new name when the spike starts.
+3. **Branch and folder.** Decided: the branch is `unity-3d-poc`, created from `graphical-poc`, and the Unity project goes in `apps/mobile_ar`. This matches the Flutter app's folder, `mobile_2d`. The architecture plan now uses the same folder name, `apps/mobile_ar`.
 4. **Android tools.** Unity can use the Android tools that are already installed, or bring its own. I would point it to the existing ones where possible, to avoid two copies.
 
 ## 4. Steps
@@ -54,6 +54,8 @@ Sizes are rough. One session means one working sitting, like the ones we have ha
 | **6. Real GPS** | Read the position while the app is open, keep only the offset inside the square, and move the view with it | Walking outdoors moves the objects as in the Flutter app | Short to 1 session |
 | **7. Measure** | Fill in the table in section 5 on the phone | Every row has a number or a yes or no | Short |
 | **8. Report** | Write a short findings note and update phase 1 of the Unity plan | You can decide on phase 2 | Short |
+
+**Done:** steps 0 to 7 are done, and step 8 is the [findings](GeoStory-Unity-Spike-Findings.md) note.
 
 Total: about 4 sessions, which is the limit, so there is little room for trouble. Most of the unknown risk is in steps 1 and 4. If time runs short, real GPS (step 6) is the first thing to leave out, and the report says so.
 

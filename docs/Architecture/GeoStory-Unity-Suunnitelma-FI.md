@@ -1,8 +1,8 @@
 # GeoStory: Unity-suunnitelma (3D ja AR)
 
-**Tila:** ehdotus, josta projektin omistaja päättää. Mitään ei ole vielä rakennettu.
+**Tila:** vaihe 1 (kokeilu) on tehty ja se menee läpi, ks. [havainnot](GeoStory-Unity-Spike-Loydokset-FI.md). Omistaja päättää vaiheesta 2.
 
-Tämä suunnitelma kuvaa, miten GeoStoryyn voidaan lisätä oikea 3D ja myöhemmin AR mahdollisimman pienellä riskillä. Se perustuu [arkkitehtuurisuunnitelmaan](GeoStory-Arkkitehtuuri-FI.md), jossa Unity on jo nimetty AR:lle (`apps/mobile-ar`), sekä [Android-POC-oppaan](../Developer/GeoStory-Android-POC-FI.md) lukuun 12.
+Tämä suunnitelma kuvaa, miten GeoStoryyn voidaan lisätä oikea 3D ja myöhemmin AR mahdollisimman pienellä riskillä. Se perustuu [arkkitehtuurisuunnitelmaan](GeoStory-Arkkitehtuuri-FI.md), jossa Unity on jo nimetty AR:lle (`apps/mobile_ar`), sekä [Android-POC-oppaan](../Developer/GeoStory-Android-POC-FI.md) lukuun 12.
 
 ---
 
@@ -30,7 +30,7 @@ Flutter-sovelluksessa on jo piirretty kartta ja 2,5D-ympärilläsi-näkymä. Oik
 
 | Vaihtoehto | Mitä se tarkoittaa | Arvio |
 |---|---|---|
-| **A. Erillinen Unity-sovellus** (`apps/mobile-ar`) | Toinen sovellus. Unity ja Flutter jakavat vain taustapalvelun. | Yksinkertaisin. Vastaa arkkitehtuurisuunnitelmaa. **Suositus kokeilulle.** |
+| **A. Erillinen Unity-sovellus** (`apps/mobile_ar`) | Toinen sovellus. Unity ja Flutter jakavat vain taustapalvelun. | Yksinkertaisin. Vastaa arkkitehtuurisuunnitelmaa. **Suositus kokeilulle.** |
 | **B. Unity Flutter-sovelluksen sisällä** | Yksi sovellus, jossa Unity on upotettu kirjastona. | Käyttäjälle yksi asennus, mutta vaikeammat käännökset, päivitykset ja testaus. Päätetään kokeilun jälkeen. |
 | **C. Flutter-sovellus avaa Unity-sovelluksen** | Sovellukset välittävät toisilleen. | Kiertotie, ei suunnitelma. Ei suositella. |
 
@@ -39,7 +39,7 @@ Flutter-sovelluksessa on jo piirretty kartta ja 2,5D-ympärilläsi-näkymä. Oik
 | Vaihe | Tavoite | Valmis, kun |
 |---|---|---|
 | **0. Päätökset** | Omistaja vastaa luvun 9 kysymyksiin ja hyväksyy luvun 7 riippuvuudet. | Vastaukset on kirjattu. |
-| **1. Kokeilu** | Unity-projekti rakentuu ja toimii testipuhelimessa. Se näyttää yhden kovakoodatun 3D-miljöön (järvenrantakylä, yksinkertainen low-poly) ja kääntyy puhelimen suunnan mukana. Yksityiskohtainen suunnitelma on [kokeilusuunnitelmassa](GeoStory-Unity-Spike-Suunnitelma-FI.md). | Se toimii oikeassa puhelimessa tasaisella ruudunpäivityksellä. |
+| **1. Kokeilu** | Unity-projekti rakentuu ja toimii testipuhelimessa. Se näyttää yhden kovakoodatun 3D-miljöön (järvenrantakylä, yksinkertainen low-poly) ja kääntyy puhelimen suunnan mukana. Yksityiskohtainen suunnitelma on [kokeilusuunnitelmassa](GeoStory-Unity-Spike-Suunnitelma-FI.md). | Se toimii oikeassa puhelimessa tasaisella ruudunpäivityksellä. **Tehty:** 60 ruutua sekunnissa testipuhelimessa, ja mukana ovat myös askelpainikkeet ja oikea GPS. Ks. [havainnot](GeoStory-Unity-Spike-Loydokset-FI.md). |
 | **2. Kohtaus-API** | Sovellus lähettää pyöristetyn sijainnin, kielen ja vuorokaudenajan, näyttää otsikon ja tekstin sekä lukee sen ääneen. Jokaiselle kuudelle miljöölle on oma esinejoukko. | Kaikkien kuuden miljöön läpikäynti toimii oikeaa taustapalvelua vastaan. |
 | **3. Kävelytila** | Sama toiminta kuin Flutter-sovelluksessa: uusi kohtaus uuteen ruutuun astuttaessa, 20 pyynnön raja ajoa kohti ja käytyjen ruutujen muisti. | POC-oppaan testitaulukko menee läpi Unityssa. |
 | **4. AR** | Kameranäkymä, johon esineet on sijoitettu. | Kameran tietosuojatarkastus on tehty ensin (ks. luku 6). |

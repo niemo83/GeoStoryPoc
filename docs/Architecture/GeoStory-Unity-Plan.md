@@ -1,8 +1,8 @@
 # GeoStory: Unity plan (3D and AR)
 
-**Status:** a proposal for the project owner to decide on. Nothing is built yet.
+**Status:** phase 1 (the spike) is done and passes, see the [findings](GeoStory-Unity-Spike-Findings.md). The owner decides on phase 2.
 
-This plan describes how to add real 3D and, later, AR to GeoStory with the least risk. It builds on the [architecture plan](GeoStory-Architecture.md), which already names Unity for AR (`apps/mobile-ar`), and on the [Android POC guide](../Developer/GeoStory-Android-POC.md), section 12.
+This plan describes how to add real 3D and, later, AR to GeoStory with the least risk. It builds on the [architecture plan](GeoStory-Architecture.md), which already names Unity for AR (`apps/mobile_ar`), and on the [Android POC guide](../Developer/GeoStory-Android-POC.md), section 12.
 
 ---
 
@@ -30,7 +30,7 @@ The Flutter app already has a drawn map and a 2.5D look-around view. A real 3D w
 
 | Option | What it means | Assessment |
 |---|---|---|
-| **A. Separate Unity app** (`apps/mobile-ar`) | A second app. Unity and Flutter share only the backend. | Simplest. Matches the architecture plan. **Recommended for the spike.** |
+| **A. Separate Unity app** (`apps/mobile_ar`) | A second app. Unity and Flutter share only the backend. | Simplest. Matches the architecture plan. **Recommended for the spike.** |
 | **B. Unity inside the Flutter app** | One app, with Unity embedded as a library. | One install for users, but harder builds, updates and testing. Decide after the spike. |
 | **C. Flutter app opens the Unity app** | The two apps hand over to each other. | A workaround, not a design. Not recommended. |
 
@@ -39,7 +39,7 @@ The Flutter app already has a drawn map and a 2.5D look-around view. A real 3D w
 | Phase | Goal | Done when |
 |---|---|---|
 | **0. Decide** | The owner answers the questions in section 9 and approves the dependencies in section 7. | The answers are written down. |
-| **1. Spike** | A Unity project builds and runs on the test phone. It shows one hard-coded 3D setting (the lakeside village, simple low-poly) and turns with the phone's direction. The detailed plan is in the [spike plan](GeoStory-Unity-Spike-Plan.md). | It runs on a real phone at a steady frame rate. |
+| **1. Spike** | A Unity project builds and runs on the test phone. It shows one hard-coded 3D setting (the lakeside village, simple low-poly) and turns with the phone's direction. The detailed plan is in the [spike plan](GeoStory-Unity-Spike-Plan.md). | It runs on a real phone at a steady frame rate. **Done:** 60 frames a second on the test phone, with step buttons and real GPS as well. See the [findings](GeoStory-Unity-Spike-Findings.md). |
 | **2. Scene API** | The app sends the rounded position, language and time of day, shows the title and text, and speaks it. There is one set of objects for each of the six settings. | A walk-through of all six settings works against the real backend. |
 | **3. Walk mode** | The same behaviour as the Flutter app: a new scene when you enter a new square, the 20-request limit per run, and memory of visited squares. | The test table in the POC guide passes in Unity. |
 | **4. AR** | A camera view with objects placed in it. | The privacy review for the camera is done first (see section 6). |
