@@ -1,0 +1,51 @@
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+// Spike step 3: builds the lakeside scene and the Android APK. Run in batch mode
+// with -executeMethod LakesideBuild.Build.
+public static class LakesideBuild
+{
+    private const string ScenePath = "Assets/Scenes/Lakeside.unity";
+    private const string ApkPath = "Builds/Android/GeoStoryAR.apk";
+
+    private const string MaterialPath = "Assets/Materials/Shape.mat";
+
+    // The plain material every shape starts from. Keeping it in the scene makes
+    // the build include its shader.
+    private static Material ShapeMaterial()
+    {
+        var existing = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
+        if (existing != null)
+        {
+            return existing;
+        }
+        System.IO.Directory.CreateDirectory("Assets/Materials");
+        var material = new Material(Shader.Find("Standard"));
+        AssetDatabase.CreateAsset(material, MaterialPath);
+        return material;
+    }
+
+    public static void Build()
+    {
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+        var camera = Camera.main;
+        camera.gameObject.AddComponent<DragLook>();
+        var lakeside = new GameObject("Lakeside").AddComponent<LakesideScene>();
+        lakeside.shapeMaterial = ShapeMaterial();
+
+        System.IO.Directory.CreateDirectory("Assets/Scenes");
+        EditorSceneManager.SaveScene(scene, ScenePath);
+        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+
+        PlayerSettings.productName = "GeoStory AR";
+        PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.geostory.mobilear");
+        EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
+
+        var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, ApkPath, BuildTarget.Android, BuildOptions.None);
+        var succeeded = report.summary.result == BuildResult.Succeeded;
+        Debug.Log(succeeded ? "LakesideBuild: succeeded" : "LakesideBuild: failed " + report.summary.result);
+        EditorApplication.Exit(succeeded ? 0 : 1);
+    }
+}
