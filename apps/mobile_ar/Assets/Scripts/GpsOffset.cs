@@ -12,7 +12,7 @@ public class GpsOffset : MonoBehaviour
 {
     private const float MetersPerDegreeLatitude = 111320f;
 
-    private enum State { NeedPermission, WaitingForPermission, StartingService, WaitingForService, Running, Denied, Unavailable }
+    private enum State { NeedPermission, WaitingForPermission, StartingService, WaitingForService, Running, Paused, Denied, Unavailable }
 
     private State state = State.NeedPermission;
     private bool hasOrigin;
@@ -35,6 +35,8 @@ public class GpsOffset : MonoBehaviour
                     return "GPS: location permission refused";
                 case State.Unavailable:
                     return "GPS: not available";
+                case State.Paused:
+                    return "GPS: paused";
                 default:
                     return "GPS: starting";
             }
@@ -44,6 +46,24 @@ public class GpsOffset : MonoBehaviour
     private void Start()
     {
         steps = GetComponent<StepControls>();
+    }
+
+    // The position is read only while the app is open: the location service stops
+    // when the app goes to the background and starts again when it comes back.
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused)
+        {
+            if (state == State.Running || state == State.WaitingForService)
+            {
+                Input.location.Stop();
+                state = State.Paused;
+            }
+        }
+        else if (state == State.Paused)
+        {
+            state = State.StartingService;
+        }
     }
 
     private void Update()

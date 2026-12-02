@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &319449148
+--- !u!1 &162662025
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,13 +127,13 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 319449155}
-  - component: {fileID: 319449154}
-  - component: {fileID: 319449153}
-  - component: {fileID: 319449152}
-  - component: {fileID: 319449151}
-  - component: {fileID: 319449150}
-  - component: {fileID: 319449149}
+  - component: {fileID: 162662032}
+  - component: {fileID: 162662031}
+  - component: {fileID: 162662030}
+  - component: {fileID: 162662029}
+  - component: {fileID: 162662028}
+  - component: {fileID: 162662027}
+  - component: {fileID: 162662026}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -141,69 +141,69 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &319449149
+--- !u!114 &162662026
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 319449148}
+  m_GameObject: {fileID: 162662025}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b0b7f2d07cf2c7d47b585ce6770e7d2d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GpsOffset
---- !u!114 &319449150
+--- !u!114 &162662027
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 319449148}
+  m_GameObject: {fileID: 162662025}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 83984f75f4e87d849b429dd0dec668ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StepControls
---- !u!114 &319449151
+--- !u!114 &162662028
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 319449148}
+  m_GameObject: {fileID: 162662025}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 39531784bbbfc29438d6a377f2bffade, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PhoneLook
---- !u!114 &319449152
+--- !u!114 &162662029
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 319449148}
+  m_GameObject: {fileID: 162662025}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e897598bdf8e04e4a8cd5e28b2462fd3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DragLook
---- !u!81 &319449153
+--- !u!81 &162662030
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 319449148}
+  m_GameObject: {fileID: 162662025}
   m_Enabled: 1
---- !u!20 &319449154
+--- !u!20 &162662031
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 319449148}
+  m_GameObject: {fileID: 162662025}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
@@ -248,13 +248,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &319449155
+--- !u!4 &162662032
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 319449148}
+  m_GameObject: {fileID: 162662025}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 1, z: -10}
@@ -263,7 +263,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1555029420
+--- !u!1 &971535936
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -271,8 +271,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1555029422}
-  - component: {fileID: 1555029421}
+  - component: {fileID: 971535938}
+  - component: {fileID: 971535937}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -280,13 +280,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!108 &1555029421
+--- !u!108 &971535937
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1555029420}
+  m_GameObject: {fileID: 971535936}
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
@@ -345,13 +345,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!4 &1555029422
+--- !u!4 &971535938
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1555029420}
+  m_GameObject: {fileID: 971535936}
   serializedVersion: 2
   m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
   m_LocalPosition: {x: 0, y: 3, z: 0}
@@ -360,7 +360,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
---- !u!1 &1787069346
+--- !u!1 &1470321574
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -368,8 +368,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1787069348}
-  - component: {fileID: 1787069347}
+  - component: {fileID: 1470321576}
+  - component: {fileID: 1470321575}
   m_Layer: 0
   m_Name: Lakeside
   m_TagString: Untagged
@@ -377,26 +377,26 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1787069347
+--- !u!114 &1470321575
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1787069346}
+  m_GameObject: {fileID: 1470321574}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ff512da016b5d264f9803038bdbc3533, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LakesideScene
   shapeMaterial: {fileID: 2100000, guid: 65185eca8750d9148b62ce899afa3a31, type: 2}
---- !u!4 &1787069348
+--- !u!4 &1470321576
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1787069346}
+  m_GameObject: {fileID: 1470321574}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -409,6 +409,6 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 319449155}
-  - {fileID: 1555029422}
-  - {fileID: 1787069348}
+  - {fileID: 162662032}
+  - {fileID: 971535938}
+  - {fileID: 1470321576}

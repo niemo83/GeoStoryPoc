@@ -76,7 +76,7 @@ public class StepControls : MonoBehaviour
     {
         if (buttonStyle == null)
         {
-            buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = Screen.height / 40 };
+            buttonStyle = new GUIStyle(GUI.skin.button) { fontSize = Screen.height / 62 };
             labelStyle = new GUIStyle(GUI.skin.label)
             {
                 fontSize = Screen.height / 60,
@@ -86,7 +86,7 @@ public class StepControls : MonoBehaviour
         }
 
         // A cross of four buttons at the bottom of the screen.
-        var size = Screen.width * 0.2f;
+        var size = Screen.width * 0.24f;
         var gap = size * 0.1f;
         var centreX = Screen.width * 0.5f;
         var bottom = Screen.height * 0.97f;

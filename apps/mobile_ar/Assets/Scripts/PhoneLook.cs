@@ -25,6 +25,9 @@ public class PhoneLook : MonoBehaviour
 
     private void Start()
     {
+        // The view is the whole app, so the screen stays on while it is open.
+        Screen.sleepTimeout = SleepTimeout.NeverSleep;
+
         // Android runs Unity at 30 frames per second unless told otherwise.
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value);
