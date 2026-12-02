@@ -10,6 +10,7 @@ using UnityEngine;
 public class ExploreController : MonoBehaviour
 {
     private GpsOffset gps;
+    private Speech speech;
     private SceneClient client;
 
     public ExploreSession Session { get; } = new ExploreSession();
@@ -17,6 +18,7 @@ public class ExploreController : MonoBehaviour
     private void Start()
     {
         gps = GetComponent<GpsOffset>();
+        speech = GetComponent<Speech>();
         client = new SceneClient(new UnityWebRequestTransport(), SceneApiConfig.BaseUrl());
     }
 
@@ -32,8 +34,17 @@ public class ExploreController : MonoBehaviour
             return;
         }
         Session.Begin();
+        // A new Explore silences the last scene straight away.
+        speech.Stop();
         var language = Application.systemLanguage == SystemLanguage.Finnish ? "fi" : "en";
         var timeOfDay = TimeOfDayLabel.For(DateTime.Now);
-        StartCoroutine(client.Fetch(position, language, timeOfDay, Session.Finish));
+        StartCoroutine(client.Fetch(position, language, timeOfDay, result =>
+        {
+            Session.Finish(result);
+            if (Session.State == ExploreState.Ready)
+            {
+                speech.Speak(Session.Scene.Text, language);
+            }
+        }));
     }
 }

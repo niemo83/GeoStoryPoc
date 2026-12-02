@@ -70,6 +70,7 @@ public static class LakesideBuild
         camera.gameObject.AddComponent<PhoneLook>();
         camera.gameObject.AddComponent<StepControls>();
         camera.gameObject.AddComponent<GpsOffset>();
+        camera.gameObject.AddComponent<Speech>();
         camera.gameObject.AddComponent<ExploreController>();
         // GameUi needs a UIDocument, which RequireComponent adds. The settings asset
         // lives in the scene so the build keeps the shaders the interface needs.

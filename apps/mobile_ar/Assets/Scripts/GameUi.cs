@@ -25,6 +25,7 @@ public class GameUi : MonoBehaviour
     private StepControls steps;
     private GpsOffset gps;
     private ExploreController explore;
+    private Speech speech;
 
     private Font font;
     private Label readout;
@@ -43,6 +44,7 @@ public class GameUi : MonoBehaviour
         steps = GetComponent<StepControls>();
         gps = GetComponent<GpsOffset>();
         explore = GetComponent<ExploreController>();
+        speech = GetComponent<Speech>();
         development = Debug.isDebugBuild;
         if (development)
         {
@@ -175,8 +177,8 @@ public class GameUi : MonoBehaviour
                 : "Drag to turn (no gyroscope)";
 
             var source = steps.UsingGps ? "Moving with GPS" : "Moving with the step buttons";
-            position.text = string.Format("{0:0} m east, {1:0} m north of the middle\n{2}\n{3}",
-                steps.Target.East, steps.Target.North, source, gps.StatusText);
+            position.text = string.Format("{0:0} m east, {1:0} m north of the middle\n{2}\n{3}\n{4}",
+                steps.Target.East, steps.Target.North, source, gps.StatusText, speech.StatusText);
         }
 
         var session = explore.Session;
