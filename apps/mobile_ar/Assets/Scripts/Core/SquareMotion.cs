@@ -77,6 +77,15 @@ namespace GeoStory.Core
             }
         }
 
+        // Where the viewer heads after a GPS reading. A reading is already inside its own
+        // square, so it needs no limit like the step buttons have. Across a square edge
+        // (or on the first reading) the reading is taken as it is, because the offset is
+        // measured from a different middle and smoothing would drag the view across.
+        public static Offset GpsTarget(Offset previous, Offset reading, bool newSquare)
+        {
+            return newSquare ? reading : Smooth(previous, reading);
+        }
+
         // Moves the previous target part of the way to the new reading.
         public static Offset Smooth(Offset previous, Offset next)
         {

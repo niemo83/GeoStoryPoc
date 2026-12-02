@@ -19,6 +19,8 @@ public class GpsOffset : MonoBehaviour
     private double lastTimestamp;
     private float accuracyMeters;
     private StepControls steps;
+    // The square of the last reading, only to tell when a reading crosses into another.
+    private SquareId? lastSquare;
 
     // What the readout shows about the GPS. Never a position.
     public string StatusText
@@ -46,6 +48,10 @@ public class GpsOffset : MonoBehaviour
         steps = GetComponent<StepControls>();
     }
 
+    // Counts the readings so far. It tells a caller that a new reading has come, and
+    // holds nothing about where it was.
+    public int ReadingCount { get; private set; }
+
     // Where you are now, already rounded. This is the only way the position leaves
     // this class, and only in rounded form, so it is safe to send to the scene API.
     public bool TryGetRoundedPosition(out RoundedPosition position)
@@ -70,6 +76,7 @@ public class GpsOffset : MonoBehaviour
                 Input.location.Stop();
                 // The last reading goes stale while paused, so a fresh one is needed.
                 hasReading = false;
+                lastSquare = null;
                 state = State.Paused;
             }
         }
@@ -157,10 +164,19 @@ public class GpsOffset : MonoBehaviour
         accuracyMeters = data.horizontalAccuracy;
 
         hasReading = true;
+        ReadingCount++;
+
+        var newSquare = true;
+        if (RoundedPosition.TryCreate(data.latitude, data.longitude, out var rounded))
+        {
+            var square = SquareId.From(rounded);
+            newSquare = !lastSquare.HasValue || lastSquare.Value != square;
+            lastSquare = square;
+        }
 
         if (steps != null)
         {
-            steps.SetGpsOffset(SquareMotion.FromSquareCentre(data.latitude, data.longitude));
+            steps.SetGpsOffset(SquareMotion.FromSquareCentre(data.latitude, data.longitude), newSquare);
         }
     }
 }

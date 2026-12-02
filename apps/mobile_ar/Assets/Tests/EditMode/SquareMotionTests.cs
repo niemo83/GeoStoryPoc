@@ -112,6 +112,43 @@ namespace GeoStory.Tests
         }
 
         [Test]
+        public void GpsTarget_ANewSquareTakesTheReadingAsItIsEvenBeyondTheStepLimit()
+        {
+            var reading = new Offset(10f, -50f);
+
+            var target = SquareMotion.GpsTarget(new Offset(0f, 50f), reading, true);
+
+            Assert.AreEqual(10f, target.East, Tolerance);
+            Assert.AreEqual(-50f, target.North, Tolerance);
+            Assert.Greater(target.Length, SquareMotion.LimitMeters);
+        }
+
+        [Test]
+        public void GpsTarget_InTheSameSquareItSmoothsAndDoesNotLimit()
+        {
+            var target = SquareMotion.GpsTarget(new Offset(0f, 40f), new Offset(0f, 54f), false);
+
+            Assert.AreEqual(44.9f, target.North, Tolerance);
+        }
+
+        // Any reading is inside its own square, so a GPS offset is never further out than
+        // the square's corner: about 62 m at 60 degrees north and about 79 m at the equator.
+        [TestCase(60.17, 63f)]
+        [TestCase(0.0, 80f)]
+        public void FromSquareCentre_NeverLeavesTheSquare(double latitude, float limit)
+        {
+            for (var i = 0; i < 40; i++)
+            {
+                for (var j = 0; j < 40; j++)
+                {
+                    var offset = SquareMotion.FromSquareCentre(latitude + i * 0.00013, 24.0 + j * 0.00013);
+
+                    Assert.LessOrEqual(offset.Length, limit);
+                }
+            }
+        }
+
+        [Test]
         public void Smooth_MovesPartOfTheWayToTheReading()
         {
             var offset = SquareMotion.Smooth(new Offset(0f, 0f), new Offset(10f, 20f));

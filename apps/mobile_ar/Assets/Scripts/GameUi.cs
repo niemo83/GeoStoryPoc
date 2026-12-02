@@ -37,6 +37,7 @@ public class GameUi : MonoBehaviour
     private Speech speech;
     private SettingScene scenery;
     private Button settingButton;
+    private Button walkButton;
 
     private Font font;
     private Label readout;
@@ -87,6 +88,14 @@ public class GameUi : MonoBehaviour
             settingButton.style.width = 340;
             settingButton.style.height = 140;
             screen.Add(settingButton);
+
+            walkButton = NewButton("", 30, StepColour, () => explore.SetWalking(!explore.Walk.IsWalking));
+            walkButton.style.position = Position.Absolute;
+            walkButton.style.right = 24;
+            walkButton.style.top = 226;
+            walkButton.style.width = 340;
+            walkButton.style.height = 140;
+            screen.Add(walkButton);
         }
 
         card = new VisualElement();
@@ -206,6 +215,12 @@ public class GameUi : MonoBehaviour
                 : "Drag to turn (no gyroscope)";
 
             settingButton.text = "Setting: " + scenery.Setting + "\n(tap for the next)";
+
+            // Development only for now. Counts are numbers, never squares or places.
+            var walk = explore.Walk;
+            walkButton.text = walk.IsWalking
+                ? string.Format("Walk mode: on\n{0} of {1} new scenes\n(tap to stop)", walk.Session.AutomaticRequests, WalkSession.DefaultMaxAutomaticRequests)
+                : "Walk mode: off\n(tap to start)";
 
             var source = steps.UsingGps ? "Moving with GPS" : "Moving with the step buttons";
             position.text = string.Format("{0:0} m east, {1:0} m north of the middle\n{2}\n{3}\n{4}",

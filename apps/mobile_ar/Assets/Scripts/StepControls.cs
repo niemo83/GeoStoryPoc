@@ -2,7 +2,8 @@ using GeoStory.Core;
 using UnityEngine;
 
 // Moves the viewer inside the square, from the GPS or from four step buttons that
-// move it 10 m north, east, south or west, never further than 30 m from the middle.
+// move it 10 m north, east, south or west, never further than 30 m from the middle
+// (the GPS has no such limit, see SetGpsOffset).
 // The camera glides to each new place. Indoors the phone's GPS is too coarse to walk
 // with, so the buttons stand in for walking. The offset lives in memory only. The
 // rules for steps, limits and smoothing are in SquareMotion, so they can be tested,
@@ -29,13 +30,22 @@ public class StepControls : MonoBehaviour
         get { return target; }
     }
 
-    public void SetGpsOffset(Offset offset)
+    // The GPS offset is already inside its own square, so it is not limited to 30 m
+    // like the step buttons. newSquare is true on the first reading and when the
+    // reading crosses into another square, where the offset is measured from a
+    // different middle: the view then jumps instead of gliding across the scenery.
+    public void SetGpsOffset(Offset offset, bool newSquare)
     {
-        latestGps = SquareMotion.Limit(offset);
+        latestGps = offset;
         hasGps = true;
         if (UsingGps)
         {
-            target = SquareMotion.Smooth(target, latestGps);
+            target = SquareMotion.GpsTarget(target, latestGps, newSquare);
+            if (newSquare)
+            {
+                current = new Vector2(target.East, target.North);
+                glideVelocity = Vector2.zero;
+            }
         }
     }
 

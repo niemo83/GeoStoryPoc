@@ -1,3 +1,4 @@
+using System;
 using GeoStory.Core;
 
 namespace GeoStory.Net
@@ -45,6 +46,23 @@ namespace GeoStory.Net
             }
             State = ExploreState.Failed;
             Message = NoPositionMessage;
+        }
+
+        // Shows a scene remembered from an earlier visit, with no request. Ignored while
+        // a request is running, so it cannot be overwritten by or overwrite the answer.
+        public void ShowRemembered(StoryScene scene)
+        {
+            if (scene == null)
+            {
+                throw new ArgumentNullException(nameof(scene));
+            }
+            if (!CanStart)
+            {
+                return;
+            }
+            Scene = scene;
+            State = ExploreState.Ready;
+            Message = null;
         }
 
         // The answer to the running request. Ignored if none is running.

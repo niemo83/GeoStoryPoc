@@ -130,6 +130,38 @@ namespace GeoStory.Tests
         }
 
         [Test]
+        public void ARememberedSceneIsShownWithoutARequest()
+        {
+            var session = new ExploreSession();
+            session.NoPosition();
+
+            session.ShowRemembered(SomeScene().Scene);
+
+            Assert.AreEqual(ExploreState.Ready, session.State);
+            Assert.AreEqual("The Shore", session.Scene.Title);
+            Assert.IsNull(session.Message);
+            Assert.IsTrue(session.CanStart);
+        }
+
+        [Test]
+        public void ARememberedSceneIsIgnoredWhileARequestRuns()
+        {
+            var session = new ExploreSession();
+            session.Begin();
+
+            session.ShowRemembered(SomeScene().Scene);
+
+            Assert.AreEqual(ExploreState.Loading, session.State);
+            Assert.IsNull(session.Scene);
+        }
+
+        [Test]
+        public void ARememberedSceneNeedsAScene()
+        {
+            Assert.Throws<System.ArgumentNullException>(() => new ExploreSession().ShowRemembered(null));
+        }
+
+        [Test]
         public void ALateAnswerCannotOverwriteAFinishedOne()
         {
             var session = new ExploreSession();
