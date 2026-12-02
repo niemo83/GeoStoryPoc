@@ -33,3 +33,6 @@ Thumbs.db
 *.gpx
 *.kml
 *.fit
+
+# Android build temp folder created by Unity
+.utmp/
