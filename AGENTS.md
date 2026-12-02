@@ -12,7 +12,7 @@ GeoStory is an AI-generated, story-based, GPS-driven mobile game for iOS and And
 
 - Plans and guides: `docs/` (see section 8)
 - Current phase: Android proof of concept (POC), see `docs/Developer/GeoStory-Android-POC.md`
-- Planned stack: Flutter (`apps/mobile-2d`), Node.js/Express (`services/scene-api`), later Unity for AR (`apps/mobile-ar`), PostgreSQL + PostGIS, Azure or on-prem hosting
+- Planned stack: Flutter (`apps/mobile_2d`), Node.js/Express (`services/scene_api`), later Unity for AR (`apps/mobile_ar`), PostgreSQL + PostGIS, Azure or on-prem hosting
 
 If a task conflicts with this file or the architecture plan, stop and ask. Don't work around it.
 
@@ -53,7 +53,7 @@ If you're unsure whether something breaks these rules, treat it as breaking them
 - **Make surgical changes.** Change only what the task needs. Don't reformat or rename unrelated code.
 - **Don't add dependencies** without naming them and explaining why. Prefer the standard library or packages already in use. Check licences.
 - **Don't add tooling** (linters, CI, Docker, IaC) unless the task requires it.
-- **Keep AI behaviour in one place** (`services/scene-api`, the prompt template module). Don't scatter prompts across files.
+- **Keep AI behaviour in one place** (`services/scene_api`, the prompt template module). Don't scatter prompts across files.
 - **Never delete or overwrite** user work, files outside the task, or history. Don't run destructive commands (`rm -rf`, `git reset --hard`, `git push --force`, dropping database tables) without explicit confirmation.
 
 ### After changing code
