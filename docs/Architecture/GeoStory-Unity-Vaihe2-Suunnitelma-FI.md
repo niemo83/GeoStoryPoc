@@ -1,6 +1,6 @@
 # GeoStory: Unityn vaiheen 2 suunnitelma (kohtaus-API)
 
-**Tila:** luonnos projektin omistajalle. Mitään tämän suunnitelman sisällöstä ei ole rakennettu. Päätös 7 (haara) on tehty, ja luvun 7 muut päätökset tehdään sitä mukaa kuin työ niitä tarvitsee. Kirjattu 2.12.2026.
+**Tila:** luonnos projektin omistajalle. Mitään tämän suunnitelman sisällöstä ei ole rakennettu. Päätökset 1 (internet-lupa) ja 7 (haara) on tehty, ja luvun 7 muut päätökset tehdään sitä mukaa kuin työ niitä tarvitsee. Kirjattu 2.12.2026.
 
 Tämä on [Unity-suunnitelman](GeoStory-Unity-Suunnitelma-FI.md) vaiheen 2 yksityiskohtainen suunnitelma. Se jatkaa [kokeilusta](GeoStory-Unity-Spike-Loydokset-FI.md), joka meni läpi.
 
@@ -32,7 +32,7 @@ Tämä on [Unity-suunnitelman](GeoStory-Unity-Suunnitelma-FI.md) vaiheen 2 yksit
 
 ## 3. Hyväksynnät ja tarkistukset ennen aloitusta
 
-1. **Internet-lupa.** Kokeilussa sitä ei ole. Sen lisääminen on tietosuojan kannalta merkityksellinen muutos, joten se vaatii ensin omistajan hyväksynnän (AGENTS.md kohta 10). Sitä käytettäisiin vain kohtaus-API:lle.
+1. **Internet-lupa.** Kokeilussa sitä ei ollut. Sen lisääminen on tietosuojan kannalta merkityksellinen muutos, joten se vaati ensin omistajan hyväksynnän (AGENTS.md kohta 10). Päätetty: hyväksytty, ks. luku 7. Sitä käytetään vain kohtaus-API:lle.
 2. **Salaamaton HTTP.** Vain kehitysversioissa, paikallisverkon tietokoneelle, kuten Flutter-sovelluksessa. Julkaisuversion on kieltäydyttävä salaamattomasta HTTP:stä. Unityssa on tähän pelaajan asetus, joka varmistetaan vaiheessa 2.
 3. **Puhe.** Androidin oma tekstistä puheeksi -toiminto Unityn Java-sillan kautta. Tämä ei lisää pakettia. Flutter-sovellus käyttää samaa Android-toimintoa paketin kautta.
 4. **Uusia riippuvuuksia ei ole suunniteltu.** Verkkopyyntömoduuli, Java-silta ja Unity Test Framework ovat jo projektissa. Jos jokin muu osoittautuu tarpeelliseksi, se nimetään ja hyväksytetään ensin.
@@ -89,7 +89,7 @@ Koot ovat likimääräisiä. Yksi sessio tarkoittaa yhtä työrupeamaa. Ehdotett
 
 ## 7. Päätökset omistajalle
 
-1. **Internet-lupa.** Saako Unity-sovellus sen, vain kohtaus-API:lle, salaamattomalla HTTP:llä vain kehitysversioissa?
+1. **Internet-lupa.** Päätetty (2.12.2026): kyllä, vain kohtaus-API:lle, salaamattomalla HTTP:llä vain kehitysversioissa. Se lisättiin vaiheessa 2. Rakennetun sovelluksen manifesti ilmoittaa vain internet-luvan sekä tarkan ja likimääräisen sijainnin. Puhelimen pakettiluettelossa näkyy lisäksi `ACCESS_LOCAL_NETWORK`, mutta sitä ei ole sovelluksen manifestissa, joten Android lisää sen itse, todennäköisesti koska sovelluksella on internet-lupa. Omistaja päätti jättää asiat ennalleen. Auki myöhemmäksi: käyttäytyykö julkaisuversio, joka puhuu verkossa olevan taustapalvelun kanssa HTTPS:llä, jotenkin toisin.
 2. **Puhe.** Onko Androidin oma tekstistä puheeksi -toiminto Java-sillan kautta hyväksyttävä, vain englannille ja suomelle?
 3. **Käyttöliittymä.** Korvataanko pikaohjaimet Unityn sisäisellä käyttöliittymällä tässä vaiheessa, kuten kokeilun havainnot suosittelivat?
 4. **Taide.** Pidetäänkö yksinkertaiset muodot kaikille kuudelle asetukselle, kuten kokeilussa päätettiin?

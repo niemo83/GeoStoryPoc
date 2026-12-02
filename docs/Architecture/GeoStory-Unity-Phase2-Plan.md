@@ -1,6 +1,6 @@
 # GeoStory: Unity phase 2 plan (scene API)
 
-**Status:** a draft for the project owner. Nothing in this plan is built. Decision 7 (the branch) is made, and the other decisions in section 7 are made as the work needs them. Written 2 December 2026.
+**Status:** a draft for the project owner. Nothing in this plan is built. Decisions 1 (the internet permission) and 7 (the branch) are made, and the other decisions in section 7 are made as the work needs them. Written 2 December 2026.
 
 This is the detailed plan for phase 2 of the [Unity plan](GeoStory-Unity-Plan.md). It follows the [spike](GeoStory-Unity-Spike-Findings.md), which passed.
 
@@ -32,7 +32,7 @@ This is the detailed plan for phase 2 of the [Unity plan](GeoStory-Unity-Plan.md
 
 ## 3. Approvals and checks before starting
 
-1. **The internet permission.** The spike has none. Adding it is a privacy-relevant change, so it needs the owner's approval first (AGENTS.md section 10). It would be used only for the scene API.
+1. **The internet permission.** The spike had none. Adding it is a privacy-relevant change, so it needed the owner's approval first (AGENTS.md section 10). Decided: approved, see section 7. It is used only for the scene API.
 2. **Plain HTTP.** In development builds only, to the PC on the local network, as the Flutter app does. A release build must refuse plain HTTP. Unity has a player setting for this, to be confirmed in step 2.
 3. **Speech.** Android's built-in text-to-speech, reached through Unity's Java bridge. This adds no package. The Flutter app uses the same Android feature through a package.
 4. **No new dependencies planned.** The web request module, the Java bridge and Unity Test Framework are already in the project. If one turns out to be needed, it is named and approved first.
@@ -89,7 +89,7 @@ Sizes are rough. One session means one working sitting. The suggested limit is 5
 
 ## 7. Decisions for the owner
 
-1. **The internet permission.** May the Unity app get it, for the scene API only, with plain HTTP in development builds only?
+1. **The internet permission.** Decided (2 December 2026): yes, for the scene API only, with plain HTTP in development builds only. It was added in step 2. The built app's manifest declares only the internet permission and fine and coarse location. The phone's package listing also shows `ACCESS_LOCAL_NETWORK`, but it is not in the app's manifest, so Android adds it, most likely because the app holds the internet permission. The owner chose to keep things as they are. Open for later: whether a release build that talks to an online backend over HTTPS behaves any differently.
 2. **Speech.** Is Android's built-in text-to-speech through the Java bridge acceptable, for English and Finnish only?
 3. **Interface.** Replace the quick controls with Unity's built-in user interface in this phase, as the spike findings recommended?
 4. **Art.** Keep simple shapes for all six settings, as decided for the spike?
