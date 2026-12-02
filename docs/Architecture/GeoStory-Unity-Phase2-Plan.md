@@ -1,0 +1,112 @@
+# GeoStory: Unity phase 2 plan (scene API)
+
+**Status:** a draft for the project owner. Nothing in this plan is built, and the decisions in section 7 are open. Written 2 December 2026.
+
+This is the detailed plan for phase 2 of the [Unity plan](GeoStory-Unity-Plan.md). It follows the [spike](GeoStory-Unity-Spike-Findings.md), which passed.
+
+> **The question:** can the Unity app fetch a scene from the real scene API for the player's rounded position, show and speak it, and draw the matching setting from simple shapes, under the same privacy rules as the Flutter app?
+
+---
+
+## 1. Starting point
+
+**What the spike gave us.** A Unity app in `apps/mobile_ar` that shows a lakeside square, turns with the phone's sensors, moves with step buttons and real GPS, and runs at 60 frames a second. It has no network access and no internet permission.
+
+**What the backend already offers** (it does not change in this phase):
+- `POST /scene` with `lat`, `lon`, `lang` (`en` or `fi`) and `timeOfDay` (`morning`, `afternoon`, `evening` or `night`). The backend rounds the position to 3 decimals again.
+- A response with `title`, `text`, `mood` and `setting`. The `setting` is one of `lakeside_village`, `pine_forest`, `stone_harbour`, `windmill_meadow`, `lookout_hill` or `village_square`.
+- A fixed fallback scene when the AI fails, a rate limit (10 requests a minute per address by default) and a 1 KB request limit.
+
+**What the Flutter app already does.** An "Explore here" button, a one-off scene for where you are, speech through the phone's text-to-speech, and scenery for each setting. Unity should match it, so the two apps can be compared.
+
+## 2. Scope
+
+| In phase 2 | Not in phase 2 |
+|---|---|
+| An "Explore here" button: round the position, call the scene API, show the title and text | Walk mode: a new scene when you enter a new square, the 20-request limit and memory of visited squares (phase 3) |
+| Speaking the text in English and Finnish | AR and the camera (phase 4) |
+| Scenery for all six settings, from simple shapes, laid out like the Flutter look-around view | Real art, map data and generated models (see the [review](GeoStory-Unity-World-Generation-Review.md)) |
+| One shared place for the rules (rounding, limits), with tests | iOS |
+| A proper user interface in place of the spike's quick controls | The embedding decision (phase 5) |
+| A guide for building and running the Unity app, in English and Finnish | Backend changes |
+
+## 3. Approvals and checks before starting
+
+1. **The internet permission.** The spike has none. Adding it is a privacy-relevant change, so it needs the owner's approval first (AGENTS.md section 10). It would be used only for the scene API.
+2. **Plain HTTP.** In development builds only, to the PC on the local network, as the Flutter app does. A release build must refuse plain HTTP. Unity has a player setting for this, to be confirmed in step 2.
+3. **Speech.** Android's built-in text-to-speech, reached through Unity's Java bridge. This adds no package. The Flutter app uses the same Android feature through a package.
+4. **No new dependencies planned.** The web request module, the Java bridge and Unity Test Framework are already in the project. If one turns out to be needed, it is named and approved first.
+5. **Branch.** The owner decides, see section 7.
+
+## 4. Steps
+
+Sizes are rough. One session means one working sitting. The suggested limit is 5 sessions (section 6).
+
+| Step | What | Done when | Size |
+|---|---|---|---|
+| **0. Decide** | The owner answers section 7 | The answers are written down | Short |
+| **1. Shared logic and tests** | Move the pure logic out of the scene scripts into plain classes: rounding to 3 decimals, the 30 m limit, the offset maths, the time-of-day label and reading the `setting` id. Add Edit Mode tests with Unity Test Framework, runnable in batch mode | The tests pass from the command line | 1 session |
+| **2. Scene client** | Call `POST /scene` with Unity's web requests. Read and check the response. Handle every failure with a fixed local message. Test with fake responses | Against the real backend, the app gets a scene. With the backend stopped, it shows the fallback, never a blank screen | 1 session |
+| **3. Explore flow and interface** | The "Explore here" button, with a loading state, one request at a time, and the title and text on screen. Replace the quick controls with Unity's built-in user interface | The flow works on the phone with the step buttons and GPS | 1 session |
+| **4. Speech** | Speak the text through Android text-to-speech, in `en` and `fi`. Stop when the app goes to the background | The text is read aloud in both languages | Short |
+| **5. Six settings** | Build the object sets for each setting from simple shapes, using the same directions and distances as the Flutter view. Switch by the `setting` id. A development-only picker shows each setting without walking | All six settings look right next to the Flutter app | 1 session |
+| **6. Measure and check privacy** | Fill in the table in section 5 on the phone, including one longer outdoor walk | Every row has a number or a yes or no | Short |
+| **7. Report and guide** | Write the findings note and the build guide in English and Finnish, and update the Unity plan | You can decide on phase 3 | Short |
+
+## 5. How we know whether it worked
+
+| Check | Pass | What it tells us |
+|---|---|---|
+| A scene from the real backend | Title and text appear on the phone within 10 seconds, with no crash | The Unity app works as a client of the scene API |
+| Failure handling | With the backend stopped, a fixed message appears. No blank screen, no crash | Failures are safe |
+| Speech | The text is read aloud in English and in Finnish | The speech route works without a package |
+| Six settings | Each looks recognisable, at 30 frames a second or better | The scenery carries over |
+| Rounding | The Edit Mode tests pass. During a full run, Android's log holds no coordinates | One place for the rule, and it holds |
+| Permissions | The built app declares location and internet only | No quiet extras |
+| Plain HTTP | A release build refuses `http://` addresses | Development shortcuts do not reach release |
+| Heat and battery | After 30 to 60 minutes outdoors with scene requests, battery drop and warmth recorded | Whether it is fine for a real walk |
+| App size and build time | Recorded, and compared with the spike | The cost of the new parts |
+| Effort | Notes on what was hard or surprising | How realistic phase 3 is |
+
+## 6. Privacy and security checks
+
+- **Rounding in one place.** The position is rounded to 3 decimals in one module, before anything sends it. The backend rounds again. Tests cover the rounding and the rejection of invalid values.
+- **Raw coordinates stay in memory.** As in the spike, the first GPS reading is used only to work out the offset. It is never stored, logged, shown or sent.
+- **Logs hold event names, status codes and timings only.** After a full run, search Android's log for coordinates to confirm.
+- **The internet permission is used for the scene API only,** and the app makes no other network calls. Check the built app's manifest.
+- **No keys or secrets in the app.** The AI key lives only in the backend. The app never calls the AI.
+- **AI output is untrusted.** The backend validates it, and the app still checks lengths and falls back to a default setting if the `setting` id is unknown, before showing or speaking anything.
+- **Cleartext HTTP in development builds only.**
+- **No camera** and no background location, as before.
+- **Licences.** Keep a list of every package and asset used. The aim is nothing beyond Unity itself.
+- **Review.** Reading the position and sending it to a server is location handling, so a person reviews it before it is merged.
+
+**Stop rules.** Stop and report if:
+- the phase needs more than 5 sessions;
+- the frame rate stays below 30 on these scenes;
+- sending requests from Unity cannot be made to follow the privacy rules;
+- it needs a paid asset, a tracking package or a permission that has not been approved.
+
+## 7. Decisions for the owner
+
+1. **The internet permission.** May the Unity app get it, for the scene API only, with plain HTTP in development builds only?
+2. **Speech.** Is Android's built-in text-to-speech through the Java bridge acceptable, for English and Finnish only?
+3. **Interface.** Replace the quick controls with Unity's built-in user interface in this phase, as the spike findings recommended?
+4. **Art.** Keep simple shapes for all six settings, as decided for the spike?
+5. **A development-only setting picker.** Acceptable, like the Flutter app's step buttons?
+6. **Session limit.** Is 5 sessions right?
+7. **Branch.** Continue on `unity-3d-poc`, or merge the spike first, after the review of the GPS code, and start a new branch?
+
+## 8. Risks
+
+| Risk | What to do |
+|---|---|
+| The Unity app's first network code goes wrong on privacy | The rounding module, the tests and the log search come first, before the first request |
+| Android text-to-speech through the Java bridge is fiddly | Keep it small. If it fails in one session, report it and consider a package, with approval |
+| The settings take longer than simple shapes suggest | Share shapes between settings. Do the Flutter layouts one by one |
+| The backend is only reachable from the local network | Fine for this phase. Hosting and HTTPS are an architecture question for later |
+| The quick controls turn out hard to replace | Start with the "Explore here" button and the text panel. Move the rest across afterwards |
+
+## 9. What comes after
+
+If phase 2 passes, phase 3 adds walk mode: a new scene when you enter a new square, the 20-request limit per run, and memory of the squares you have visited, as in the Flutter app.
