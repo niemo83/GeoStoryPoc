@@ -1,6 +1,6 @@
 # GeoStory: Unityn vaiheen 2 suunnitelma (kohtaus-API)
 
-**Tila:** luonnos projektin omistajalle. Mitään tämän suunnitelman sisällöstä ei ole rakennettu, ja luvun 7 päätökset ovat auki. Kirjattu 2.12.2026.
+**Tila:** luonnos projektin omistajalle. Mitään tämän suunnitelman sisällöstä ei ole rakennettu. Päätös 7 (haara) on tehty, ja luvun 7 muut päätökset tehdään sitä mukaa kuin työ niitä tarvitsee. Kirjattu 2.12.2026.
 
 Tämä on [Unity-suunnitelman](GeoStory-Unity-Suunnitelma-FI.md) vaiheen 2 yksityiskohtainen suunnitelma. Se jatkaa [kokeilusta](GeoStory-Unity-Spike-Loydokset-FI.md), joka meni läpi.
 
@@ -36,7 +36,7 @@ Tämä on [Unity-suunnitelman](GeoStory-Unity-Suunnitelma-FI.md) vaiheen 2 yksit
 2. **Salaamaton HTTP.** Vain kehitysversioissa, paikallisverkon tietokoneelle, kuten Flutter-sovelluksessa. Julkaisuversion on kieltäydyttävä salaamattomasta HTTP:stä. Unityssa on tähän pelaajan asetus, joka varmistetaan vaiheessa 2.
 3. **Puhe.** Androidin oma tekstistä puheeksi -toiminto Unityn Java-sillan kautta. Tämä ei lisää pakettia. Flutter-sovellus käyttää samaa Android-toimintoa paketin kautta.
 4. **Uusia riippuvuuksia ei ole suunniteltu.** Verkkopyyntömoduuli, Java-silta ja Unity Test Framework ovat jo projektissa. Jos jokin muu osoittautuu tarpeelliseksi, se nimetään ja hyväksytetään ensin.
-5. **Haara.** Omistaja päättää, ks. luku 7.
+5. **Haara.** Päätetty: `unity-3d-phase2`, ks. luku 7.
 
 ## 4. Vaiheet
 
@@ -95,7 +95,9 @@ Koot ovat likimääräisiä. Yksi sessio tarkoittaa yhtä työrupeamaa. Ehdotett
 4. **Taide.** Pidetäänkö yksinkertaiset muodot kaikille kuudelle asetukselle, kuten kokeilussa päätettiin?
 5. **Vain kehitysversion asetusvalitsin.** Hyväksyttävä, kuten Flutter-sovelluksen askelpainikkeet?
 6. **Sessioraja.** Onko 5 sessiota oikea?
-7. **Haara.** Jatketaanko haarassa `unity-3d-poc`, vai yhdistetäänkö kokeilu ensin GPS-koodin katselmoinnin jälkeen ja aloitetaan uusi haara?
+7. **Haara.** Päätetty (2.12.2026): kokeilu on valmis, joten vaihe 2 jatkuu uudessa haarassa `unity-3d-phase2`, joka on luotu haarasta `unity-3d-poc`. Kokeilun yhdistäminen ja sitä edeltävä sen GPS-koodin katselmointi jäävät erilliseksi päätökseksi myöhemmin.
+
+Omistaja tekee muut päätökset suunnitelman edetessä, kun kukin niitä tarvitaan.
 
 ## 8. Riskit
 

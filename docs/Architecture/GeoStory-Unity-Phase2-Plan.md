@@ -1,6 +1,6 @@
 # GeoStory: Unity phase 2 plan (scene API)
 
-**Status:** a draft for the project owner. Nothing in this plan is built, and the decisions in section 7 are open. Written 2 December 2026.
+**Status:** a draft for the project owner. Nothing in this plan is built. Decision 7 (the branch) is made, and the other decisions in section 7 are made as the work needs them. Written 2 December 2026.
 
 This is the detailed plan for phase 2 of the [Unity plan](GeoStory-Unity-Plan.md). It follows the [spike](GeoStory-Unity-Spike-Findings.md), which passed.
 
@@ -36,7 +36,7 @@ This is the detailed plan for phase 2 of the [Unity plan](GeoStory-Unity-Plan.md
 2. **Plain HTTP.** In development builds only, to the PC on the local network, as the Flutter app does. A release build must refuse plain HTTP. Unity has a player setting for this, to be confirmed in step 2.
 3. **Speech.** Android's built-in text-to-speech, reached through Unity's Java bridge. This adds no package. The Flutter app uses the same Android feature through a package.
 4. **No new dependencies planned.** The web request module, the Java bridge and Unity Test Framework are already in the project. If one turns out to be needed, it is named and approved first.
-5. **Branch.** The owner decides, see section 7.
+5. **Branch.** Decided: `unity-3d-phase2`, see section 7.
 
 ## 4. Steps
 
@@ -95,7 +95,9 @@ Sizes are rough. One session means one working sitting. The suggested limit is 5
 4. **Art.** Keep simple shapes for all six settings, as decided for the spike?
 5. **A development-only setting picker.** Acceptable, like the Flutter app's step buttons?
 6. **Session limit.** Is 5 sessions right?
-7. **Branch.** Continue on `unity-3d-poc`, or merge the spike first, after the review of the GPS code, and start a new branch?
+7. **Branch.** Decided (2 December 2026): the spike is complete, so phase 2 continues on a new branch, `unity-3d-phase2`, created from `unity-3d-poc`. Merging the spike, and the review of its GPS code that comes before it, stays a separate decision for later.
+
+The owner makes the other decisions as the plan moves forward and each one is needed.
 
 ## 8. Risks
 
