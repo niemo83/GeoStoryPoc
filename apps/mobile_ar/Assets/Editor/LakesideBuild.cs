@@ -46,6 +46,10 @@ public static class LakesideBuild
         // The sensor turn assumes the phone is held upright, so the screen must not rotate.
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.geostory.mobilear");
+        // The scene API is the only thing the app talks to, so this is the only reason for the permission.
+        PlayerSettings.Android.forceInternetPermission = true;
+        // Plain HTTP to a PC on the local network is for development builds only.
+        PlayerSettings.insecureHttpOption = InsecureHttpOption.DevelopmentOnly;
         EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
 
         var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, ApkPath, BuildTarget.Android, BuildOptions.None);
