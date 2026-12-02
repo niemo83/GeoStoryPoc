@@ -47,6 +47,19 @@ public class GpsOffset : MonoBehaviour
         steps = GetComponent<StepControls>();
     }
 
+    // Where you are now, already rounded. This is the only way the position leaves
+    // this class, and only in rounded form, so it is safe to send to the scene API.
+    public bool TryGetRoundedPosition(out RoundedPosition position)
+    {
+        position = null;
+        if (state != State.Running || !hasOrigin)
+        {
+            return false;
+        }
+        var data = Input.location.lastData;
+        return RoundedPosition.TryCreate(data.latitude, data.longitude, out position);
+    }
+
     // The position is read only while the app is open: the location service stops
     // when the app goes to the background and starts again when it comes back.
     private void OnApplicationPause(bool paused)

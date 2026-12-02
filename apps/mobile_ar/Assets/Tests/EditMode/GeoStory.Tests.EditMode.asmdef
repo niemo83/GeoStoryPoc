@@ -4,7 +4,8 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "GeoStory.Core"
+        "GeoStory.Core",
+        "GeoStory.Net"
     ],
     "includePlatforms": [
         "Editor"
