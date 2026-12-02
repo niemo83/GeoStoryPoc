@@ -32,6 +32,7 @@ public static class LakesideBuild
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
         var camera = Camera.main;
         camera.gameObject.AddComponent<DragLook>();
+        camera.gameObject.AddComponent<PhoneLook>();
         var lakeside = new GameObject("Lakeside").AddComponent<LakesideScene>();
         lakeside.shapeMaterial = ShapeMaterial();
 
@@ -40,6 +41,8 @@ public static class LakesideBuild
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
 
         PlayerSettings.productName = "GeoStory AR";
+        // The sensor turn assumes the phone is held upright, so the screen must not rotate.
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.geostory.mobilear");
         EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
 
