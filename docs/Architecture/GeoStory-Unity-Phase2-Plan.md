@@ -1,6 +1,6 @@
 # GeoStory: Unity phase 2 plan (scene API)
 
-**Status:** a draft for the project owner. Nothing in this plan is built. Decisions 1 (the internet permission) and 7 (the branch) are made, and the other decisions in section 7 are made as the work needs them. Written 2 December 2026.
+**Status:** a draft for the project owner. Nothing in this plan is built. Decisions 1, 2, 3, 5, 7 and 8 in section 7 are made, and the others are made as the work needs them. Written 2 December 2026.
 
 This is the detailed plan for phase 2 of the [Unity plan](GeoStory-Unity-Plan.md). It follows the [spike](GeoStory-Unity-Spike-Findings.md), which passed.
 
@@ -90,12 +90,13 @@ Sizes are rough. One session means one working sitting. The suggested limit is 5
 ## 7. Decisions for the owner
 
 1. **The internet permission.** Decided (2 December 2026): yes, for the scene API only, with plain HTTP in development builds only. It was added in step 2. The built app's manifest declares only the internet permission and fine and coarse location. The phone's package listing also shows `ACCESS_LOCAL_NETWORK`, but it is not in the app's manifest, so Android adds it, most likely because the app holds the internet permission. The owner chose to keep things as they are. Open for later: whether a release build that talks to an online backend over HTTPS behaves any differently.
-2. **Speech.** Is Android's built-in text-to-speech through the Java bridge acceptable, for English and Finnish only?
-3. **Interface.** Replace the quick controls with Unity's built-in user interface in this phase, as the spike findings recommended?
+2. **Speech.** Decided (2 December 2026): yes, Android's built-in text-to-speech through the Java bridge, for English and Finnish only, with no package. If it proves fiddly, stop after one session and report before considering a package.
+3. **Interface.** Decided (2 December 2026): yes, replace the quick controls with Unity's built-in user interface. The owner wants to see how it looks, even though the controls are mainly for testing. It was built in step 3 with UI Toolkit, which is built into Unity, because the project has no uGUI package and none was added. The readout and the step buttons show in development builds only.
 4. **Art.** Keep simple shapes for all six settings, as decided for the spike?
-5. **A development-only setting picker.** Acceptable, like the Flutter app's step buttons?
+5. **A development-only setting picker.** Decided (2 December 2026): yes, in development builds only, like the Flutter app's step buttons. It belongs to step 5, where the six settings exist to switch between.
 6. **Session limit.** Is 5 sessions right?
 7. **Branch.** Decided (2 December 2026): the spike is complete, so phase 2 continues on a new branch, `unity-3d-phase2`, created from `unity-3d-poc`. Merging the spike, and the review of its GPS code that comes before it, stays a separate decision for later.
+8. **The middle of the square.** Decided (2 December 2026): use the Flutter definition, the centre of the 3-decimal square that the scene API picks the scene for. The spike measured from the first GPS reading instead. The change was made in step 3, and it also means the app no longer keeps a raw first position in memory. It can be changed back later if needed.
 
 The owner makes the other decisions as the plan moves forward and each one is needed.
 
