@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Spike step 4: the camera follows the way the phone is held and turned.
+// The camera follows the way the phone is held and turned.
 // The gyroscope gives a fast, smooth turn but starts facing an arbitrary
 // direction. The compass (magnetic field) tells which way north is, so the view
 // is turned until north is +Z, like in the scene. Without a gyroscope (the
@@ -21,7 +21,28 @@ public class PhoneLook : MonoBehaviour
     // Magnetic north in the gyroscope's own world, flat on the ground, length 1.
     private Vector3 north;
     private float headingDegrees;
-    private GUIStyle labelStyle;
+
+    // For the on-screen readout, to check the direction against a compass app. It
+    // holds the heading only, never a position.
+    public bool UsingSensors
+    {
+        get { return useSensors; }
+    }
+
+    public float HeadingDegrees
+    {
+        get { return headingDegrees; }
+    }
+
+    public float PhoneCompassDegrees
+    {
+        get { return Input.compass.magneticHeading; }
+    }
+
+    public float FramesPerSecond
+    {
+        get { return 1f / smoothedFrameSeconds; }
+    }
 
     private void Start()
     {
@@ -87,21 +108,5 @@ public class PhoneLook : MonoBehaviour
         var rotation = Quaternion.Euler(0f, yawFix, 0f) * device;
         transform.rotation = rotation;
         headingDegrees = rotation.eulerAngles.y;
-    }
-
-    // A small readout of the direction, for checking against a compass app.
-    // It shows the heading only, never a position.
-    private void OnGUI()
-    {
-        if (labelStyle == null)
-        {
-            labelStyle = new GUIStyle(GUI.skin.label) { fontSize = Screen.height / 60 };
-            labelStyle.normal.textColor = Color.white;
-        }
-        var text = useSensors
-            ? string.Format("Heading {0:0}°\nPhone compass {1:0}°\nGyroscope + compass\n{2:0} frames/s",
-                headingDegrees, Input.compass.magneticHeading, 1f / smoothedFrameSeconds)
-            : "Drag to turn (no gyroscope)";
-        GUI.Label(new Rect(Screen.width * 0.04f, Screen.height * 0.08f, Screen.width, Screen.height * 0.15f), text, labelStyle);
     }
 }

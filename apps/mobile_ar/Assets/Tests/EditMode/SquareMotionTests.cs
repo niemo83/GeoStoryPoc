@@ -8,31 +8,54 @@ namespace GeoStory.Tests
         private const float Tolerance = 1e-3f;
 
         [Test]
-        public void FromOrigin_IsZeroAtTheOrigin()
+        public void FromSquareCentre_IsZeroAtTheCentre()
         {
-            var offset = SquareMotion.FromOrigin(61.0, 25.0, 61.0, 25.0);
+            var offset = SquareMotion.FromSquareCentre(61.123, 25.456);
 
             Assert.AreEqual(0f, offset.East, Tolerance);
             Assert.AreEqual(0f, offset.North, Tolerance);
         }
 
         [Test]
-        public void FromOrigin_MovingNorthGivesMetresNorth()
+        public void FromSquareCentre_MovingNorthGivesMetresNorth()
         {
-            var offset = SquareMotion.FromOrigin(61.0, 25.0, 61.0001, 25.0);
+            var offset = SquareMotion.FromSquareCentre(61.1231, 25.456);
 
             Assert.AreEqual(11.132f, offset.North, 0.01f);
             Assert.AreEqual(0f, offset.East, Tolerance);
         }
 
         [Test]
-        public void FromOrigin_EastMetresShrinkWithLatitude()
+        public void FromSquareCentre_EastMetresShrinkWithLatitude()
         {
-            var atEquator = SquareMotion.FromOrigin(0.0, 25.0, 0.0, 25.0001);
-            var atSixty = SquareMotion.FromOrigin(60.0, 25.0, 60.0, 25.0001);
+            var atEquator = SquareMotion.FromSquareCentre(0.0, 25.0001);
+            var atSixty = SquareMotion.FromSquareCentre(60.0, 25.0001);
 
             Assert.AreEqual(11.132f, atEquator.East, 0.01f);
             Assert.AreEqual(5.566f, atSixty.East, 0.01f);
+        }
+
+        [Test]
+        public void FromSquareCentre_FlipsToTheNextSquareAcrossTheEdge()
+        {
+            // 61.1234 is in the square centred on 61.123, 61.1236 in the one centred on 61.124.
+            var justBefore = SquareMotion.FromSquareCentre(61.1234, 25.456);
+            var justAfter = SquareMotion.FromSquareCentre(61.1236, 25.456);
+
+            Assert.AreEqual(44.528f, justBefore.North, 0.05f);
+            Assert.AreEqual(-44.528f, justAfter.North, 0.05f);
+        }
+
+        [Test]
+        public void FromSquareCentre_HoldsNothingAboutWhereYouWereBefore()
+        {
+            // The same position always gives the same offset, whatever came first.
+            var first = SquareMotion.FromSquareCentre(61.1234, 25.4567);
+            SquareMotion.FromSquareCentre(10.0, 10.0);
+            var again = SquareMotion.FromSquareCentre(61.1234, 25.4567);
+
+            Assert.AreEqual(first.East, again.East);
+            Assert.AreEqual(first.North, again.North);
         }
 
         [Test]

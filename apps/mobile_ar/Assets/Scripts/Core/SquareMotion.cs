@@ -37,11 +37,16 @@ namespace GeoStory.Core
 
         private const double MetersPerDegree = 111320.0;
 
-        // The offset of a raw position from an origin position.
-        public static Offset FromOrigin(double originLatitude, double originLongitude, double latitude, double longitude)
+        // The offset of a raw position from the centre of the square it is in. The
+        // square is the 3-decimal cell that PositionRounding gives, the same one the
+        // scene API picks the scene for, and the same definition as the Flutter app.
+        // Nothing is kept between readings, so no raw position is held anywhere.
+        public static Offset FromSquareCentre(double latitude, double longitude)
         {
-            var north = (latitude - originLatitude) * MetersPerDegree;
-            var east = (longitude - originLongitude) * MetersPerDegree * Math.Cos(originLatitude * Math.PI / 180.0);
+            var centreLatitude = PositionRounding.Round(latitude);
+            var centreLongitude = PositionRounding.Round(longitude);
+            var north = (latitude - centreLatitude) * MetersPerDegree;
+            var east = (longitude - centreLongitude) * MetersPerDegree * Math.Cos(latitude * Math.PI / 180.0);
             return new Offset((float)east, (float)north);
         }
 

@@ -2,8 +2,9 @@ using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.UIElements;
 
-// Spike step 3: builds the lakeside scene and the Android APK. Run in batch mode
+// Builds the lakeside scene and the Android APK. Run in batch mode
 // with -executeMethod LakesideBuild.Build.
 public static class LakesideBuild
 {
@@ -12,6 +13,7 @@ public static class LakesideBuild
     private const string DevelopmentApkPath = "Builds/Android/GeoStoryAR-dev.apk";
 
     private const string MaterialPath = "Assets/Materials/Shape.mat";
+    private const string PanelSettingsPath = "Assets/UI/PanelSettings.asset";
 
     // The plain material every shape starts from. Keeping it in the scene makes
     // the build include its shader.
@@ -26,6 +28,25 @@ public static class LakesideBuild
         var material = new Material(Shader.Find("Standard"));
         AssetDatabase.CreateAsset(material, MaterialPath);
         return material;
+    }
+
+    // How the interface scales: it is laid out for a 1080 by 2400 screen and scaled
+    // to the phone's, so it looks the same on every size.
+    private static PanelSettings PanelSettingsAsset()
+    {
+        var existing = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+        if (existing != null)
+        {
+            return existing;
+        }
+        System.IO.Directory.CreateDirectory("Assets/UI");
+        var settings = ScriptableObject.CreateInstance<PanelSettings>();
+        settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+        settings.referenceResolution = new Vector2Int(1080, 2400);
+        settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+        settings.match = 0.5f;
+        AssetDatabase.CreateAsset(settings, PanelSettingsPath);
+        return settings;
     }
 
     // A normal build, the kind that would be released: it refuses plain HTTP and is
@@ -49,7 +70,11 @@ public static class LakesideBuild
         camera.gameObject.AddComponent<PhoneLook>();
         camera.gameObject.AddComponent<StepControls>();
         camera.gameObject.AddComponent<GpsOffset>();
-        camera.gameObject.AddComponent<SceneProbe>();
+        camera.gameObject.AddComponent<ExploreController>();
+        // GameUi needs a UIDocument, which RequireComponent adds. The settings asset
+        // lives in the scene so the build keeps the shaders the interface needs.
+        camera.gameObject.AddComponent<GameUi>();
+        camera.gameObject.GetComponent<UIDocument>().panelSettings = PanelSettingsAsset();
         var lakeside = new GameObject("Lakeside").AddComponent<LakesideScene>();
         lakeside.shapeMaterial = ShapeMaterial();
 
