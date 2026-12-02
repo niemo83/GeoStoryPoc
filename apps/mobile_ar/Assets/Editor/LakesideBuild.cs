@@ -76,8 +76,8 @@ public static class LakesideBuild
         // lives in the scene so the build keeps the shaders the interface needs.
         camera.gameObject.AddComponent<GameUi>();
         camera.gameObject.GetComponent<UIDocument>().panelSettings = PanelSettingsAsset();
-        var lakeside = new GameObject("Lakeside").AddComponent<LakesideScene>();
-        lakeside.shapeMaterial = ShapeMaterial();
+        var scenery = new GameObject("Scenery").AddComponent<SettingScene>();
+        scenery.shapeMaterial = ShapeMaterial();
 
         System.IO.Directory.CreateDirectory("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, ScenePath);

@@ -11,6 +11,7 @@ public class ExploreController : MonoBehaviour
 {
     private GpsOffset gps;
     private Speech speech;
+    private SettingScene scenery;
     private SceneClient client;
 
     public ExploreSession Session { get; } = new ExploreSession();
@@ -19,6 +20,7 @@ public class ExploreController : MonoBehaviour
     {
         gps = GetComponent<GpsOffset>();
         speech = GetComponent<Speech>();
+        scenery = FindAnyObjectByType<SettingScene>();
         client = new SceneClient(new UnityWebRequestTransport(), SceneApiConfig.BaseUrl());
     }
 
@@ -38,11 +40,14 @@ public class ExploreController : MonoBehaviour
         speech.Stop();
         var language = Application.systemLanguage == SystemLanguage.Finnish ? "fi" : "en";
         var timeOfDay = TimeOfDayLabel.For(DateTime.Now);
+        // The arrangement of the scenery comes from the rounded square, as in Flutter.
+        var seed = SquareSeed.For(position);
         StartCoroutine(client.Fetch(position, language, timeOfDay, result =>
         {
             Session.Finish(result);
             if (Session.State == ExploreState.Ready)
             {
+                scenery.Show(Session.Scene.Setting, seed);
                 speech.Speak(Session.Scene.Text, language);
             }
         }));

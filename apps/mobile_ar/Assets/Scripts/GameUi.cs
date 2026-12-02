@@ -16,6 +16,15 @@ public class GameUi : MonoBehaviour
     private const float ButtonWidth = 230f;
     private const float ButtonHeight = 140f;
 
+    // The settings the development picker steps through. Unknown is the plain
+    // fallback view shown for an id the app does not know.
+    private static readonly SceneSetting[] Settings =
+    {
+        SceneSetting.LakesideVillage, SceneSetting.PineForest, SceneSetting.StoneHarbour,
+        SceneSetting.WindmillMeadow, SceneSetting.LookoutHill, SceneSetting.VillageSquare,
+        SceneSetting.Unknown,
+    };
+
     private static readonly Color PanelColour = new Color(0f, 0f, 0f, 0.6f);
     private static readonly Color ExploreColour = new Color32(0x2E, 0x7D, 0x32, 0xFF);
     private static readonly Color BusyColour = new Color32(0x61, 0x61, 0x61, 0xFF);
@@ -26,6 +35,8 @@ public class GameUi : MonoBehaviour
     private GpsOffset gps;
     private ExploreController explore;
     private Speech speech;
+    private SettingScene scenery;
+    private Button settingButton;
 
     private Font font;
     private Label readout;
@@ -45,6 +56,7 @@ public class GameUi : MonoBehaviour
         gps = GetComponent<GpsOffset>();
         explore = GetComponent<ExploreController>();
         speech = GetComponent<Speech>();
+        scenery = FindAnyObjectByType<SettingScene>();
         development = Debug.isDebugBuild;
         if (development)
         {
@@ -67,6 +79,14 @@ public class GameUi : MonoBehaviour
             readout.style.top = 70;
             Panel(readout.style, 14, 12);
             screen.Add(readout);
+
+            settingButton = NewButton("", 30, StepColour, NextSetting);
+            settingButton.style.position = Position.Absolute;
+            settingButton.style.right = 24;
+            settingButton.style.top = 70;
+            settingButton.style.width = 340;
+            settingButton.style.height = 140;
+            screen.Add(settingButton);
         }
 
         card = new VisualElement();
@@ -128,6 +148,13 @@ public class GameUi : MonoBehaviour
         Refresh();
     }
 
+    // Development only: shows the next setting without walking or asking the backend.
+    private void NextSetting()
+    {
+        var next = (Array.IndexOf(Settings, scenery.Setting) + 1) % Settings.Length;
+        scenery.Show(Settings[next], scenery.Seed);
+    }
+
     private VisualElement StepCross()
     {
         var cross = new VisualElement();
@@ -136,7 +163,9 @@ public class GameUi : MonoBehaviour
         cross.Add(Row(StepButton("West 10 m", Direction.West), Spacer(), StepButton("East 10 m", Direction.East)));
         var useGps = NewButton("Use GPS", 32, StepColour, () => steps.UseGps());
         Size(useGps.style);
-        cross.Add(Row(Spacer(), StepButton("South 10 m", Direction.South), useGps));
+        var middle = NewButton("Middle", 32, StepColour, () => steps.GoToMiddle());
+        Size(middle.style);
+        cross.Add(Row(middle, StepButton("South 10 m", Direction.South), useGps));
         return cross;
     }
 
@@ -175,6 +204,8 @@ public class GameUi : MonoBehaviour
                 ? string.Format("Heading {0:0}°\nPhone compass {1:0}°\nGyroscope + compass\n{2:0} frames/s",
                     look.HeadingDegrees, look.PhoneCompassDegrees, look.FramesPerSecond)
                 : "Drag to turn (no gyroscope)";
+
+            settingButton.text = "Setting: " + scenery.Setting + "\n(tap for the next)";
 
             var source = steps.UsingGps ? "Moving with GPS" : "Moving with the step buttons";
             position.text = string.Format("{0:0} m east, {1:0} m north of the middle\n{2}\n{3}\n{4}",

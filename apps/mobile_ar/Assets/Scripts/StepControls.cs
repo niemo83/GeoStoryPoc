@@ -45,6 +45,14 @@ public class StepControls : MonoBehaviour
         target = SquareMotion.Step(target, direction);
     }
 
+    // Development only: stands the viewer in the middle of the square, where the
+    // Flutter look-around view is drawn from.
+    public void GoToMiddle()
+    {
+        UsingGps = false;
+        target = new Offset(0f, 0f);
+    }
+
     public void UseGps()
     {
         UsingGps = true;
