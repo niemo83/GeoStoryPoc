@@ -1,17 +1,16 @@
+using GeoStory.Core;
 using UnityEngine;
 #if UNITY_ANDROID && !UNITY_EDITOR
 using UnityEngine.Android;
 #endif
 
-// Spike step 6: the phone's GPS moves the viewer inside the square.
+// The phone's GPS moves the viewer inside the square.
 // The first reading becomes the middle of the square. From then on only the
 // offset from it, in metres, goes to StepControls. The first reading is kept in
 // memory for that and nowhere else: it is never stored, logged, shown or sent.
 // The only thing shown is the accuracy, which is a distance and not a place.
 public class GpsOffset : MonoBehaviour
 {
-    private const float MetersPerDegreeLatitude = 111320f;
-
     private enum State { NeedPermission, WaitingForPermission, StartingService, WaitingForService, Running, Paused, Denied, Unavailable }
 
     private State state = State.NeedPermission;
@@ -150,12 +149,9 @@ public class GpsOffset : MonoBehaviour
             hasOrigin = true;
         }
 
-        var north = (float)(data.latitude - originLatitude) * MetersPerDegreeLatitude;
-        var east = (float)(data.longitude - originLongitude) * MetersPerDegreeLatitude
-            * Mathf.Cos((float)originLatitude * Mathf.Deg2Rad);
         if (steps != null)
         {
-            steps.SetGpsOffset(new Vector2(east, north));
+            steps.SetGpsOffset(SquareMotion.FromOrigin(originLatitude, originLongitude, data.latitude, data.longitude));
         }
     }
 }

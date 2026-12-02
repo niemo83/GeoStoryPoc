@@ -1,0 +1,83 @@
+using System;
+
+namespace GeoStory.Core
+{
+    public enum Direction { North, East, South, West }
+
+    // Where the viewer stands, in metres east and north of the middle of the square.
+    // It holds no latitude or longitude, and it is never stored, logged or sent.
+    public readonly struct Offset
+    {
+        public Offset(float east, float north)
+        {
+            East = east;
+            North = north;
+        }
+
+        public float East { get; }
+
+        public float North { get; }
+
+        public float Length
+        {
+            get { return (float)Math.Sqrt(East * East + North * North); }
+        }
+    }
+
+    // How the viewer moves inside the square: from GPS readings or from the step
+    // buttons, never further than LimitMeters from the middle.
+    public static class SquareMotion
+    {
+        public const float StepMeters = 10f;
+        public const float LimitMeters = 30f;
+
+        // Each GPS reading pulls the target this far towards the reading, so a
+        // jumpy reading does not throw the view around.
+        public const float GpsSmoothing = 0.35f;
+
+        private const double MetersPerDegree = 111320.0;
+
+        // The offset of a raw position from an origin position.
+        public static Offset FromOrigin(double originLatitude, double originLongitude, double latitude, double longitude)
+        {
+            var north = (latitude - originLatitude) * MetersPerDegree;
+            var east = (longitude - originLongitude) * MetersPerDegree * Math.Cos(originLatitude * Math.PI / 180.0);
+            return new Offset((float)east, (float)north);
+        }
+
+        // Pulls an offset that is too far out back to the edge, along the same line.
+        public static Offset Limit(Offset offset)
+        {
+            var length = offset.Length;
+            if (length <= LimitMeters)
+            {
+                return offset;
+            }
+            var scale = LimitMeters / length;
+            return new Offset(offset.East * scale, offset.North * scale);
+        }
+
+        public static Offset Step(Offset from, Direction direction)
+        {
+            switch (direction)
+            {
+                case Direction.North:
+                    return Limit(new Offset(from.East, from.North + StepMeters));
+                case Direction.East:
+                    return Limit(new Offset(from.East + StepMeters, from.North));
+                case Direction.South:
+                    return Limit(new Offset(from.East, from.North - StepMeters));
+                default:
+                    return Limit(new Offset(from.East - StepMeters, from.North));
+            }
+        }
+
+        // Moves the previous target part of the way to the new reading.
+        public static Offset Smooth(Offset previous, Offset next)
+        {
+            return new Offset(
+                previous.East + (next.East - previous.East) * GpsSmoothing,
+                previous.North + (next.North - previous.North) * GpsSmoothing);
+        }
+    }
+}
