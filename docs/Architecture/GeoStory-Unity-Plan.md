@@ -1,6 +1,6 @@
 # GeoStory: Unity plan (3D and AR)
 
-**Status:** phase 1 (the spike) is done and passes, see the [findings](GeoStory-Unity-Spike-Findings.md). The owner decides on phase 2.
+**Status:** phase 1 (the spike) is done and passes, see the [findings](GeoStory-Unity-Spike-Findings.md). Phase 2 (the scene API) is done and passes with two limits, see the [phase 2 findings](GeoStory-Unity-Phase2-Findings.md). The owner decides on phase 3.
 
 This plan describes how to add real 3D and, later, AR to GeoStory with the least risk. It builds on the [architecture plan](GeoStory-Architecture.md), which already names Unity for AR (`apps/mobile_ar`), and on the [Android POC guide](../Developer/GeoStory-Android-POC.md), section 12.
 
@@ -40,7 +40,7 @@ The Flutter app already has a drawn map and a 2.5D look-around view. A real 3D w
 |---|---|---|
 | **0. Decide** | The owner answers the questions in section 9 and approves the dependencies in section 7. | The answers are written down. |
 | **1. Spike** | A Unity project builds and runs on the test phone. It shows one hard-coded 3D setting (the lakeside village, simple low-poly) and turns with the phone's direction. The detailed plan is in the [spike plan](GeoStory-Unity-Spike-Plan.md). | It runs on a real phone at a steady frame rate. **Done:** 60 frames a second on the test phone, with step buttons and real GPS as well. See the [findings](GeoStory-Unity-Spike-Findings.md). |
-| **2. Scene API** | The app sends the rounded position, language and time of day, shows the title and text, and speaks it. There is one set of objects for each of the six settings. | A walk-through of all six settings works against the real backend. |
+| **2. Scene API** | The app sends the rounded position, language and time of day, shows the title and text, and speaks it. There is one set of objects for each of the six settings. | A walk-through of all six settings works against the real backend. **Done, with two limits:** the app gets a scene from the real backend, shows and speaks it in English and Finnish, and draws all six settings at 60 frames a second. The outdoor walks were shorter than planned, and a release build makes no network calls until the owner decides where the backend lives. See the [phase 2 findings](GeoStory-Unity-Phase2-Findings.md) and the [build guide](../Developer/GeoStory-Unity-Build-Guide.md). |
 | **3. Walk mode** | The same behaviour as the Flutter app: a new scene when you enter a new square, the 20-request limit per run, and memory of visited squares. | The test table in the POC guide passes in Unity. |
 | **4. AR** | A camera view with objects placed in it. | The privacy review for the camera is done first (see section 6). |
 | **5. Decide on embedding** | Choose option A or B for release. | Size, speed and update effort are measured. |

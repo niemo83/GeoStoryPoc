@@ -1,6 +1,6 @@
 # GeoStory: Unityn vaiheen 2 suunnitelma (kohtaus-API)
 
-**Tila:** luonnos projektin omistajalle. Mitään tämän suunnitelman sisällöstä ei ole rakennettu. Luvun 7 päätökset 1, 2, 3, 5, 7 ja 8 on tehty, ja muut tehdään sitä mukaa kuin työ niitä tarvitsee. Kirjattu 2.12.2026.
+**Tila:** vaihe 2 on tehty, ja se menee läpi kahdella rajoituksella. Ks. [havainnot](GeoStory-Unity-Vaihe2-Loydokset-FI.md) ja [rakennusopas](../Developer/GeoStory-Unity-Rakennusopas-FI.md). Luvun 7 päätökset 1–5, 7 ja 8 on tehty. Päätös 6, sessioraja, on auki omistajalle. Alla oleva suunnitelma on säilytetty sellaisena kuin se kirjoitettiin 2.12.2026.
 
 Tämä on [Unity-suunnitelman](GeoStory-Unity-Suunnitelma-FI.md) vaiheen 2 yksityiskohtainen suunnitelma. Se jatkaa [kokeilusta](GeoStory-Unity-Spike-Loydokset-FI.md), joka meni läpi.
 
@@ -92,13 +92,13 @@ Koot ovat likimääräisiä. Yksi sessio tarkoittaa yhtä työrupeamaa. Ehdotett
 1. **Internet-lupa.** Päätetty (2.12.2026): kyllä, vain kohtaus-API:lle, salaamattomalla HTTP:llä vain kehitysversioissa. Se lisättiin vaiheessa 2. Rakennetun sovelluksen manifesti ilmoittaa vain internet-luvan sekä tarkan ja likimääräisen sijainnin. Puhelimen pakettiluettelossa näkyy lisäksi `ACCESS_LOCAL_NETWORK`, mutta sitä ei ole sovelluksen manifestissa, joten Android lisää sen itse, todennäköisesti koska sovelluksella on internet-lupa. Omistaja päätti jättää asiat ennalleen. Auki myöhemmäksi: käyttäytyykö julkaisuversio, joka puhuu verkossa olevan taustapalvelun kanssa HTTPS:llä, jotenkin toisin.
 2. **Puhe.** Päätetty (2.12.2026): kyllä, Androidin oma tekstistä puheeksi -toiminto Java-sillan kautta, vain englannille ja suomelle, ilman pakettia. Jos se osoittautuu hankalaksi, pysähdytään yhden session jälkeen ja raportoidaan ennen kuin pakettia harkitaan.
 3. **Käyttöliittymä.** Päätetty (2.12.2026): kyllä, pikaohjaimet korvataan Unityn sisäisellä käyttöliittymällä. Omistaja haluaa nähdä, miltä se näyttää, vaikka ohjaimet ovat pääasiassa testausta varten. Se rakennettiin vaiheessa 3 UI Toolkitilla, joka on Unityn sisäinen, koska projektissa ei ole uGUI-pakettia eikä sellaista lisätty. Lukema ja askelpainikkeet näkyvät vain kehitysversioissa.
-4. **Taide.** Pidetäänkö yksinkertaiset muodot kaikille kuudelle asetukselle, kuten kokeilussa päätettiin?
+4. **Taide.** Päätetty (2.12.2026): kyllä, yksinkertaiset muodot pidetään toistaiseksi kaikille kuudelle asetukselle. Omistaja miettii parempia ympäristömalleja työn edetessä.
 5. **Vain kehitysversion asetusvalitsin.** Päätetty (2.12.2026): kyllä, vain kehitysversioissa, kuten Flutter-sovelluksen askelpainikkeet. Se kuuluu vaiheeseen 5, jossa kuusi asetusta on olemassa ja niiden välillä voi vaihtaa.
-6. **Sessioraja.** Onko 5 sessiota oikea?
+6. **Sessioraja.** Auki. Työrupeamien määrää ei seurattu, joten omistajan on kerrottava, ylittyikö 5:n raja. Jos ylittyi, [havainnot](GeoStory-Unity-Vaihe2-Loydokset-FI.md) ovat samalla pysäytyssääntöraportti.
 7. **Haara.** Päätetty (2.12.2026): kokeilu on valmis, joten vaihe 2 jatkuu uudessa haarassa `unity-3d-phase2`, joka on luotu haarasta `unity-3d-poc`. Kokeilun yhdistäminen ja sitä edeltävä sen GPS-koodin katselmointi jäävät erilliseksi päätökseksi myöhemmin.
 8. **Ruudun keskikohta.** Päätetty (2.12.2026): käytetään Flutter-sovelluksen määritelmää, eli sen kolmen desimaalin ruudun keskikohtaa, jolle kohtaus-API valitsee kohtauksen. Kokeilu mittasi sen sijaan ensimmäisestä GPS-lukemasta. Muutos tehtiin vaiheessa 3, ja se tarkoittaa myös, ettei sovellus enää pidä muistissa tarkkaa ensimmäistä sijaintia. Sen voi tarvittaessa vaihtaa takaisin myöhemmin.
 
-Omistaja tekee muut päätökset suunnitelman edetessä, kun kukin niitä tarvitaan.
+Päätös 6 on ainoa, joka on yhä auki.
 
 ## 8. Riskit
 
