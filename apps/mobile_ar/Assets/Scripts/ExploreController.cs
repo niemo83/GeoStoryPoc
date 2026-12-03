@@ -31,7 +31,8 @@ public class ExploreController : MonoBehaviour
         gps = GetComponent<GpsOffset>();
         speech = GetComponent<Speech>();
         scenery = FindAnyObjectByType<SettingScene>();
-        var baseUrl = SceneApiConfig.BaseUrl();
+        var release = GetComponent<ReleaseSceneApi>();
+        var baseUrl = SceneApiConfig.BaseUrl(release == null ? null : release.BaseUrl);
         hasServer = baseUrl != null;
         client = new SceneClient(new UnityWebRequestTransport(), baseUrl);
     }

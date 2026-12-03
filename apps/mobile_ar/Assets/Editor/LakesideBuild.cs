@@ -49,20 +49,38 @@ public static class LakesideBuild
         return settings;
     }
 
-    // A normal build, the kind that would be released: it refuses plain HTTP and is
-    // given no backend address, so it makes no network calls.
+    // The https address of the backend, for the release build only. It is an address and
+    // not a secret. With none set the release build makes no network calls.
+    private const string ReleaseAddressVariable = "GEOSTORY_RELEASE_SCENE_API_URL";
+
+    // A normal build, the kind that would be released: it refuses plain HTTP and uses
+    // only the https address in GEOSTORY_RELEASE_SCENE_API_URL, if there is one.
     public static void Build()
     {
-        BuildApk(BuildOptions.None, ApkPath);
+        var address = (System.Environment.GetEnvironmentVariable(ReleaseAddressVariable) ?? "").Trim();
+        // A wrong value stops the build, so a typo cannot quietly give a build with no server.
+        if (address.Length > 0 && !IsHttpsAddress(address))
+        {
+            Debug.LogError("LakesideBuild: " + ReleaseAddressVariable + " must be an https address");
+            EditorApplication.Exit(1);
+            return;
+        }
+        BuildApk(BuildOptions.None, ApkPath, address);
     }
 
-    // A development build for trying the scene client against the backend on a PC.
+    // A development build for trying the scene client against the backend on a PC. It
+    // is given its address when it is started, so it gets none here.
     public static void BuildDevelopment()
     {
-        BuildApk(BuildOptions.Development, DevelopmentApkPath);
+        BuildApk(BuildOptions.Development, DevelopmentApkPath, "");
     }
 
-    private static void BuildApk(BuildOptions options, string apkPath)
+    private static bool IsHttpsAddress(string text)
+    {
+        return System.Uri.TryCreate(text, System.UriKind.Absolute, out var uri) && uri.Scheme == System.Uri.UriSchemeHttps;
+    }
+
+    private static void BuildApk(BuildOptions options, string apkPath, string releaseAddress)
     {
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
         var camera = Camera.main;
@@ -76,6 +94,9 @@ public static class LakesideBuild
         // lives in the scene so the build keeps the shaders the interface needs.
         camera.gameObject.AddComponent<GameUi>();
         camera.gameObject.GetComponent<UIDocument>().panelSettings = PanelSettingsAsset();
+        // The address goes into the scene for this build only and is cleared again after it.
+        var releaseApi = camera.gameObject.AddComponent<ReleaseSceneApi>();
+        releaseApi.BaseUrl = releaseAddress;
         var scenery = new GameObject("Scenery").AddComponent<SettingScene>();
         scenery.shapeMaterial = ShapeMaterial();
 
@@ -94,6 +115,9 @@ public static class LakesideBuild
         EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Android, BuildTarget.Android);
 
         var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, apkPath, BuildTarget.Android, options);
+        // Keep the address out of the scene file that lives in the repository.
+        releaseApi.BaseUrl = "";
+        EditorSceneManager.SaveScene(scene, ScenePath);
         var succeeded = report.summary.result == BuildResult.Succeeded;
         Debug.Log(succeeded ? "LakesideBuild: succeeded" : "LakesideBuild: failed " + report.summary.result);
         EditorApplication.Exit(succeeded ? 0 : 1);

@@ -123,6 +123,22 @@ namespace GeoStory.Tests
             Assert.IsNull(baseUrl);
         }
 
+        [Test]
+        public void ForRelease_UsesAnHttpsAddressGivenAtBuildTime()
+        {
+            Assert.AreEqual("https://api.example.org/v1", SceneApiUrl.ForRelease(" https://api.example.org/v1/ "));
+        }
+
+        [TestCase("http://api.example.org")]
+        [TestCase(Home)]
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("not a url")]
+        public void ForRelease_GivesNoAddressForPlainHttpOrAMissingOrBadOne(string buildAddress)
+        {
+            Assert.IsNull(SceneApiUrl.ForRelease(buildAddress));
+        }
+
         private const string Home = "http://192.168.50.113:3000";
         private const string Tailnet = "http://100.64.0.7:3000";
 

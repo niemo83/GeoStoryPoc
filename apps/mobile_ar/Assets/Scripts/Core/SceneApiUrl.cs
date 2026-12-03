@@ -25,6 +25,13 @@ namespace GeoStory.Core
             return true;
         }
 
+        // The address a release build was given when it was built. It is plain https
+        // only, and a missing or wrong one gives no address, so the build makes no calls.
+        public static string ForRelease(string buildAddress)
+        {
+            return TryNormalize(buildAddress, false, out var baseUrl) ? baseUrl : null;
+        }
+
         // For development builds: picks the address to use from the one given at launch
         // and the one remembered from last time, and says what to remember next. An
         // address given at launch replaces the remembered one. A blank one clears it.
