@@ -51,7 +51,7 @@ Done on 3 December 2026 by reading the new code, checking the built apps, scanni
 
 Points found:
 
-1. **The development build's engine logs device details at startup.** It writes the phone's network addresses and model, and announces itself on the local network (Unity's player connection). It happens in development builds only. It has **not been checked in a release build**, so it is open until the release log is read once.
+1. **The development build's engine logs device details at startup.** It writes the phone's network addresses and model, and announces itself on the local network (Unity's player connection). It happens in development builds only. **Checked in the release build on 3 December: the release build does not do this.** Its log for the whole process (339 lines, 28 from Unity) has no network address, no player-connection line and no coordinate. It still prints one engine line with the phone model and Android version, which the development build prints too. A model name is shared by every phone of that type and is not a device identifier, but AGENTS.md rule 2 is the owner's to interpret, so the owner can decide if even that is acceptable.
 2. **A request already running when the app is paused still finishes and reads its scene aloud** (found by reading, not tested). It sends nothing new, because walk mode has already stopped.
 3. **Choosing "approximate" in Android's location dialog probably shows "permission refused"** (not tested). The app asks for fine location only.
 
@@ -68,7 +68,6 @@ Points found:
 
 - The 30 to 60 minute outdoor walk: battery, warmth, automatic requests and their timing, weak-GPS flips outdoors, whether the limit of 20 is reached, outdoor frame rate.
 - The log scan after the walk, on the phone and the backend.
-- The release-build log check for point 1 in section 3.
 - The owner's own code review of the location and network code. It is to be recorded here when it is done.
 - Step 7: the final report, the build guide update (English and Finnish) and the Unity plan update.
 - Session limit: the owner raised it from 4 to 6 on 2 December 2026, and the plan text still says 4.

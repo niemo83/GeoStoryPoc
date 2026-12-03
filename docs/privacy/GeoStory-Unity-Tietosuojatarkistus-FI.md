@@ -26,11 +26,12 @@
 | Päivä | Laajuus | Kuka | Tulos |
 |---|---|---|---|
 | 3.12.2026 | Vaiheen 3 kävelytila: uusi koodi luettu, molempien APK:iden manifestit luettu `aapt2`-työkalulla, paketti- ja palveluasetukset verrattu vaiheen 2 yhdistämiseen, puhelimen ja taustapalvelun lokit käyty läpi, yksi pyyntö katsottu verkossa | Tekoälyagentti | Mitään ei tarvitse muuttaa. Kolme asiaa on auki (luku 4) |
+| 3.12.2026 | Vaihe 3: julkaisuversion käynnistysloki (yksi avoin asia edellisestä rivistä) | Tekoälyagentti | Puhdas: ei verkko-osoitetta, ei player connection -riviä, ei koordinaattia. Jäljellä vain mallin ja Androidin version rivi (luku 4, kohta 1) |
 | Ei tehty | Sijainti- ja verkkokoodi | Projektin omistaja | Luvattu, kirjataan tänne ja vaiheen 3 havaintoihin |
 
 ## 4. Avoimet asiat
 
-1. **Kehitysversiot kirjaavat laitteen tietoja käynnistyessään.** Moottori kirjoittaa puhelimen verkko-osoitteet ja mallin sekä ilmoittaa itsestään paikallisverkossa. Tarkista julkaisuversion loki kerran. Jos se tekee samoin, vie asia omistajalle, koska AGENTS.md:n sääntö 2 kieltää laitetunnisteet lokeissa.
+1. **Kehitysversiot kirjaavat laitteen tietoja käynnistyessään.** Moottori kirjoittaa puhelimen verkko-osoitteet ja mallin sekä ilmoittaa itsestään paikallisverkossa. **Tarkistettu julkaisuversiossa 3.12.: se ei tee näin.** Sen koko prosessin lokissa ei ole verkko-osoitetta, player connection -riviä eikä koordinaattia. Molemmat versiot kirjoittavat yhä yhden moottorin rivin, jossa on puhelimen malli ja Androidin versio. Mallin nimi ei ole laitetunniste, mutta AGENTS.md:n säännön 2 tulkinta kuuluu omistajalle, joten omistaja voi päättää, onko se sopiva.
 2. **Pyyntö, joka on käynnissä sovelluksen keskeytyessä, valmistuu silti ja lukee kohtauksensa ääneen.** Havaittu lukemalla, ei testattu. Se ei lähetä mitään uutta.
 3. **"Likimääräinen" sijainti luetaan todennäköisesti "lupa evätty" -tilaksi.** Ei testattu.
 4. **Kävelyn jälkeinen lokien läpikäynti** on yhä tekemättä ulkokävelyn jälkeen.

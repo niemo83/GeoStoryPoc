@@ -51,7 +51,7 @@ Tehty 3.12.2026 lukemalla uusi koodi, tarkistamalla rakennetut sovellukset, käy
 
 Havaitut asiat:
 
-1. **Kehitysversion moottori kirjaa laitteen tietoja käynnistyessään.** Se kirjoittaa puhelimen verkko-osoitteet ja mallin sekä ilmoittaa itsestään paikallisverkossa (Unityn player connection). Näin käy vain kehitysversioissa. Sitä **ei ole tarkistettu julkaisuversiossa**, joten asia on auki, kunnes julkaisuversion loki on luettu kerran.
+1. **Kehitysversion moottori kirjaa laitteen tietoja käynnistyessään.** Se kirjoittaa puhelimen verkko-osoitteet ja mallin sekä ilmoittaa itsestään paikallisverkossa (Unityn player connection). Näin käy vain kehitysversioissa. **Tarkistettu julkaisuversiossa 3.12.: julkaisuversio ei tee näin.** Sen koko prosessin lokissa (339 riviä, joista 28 Unityn) ei ole verkko-osoitetta, player connection -riviä eikä koordinaattia. Se kirjoittaa yhä yhden moottorin rivin, jossa on puhelimen malli ja Androidin versio, ja kehitysversio kirjoittaa saman. Mallin nimi on yhteinen kaikille samanlaisille puhelimille eikä ole laitetunniste, mutta AGENTS.md:n säännön 2 tulkinta kuuluu omistajalle, joten omistaja voi päättää, onko sekin sopiva.
 2. **Pyyntö, joka on käynnissä sovelluksen keskeytyessä, valmistuu silti ja lukee kohtauksensa ääneen** (havaittu lukemalla, ei testattu). Se ei lähetä mitään uutta, koska kävelytila on jo pysähtynyt.
 3. **"Likimääräisen" valinta Androidin sijaintivalintaikkunassa näyttää todennäköisesti "lupa evätty"** (ei testattu). Sovellus pyytää vain tarkkaa sijaintia.
 
@@ -68,7 +68,6 @@ Havaitut asiat:
 
 - 30–60 minuutin ulkokävely: akku, lämpö, automaattiset pyynnöt ja niiden ajoitus, heikon GPS:n vaihtelut ulkona, saavutetaanko 20 pyynnön raja, ruudunpäivitys ulkona.
 - Kävelyn jälkeinen lokien läpikäynti puhelimella ja taustapalvelussa.
-- Julkaisuversion lokin tarkistus luvun 3 kohtaa 1 varten.
 - Omistajan oma sijainti- ja verkkokoodin katselmointi. Se kirjataan tänne, kun se on tehty.
 - Vaihe 7: lopullinen raportti, rakennusoppaan päivitys (englanti ja suomi) ja Unity-suunnitelman päivitys.
 - Sessioraja: omistaja nosti sen 4:stä 6:een 2.12.2026, ja suunnitelman teksti sanoo yhä 4.
