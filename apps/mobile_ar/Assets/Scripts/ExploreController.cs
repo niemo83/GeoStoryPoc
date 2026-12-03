@@ -35,7 +35,7 @@ public class ExploreController : MonoBehaviour
         var release = GetComponent<ReleaseSceneApi>();
         var baseUrl = SceneApiConfig.BaseUrl(release == null ? null : release.BaseUrl);
         hasServer = baseUrl != null;
-        client = new SceneClient(new UnityWebRequestTransport(), baseUrl, () => Application.internetReachability == NetworkReachability.NotReachable);
+        client = new SceneClient(new UnityWebRequestTransport(), baseUrl);
     }
 
     // How long the running request has waited, or 0 when none is running.

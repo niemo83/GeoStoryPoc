@@ -38,7 +38,7 @@ $p = Start-Process -FilePath $unity -Wait -PassThru -ArgumentList "-batchmode","
 $p.ExitCode
 ```
 
-Exit code 0 means every test passed. The results are in `tests.xml`, and compile errors are in `tests.log` (search for `error CS`). There are 252 tests.
+Exit code 0 means every test passed. The results are in `tests.xml`, and compile errors are in `tests.log` (search for `error CS`). There are 250 tests.
 
 ## 4. Build
 
@@ -145,7 +145,6 @@ A square is about 110 m north to south and 50 to 55 m east to west at Finnish la
 | "Could not reach the story server" | No address was given (a release build, or a new development build), the backend is stopped or the PC is asleep, the address is wrong, or the phone is not on the same network or tailnet. The app waits 30 seconds before giving up. |
 | "The story server had a problem" | The backend answered with an error. |
 | "The story server is busy right now" | A burst of presses hit the rate limit (HTTP 429). Wait a minute. |
-| "No internet connection" | The phone has no connection at all. It is reported at once and nothing is sent. Turn on Wi-Fi or mobile data. |
 | "Still looking for your story..." | A request has waited 8 seconds. It is not a failure yet. The app gives up after 30 seconds. |
 | "Walk limit reached (20 new scenes)" | The run has used its 20 automatic requests. Turn walk mode off and on again to start a new count. |
 | "Walk mode stopped because the app went to the background" | Walk mode works only while the app is open. Turn it on again. |

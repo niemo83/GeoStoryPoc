@@ -47,10 +47,10 @@ namespace GeoStory.Core
 
     // What can go wrong when asking for a scene. The app shows a fixed message for
     // each, and never a blank screen.
-    // Offline: the phone has no connection at all, found before anything is sent.
-    // Network: the story server did not answer. Busy: it answered that it has had too
-    // many requests (HTTP 429). Server: any other problem.
-    public enum SceneFailure { Network, Server, Offline, Busy }
+    // Network: the story server did not answer (no connection, a timeout, or it is down).
+    // Busy: it answered that it has had too many requests (HTTP 429). Server: any other
+    // problem.
+    public enum SceneFailure { Network, Server, Busy }
 
     public static class SceneMessages
     {
@@ -65,8 +65,6 @@ namespace GeoStory.Core
         {
             switch (failure)
             {
-                case SceneFailure.Offline:
-                    return "No internet connection. Turn on Wi-Fi or mobile data and try again.";
                 case SceneFailure.Network:
                     return "Could not reach the story server. Check your connection and try again.";
                 case SceneFailure.Busy:

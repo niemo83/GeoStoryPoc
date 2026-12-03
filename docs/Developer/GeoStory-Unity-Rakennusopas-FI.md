@@ -38,7 +38,7 @@ $p = Start-Process -FilePath $unity -Wait -PassThru -ArgumentList "-batchmode","
 $p.ExitCode
 ```
 
-Paluukoodi 0 tarkoittaa, että kaikki testit menivät läpi. Tulokset ovat tiedostossa `tests.xml` ja käännösvirheet tiedostossa `tests.log` (hae `error CS`). Testejä on 252.
+Paluukoodi 0 tarkoittaa, että kaikki testit menivät läpi. Tulokset ovat tiedostossa `tests.xml` ja käännösvirheet tiedostossa `tests.log` (hae `error CS`). Testejä on 250.
 
 ## 4. Rakenna
 
@@ -145,7 +145,6 @@ Ruutu on Suomen leveysasteilla noin 110 m pohjoisesta etelään ja 50–55 m id�
 | "Could not reach the story server" | Osoitetta ei annettu (julkaisuversio tai uusi kehitysversio), taustapalvelu on pysäytetty tai tietokone nukkuu, osoite on väärä, tai puhelin ei ole samassa verkossa tai Tailscale-verkossa. Sovellus odottaa 30 sekuntia ennen luovuttamista. |
 | "The story server had a problem" | Taustapalvelu vastasi virheellä. |
 | "The story server is busy right now" | Nopea painelu osui nopeusrajaan (HTTP 429). Odota minuutti. |
-| "No internet connection" | Puhelimella ei ole yhteyttä lainkaan. Se ilmoitetaan heti, eikä mitään lähetetä. Kytke Wi-Fi tai mobiilidata päälle. |
 | "Still looking for your story..." | Pyyntö on odottanut 8 sekuntia. Se ei ole vielä virhe. Sovellus luovuttaa 30 sekunnin jälkeen. |
 | "Walk limit reached (20 new scenes)" | Ajo on käyttänyt 20 automaattista pyyntöään. Kytke kävelytila pois ja takaisin päälle, jolloin laskenta alkaa alusta. |
 | "Walk mode stopped because the app went to the background" | Kävelytila toimii vain sovelluksen ollessa auki. Kytke se uudelleen päälle. |
