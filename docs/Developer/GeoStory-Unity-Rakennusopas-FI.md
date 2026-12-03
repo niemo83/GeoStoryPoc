@@ -38,7 +38,7 @@ $p = Start-Process -FilePath $unity -Wait -PassThru -ArgumentList "-batchmode","
 $p.ExitCode
 ```
 
-Paluukoodi 0 tarkoittaa, että kaikki testit menivät läpi. Tulokset ovat tiedostossa `tests.xml` ja käännösvirheet tiedostossa `tests.log` (hae `error CS`). Testejä on 238.
+Paluukoodi 0 tarkoittaa, että kaikki testit menivät läpi. Tulokset ovat tiedostossa `tests.xml` ja käännösvirheet tiedostossa `tests.log` (hae `error CS`). Testejä on 244.
 
 ## 4. Rakenna
 
@@ -60,7 +60,7 @@ Select-String "$env:TEMP\build.log" -Pattern "LakesideBuild: ","error CS"
 
 | | Julkaisu | Kehitys |
 |---|---|---|
-| Taustapalvelun osoite | Ei yhtään. Se tekee **ei yhtään verkkokutsua**. | Annetaan käynnistyksessä ja muistetaan. Salaamaton `http://` sallitaan. |
+| Taustapalvelun osoite | Ei yhtään, ellei rakennettaessa annettu `https://`-osoitetta (muuttuja `GEOSTORY_RELEASE_SCENE_API_URL`, ks. [julkaisuversion testaus omassa Azuressa](../release/GeoStory-Release-Testaus-Azuressa-FI.md)). Ilman osoitetta se tekee **ei yhtään verkkokutsua**. | Annetaan käynnistyksessä ja muistetaan. Salaamaton `http://` sallitaan. |
 | Lisät ruudulla | Vain kävelytilan kytkin ja sen viestit | Lukema, askelpainikkeet, Middle, Use GPS, Move 150 m north, Real position, asetusvalitsin |
 | Koko | noin 21,5 Mt | noin 39 Mt |
 
@@ -103,7 +103,7 @@ Ilman avainta se toimii silti ja vastaa kiinteillä varakohtauksilla. Loki näyt
 4. Kokeile ensin Wi-Fillä. Kytke sitten puhelimen Wi-Fi pois ja paina Exploreä, mikä todistaa, että se toimii mobiilidatalla.
 5. Pidä tietokone hereillä ja verkossa koko kävelyn ajan. Salaamaton HTTP Tailscalen yli on kehitysversiolle hyväksyttävä, koska itse yhteys on salattu.
 
-**Kävelytila** on pääruudun kytkin. Se tarvitsee taustapalvelun osoitteen, joten se toimii vain kehitysversiossa. Julkaisuversio näyttää "This build has no story server" eikä tee kutsuja. Päällä ollessaan sovellus pyytää kohtauksen kerran jokaiseen uuteen ruutuun, johon astut, enintään 20 kertaa ajoa kohden. Käytyyn ruutuun palaaminen näyttää sen muistetun kohtauksen ilman pyyntöä. Kävelytila toimii vain sovelluksen ollessa auki: se pysähtyy, kun sovellus menee taustalle, ja kertoo siitä paluussa. Kytkimen sammuttaminen ja uudelleen päälle kytkeminen aloittaa laskennan alusta. Tarkista ennen lähtöä, että Tailscale on yhdistetty puhelimessa, koska se voi katketa ilman ilmoitusta.
+**Kävelytila** on pääruudun kytkin. Se tarvitsee taustapalvelun osoitteen, joten se toimii kehitysversiossa ja julkaisuversiossa vain, jos se rakennettiin osoitteella (luku 4). Julkaisuversio ilman osoitetta näyttää "This build has no story server" eikä tee kutsuja. Päällä ollessaan sovellus pyytää kohtauksen kerran jokaiseen uuteen ruutuun, johon astut, enintään 20 kertaa ajoa kohden. Käytyyn ruutuun palaaminen näyttää sen muistetun kohtauksen ilman pyyntöä. Kävelytila toimii vain sovelluksen ollessa auki: se pysähtyy, kun sovellus menee taustalle, ja kertoo siitä paluussa. Kytkimen sammuttaminen ja uudelleen päälle kytkeminen aloittaa laskennan alusta. Tarkista ennen lähtöä, että Tailscale on yhdistetty puhelimessa, koska se voi katketa ilman ilmoitusta.
 
 Langaton vianetsintä toimii vain Wi-Fissäsi, joten et voi lukea lokeja ulkona ollessasi. Suurenna ennen lähtöä puhelimen lokipuskuria ja tyhjennä se, jolloin asetus nollautuu uudelleenkäynnistyksessä. Lue se, kun olet takaisin.
 
@@ -134,7 +134,7 @@ Ruutu on Suomen leveysasteilla noin 110 m pohjoisesta etelään ja 50–55 m id�
 - **Rakennetun sovelluksen luvat:** `& "$env:LOCALAPPDATA\Android\Sdk\build-tools\<versio>\aapt.exe" dump permissions <apk>`. Odotettavissa ovat `INTERNET`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` ja Unityn oma sisäinen vastaanotinlupa, eikä mitään muuta.
 - **Koordinaatit lokissa.** Aja jälkeen `adb logcat -d > run.log` ja hae sovelluksen omilta riveiltä lukuja, jotka näyttävät sijainneilta. Puhelimen loki on hyvin kohinainen, joten katso rivejä, joilla on `Unity`-tunniste tai paketin nimi, ja lue osumat ennen kuin päätät mitään. Sensorien näytteenottotaajuudet ja virrankulutustiedot näyttävät yksinkertaiselle haulle koordinaateilta, mutta eivät ole. Älä liitä oikeaa sijaintia dokumenttiin tai keskusteluun.
 - **Taustapalvelun loki** sisältää vain tapahtumat, lähteet ja ajat. Siinä ei saa koskaan olla sijaintia.
-- **Julkaisuversio ei saa tehdä kutsuja:** käynnistä se `http://`-osoitteella, paina Exploreä ja tarkista, ettei taustapalvelun lokiin tule riviä.
+- **Julkaisuversio, joka on rakennettu ilman osoitetta, ei saa tehdä kutsuja:** käynnistä se `http://`-osoitteella, paina Exploreä ja tarkista, ettei taustapalvelun lokiin tule riviä. Osoitteella rakennettu julkaisuversio kutsuu vain sitä `https://`-osoitetta.
 - **Kehitysversio kirjaa verkko-osoitteensa käynnistyessään** ja ilmoittaa itsestään paikallisverkossa. Julkaisuversio ei tee näin (tarkistettu 3.12.2026). Molemmat kirjoittavat yhden moottorin rivin, jossa on puhelimen malli ja Androidin versio. Kävelytila kirjaa vain tapahtumien nimet, ei ruutua eikä sijaintia.
 
 ## 9. Vianetsintä
@@ -147,7 +147,7 @@ Ruutu on Suomen leveysasteilla noin 110 m pohjoisesta etelään ja 50–55 m id�
 | "Walk limit reached (20 new scenes)" | Ajo on käyttänyt 20 automaattista pyyntöään. Kytke kävelytila pois ja takaisin päälle, jolloin laskenta alkaa alusta. |
 | "Walk mode stopped because the app went to the background" | Kävelytila toimii vain sovelluksen ollessa auki. Kytke se uudelleen päälle. |
 | "Location is turned off" tai "Location permission is blocked" | Kytke GPS päälle tai salli sijainti GeoStorylle puhelimen sovellusasetuksissa, ja kytke sitten kävelytila uudelleen päälle. |
-| "This build has no story server" | Julkaisuversio, joka ei tee verkkokutsuja. Tämä on odotettua. |
+| "This build has no story server" | Julkaisuversio, joka on rakennettu ilman osoitetta ja joka ei tee verkkokutsuja. Tämä on odotettua. |
 | Jokainen kohtaus on "The Quiet Shore" | Se on kiinteä varakohtaus. Katso taustapalvelun lokista `ai_call_failed`. `ai_http_401` tarkoittaa, että tekoälyn avain on vanhentunut tai väärä. Vaihda se ja käynnistä taustapalvelu uudelleen, koska käynnissä oleva taustapalvelu pitää vanhan avaimensa. |
 | Sama otsikko palaa | Tekoäly toistaa otsikoita samankaltaisille ruuduille. Se on taustapalvelun kehotteen kysymys, ei sovelluksen vika. |
 | Ei puhetta | Äänenvoimakkuus on alhaalla, kielen ääntä ei ole asennettu, tai kieltä vaihdettiin sovelluksen käynnistyksen jälkeen. |

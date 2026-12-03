@@ -16,7 +16,7 @@
 
 - **Declared:** `INTERNET`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` and Unity's own internal receiver permission. Android adds `ACCESS_LOCAL_NETWORK` itself. No camera, no microphone, no background location, no storage, no advertising id.
 - **Foreground only.** The location service stops when the app goes to the background, and walk mode stops with it.
-- **No cleartext flag and no network-security config.** Plain HTTP is allowed only in development builds, by Unity's setting and again in the app's address check. A release build gets no address, so it makes no network calls.
+- **No cleartext flag and no network-security config.** Plain HTTP is allowed only in development builds, by Unity's setting and again in the app's address check. A release build uses only an `https://` address given when it was built (an address, not a secret), and with none it makes no network calls.
 - **No analytics, ads, purchasing or crash reporting.** All are switched off in the project's settings. The `unityanalytics` module is still in the package list, as the owner accepted in the spike. Its code is part of the engine and is not switched on.
 - **No keys or secrets** in the app. The app never calls the AI. Only the backend does.
 - **Development-only controls** (step buttons, setting picker, move 150 m north) are hidden or do nothing in a release build.
@@ -28,6 +28,7 @@
 | 3 Dec 2026 | Phase 3 walk mode: new code read, both APK manifests read with `aapt2`, package and service settings compared with the phase 2 merge, phone and backend logs scanned, one request watched on the wire | An AI agent | Nothing has to change. Three points are open (section 4) |
 | 3 Dec 2026 | Phase 3: the release build's startup log (the one open point from the row above) | An AI agent | Clean: no network address, no player-connection line, no coordinate. Only the model and Android version line remains (section 4, point 1) |
 | 3 Dec 2026 | Location and network code, read by the owner | The project owner | Nothing alarming found. Details not recorded. The owner will add any finding here and in the phase 3 findings |
+| Not done | Build-time `https://` address for release builds (added 3 Dec 2026 at the owner's request, so a release install can reach a host) | | Code not yet reviewed and tests not yet run (section 4, point 5) |
 
 ## 4. Open points
 
@@ -35,6 +36,7 @@
 2. **A request already running when the app is paused still finishes and reads its scene aloud.** Found by reading, not tested. It sends nothing new.
 3. **"Approximate" location probably reads as "permission refused".** Not tested.
 4. **Post-walk log scan** is still to do after the outdoor walk.
+5. **A release build can now reach a backend.** Until 3 December 2026 a release build had no address and made no calls. It now uses an `https://` address given at build time. This is a privacy-relevant change, approved by the owner. Its code (`SceneApiUrl.ForRelease`, `ReleaseSceneApi`, `SceneApiConfig`, `LakesideBuild`) still needs the owner's review, its tests have not been run yet, and the first release install against a real host has not been checked: the manifest (no new permission is expected), the wire request, and the logs on both sides. The app's data flow does not change: still only the rounded position, the language and the time of day.
 
 ## 5. How to repeat the checks
 

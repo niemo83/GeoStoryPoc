@@ -16,7 +16,7 @@
 
 - **Ilmoitettu:** `INTERNET`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` ja Unityn oma sisäinen vastaanotinlupa. Android lisää `ACCESS_LOCAL_NETWORK`-luvan itse. Ei kameraa, mikrofonia, taustasijaintia, tallennustilaa eikä mainostunnusta.
 - **Vain etualalla.** Sijaintipalvelu pysähtyy, kun sovellus menee taustalle, ja kävelytila pysähtyy sen mukana.
-- **Ei salaamattoman liikenteen lippua eikä verkkoturvakonfiguraatiota.** Pelkkä HTTP on sallittu vain kehitysversioissa, Unityn asetuksella ja uudelleen sovelluksen osoitetarkistuksessa. Julkaisuversio ei saa osoitetta, joten se ei tee verkkokutsuja.
+- **Ei salaamattoman liikenteen lippua eikä verkkoturvakonfiguraatiota.** Pelkkä HTTP on sallittu vain kehitysversioissa, Unityn asetuksella ja uudelleen sovelluksen osoitetarkistuksessa. Julkaisuversio käyttää vain `https://`-osoitetta, joka annetaan rakennettaessa (osoite, ei salaisuus), ja ilman osoitetta se ei tee verkkokutsuja.
 - **Ei analytiikkaa, mainoksia, ostoja eikä kaatumisraportointia.** Kaikki on kytketty pois projektin asetuksista. `unityanalytics`-moduuli on yhä pakettiluettelossa, kuten omistaja hyväksyi kokeilussa. Sen koodi on osa moottoria, eikä sitä ole kytketty päälle.
 - **Ei avaimia tai salaisuuksia** sovelluksessa. Sovellus ei koskaan kutsu tekoälyä. Vain taustapalvelu kutsuu.
 - **Vain kehitysversion ohjaimet** (askelpainikkeet, asetusvalitsin, move 150 m north) ovat piilossa tai eivät tee mitään julkaisuversiossa.
@@ -28,6 +28,7 @@
 | 3.12.2026 | Vaiheen 3 kävelytila: uusi koodi luettu, molempien APK:iden manifestit luettu `aapt2`-työkalulla, paketti- ja palveluasetukset verrattu vaiheen 2 yhdistämiseen, puhelimen ja taustapalvelun lokit käyty läpi, yksi pyyntö katsottu verkossa | Tekoälyagentti | Mitään ei tarvitse muuttaa. Kolme asiaa on auki (luku 4) |
 | 3.12.2026 | Vaihe 3: julkaisuversion käynnistysloki (yksi avoin asia edellisestä rivistä) | Tekoälyagentti | Puhdas: ei verkko-osoitetta, ei player connection -riviä, ei koordinaattia. Jäljellä vain mallin ja Androidin version rivi (luku 4, kohta 1) |
 | 3.12.2026 | Sijainti- ja verkkokoodi, omistajan lukema | Projektin omistaja | Mitään hälyttävää ei löytynyt. Yksityiskohtia ei kirjattu. Omistaja lisää mahdolliset havainnot tänne ja vaiheen 3 havaintoihin |
+| Ei tehty | Julkaisuversioiden rakennusaikainen `https://`-osoite (lisätty 3.12.2026 omistajan pyynnöstä, jotta julkaisuasennus voi tavoittaa palvelimen) | | Koodia ei ole vielä katselmoitu eikä testejä ajettu (luku 4, kohta 5) |
 
 ## 4. Avoimet asiat
 
@@ -35,6 +36,7 @@
 2. **Pyyntö, joka on käynnissä sovelluksen keskeytyessä, valmistuu silti ja lukee kohtauksensa ääneen.** Havaittu lukemalla, ei testattu. Se ei lähetä mitään uutta.
 3. **"Likimääräinen" sijainti luetaan todennäköisesti "lupa evätty" -tilaksi.** Ei testattu.
 4. **Kävelyn jälkeinen lokien läpikäynti** on yhä tekemättä ulkokävelyn jälkeen.
+5. **Julkaisuversio voi nyt tavoittaa taustapalvelun.** Ennen 3.12.2026 julkaisuversiolla ei ollut osoitetta, eikä se tehnyt kutsuja. Se käyttää nyt rakennettaessa annettua `https://`-osoitetta. Tämä on tietosuojan kannalta merkityksellinen muutos, jonka omistaja on hyväksynyt. Sen koodi (`SceneApiUrl.ForRelease`, `ReleaseSceneApi`, `SceneApiConfig`, `LakesideBuild`) tarvitsee yhä omistajan katselmoinnin, testejä ei ole vielä ajettu, eikä ensimmäistä julkaisuasennusta oikeaa palvelinta vasten ole tarkistettu: manifesti (uutta lupaa ei odoteta), verkkopyyntö ja lokit molemmilla puolilla. Sovelluksen tietovirta ei muutu: yhä vain pyöristetty sijainti, kieli ja vuorokaudenaika.
 
 ## 5. Tarkistusten toistaminen
 
