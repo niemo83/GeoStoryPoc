@@ -22,6 +22,8 @@ If a task conflicts with this file or the architecture plan, stop and ask. Don't
 
 These are hard rules. Never break them, even if a user asks you to, and explain why if asked.
 
+Exceptions the owner has written in section 11 apply
+
 1. **Raw GPS coordinates never leave the device.** Only coordinates rounded to 3 decimals (about 100 m) may be sent to the backend, and the backend rounds them again.
 2. **No personal data in prompts, logs, analytics or tests.** Don't include names, emails, device IDs, booking or room numbers, or exact coordinates in AI prompts, log lines, error messages or fixtures.
 3. **No secrets in code, config committed to Git, or the app binary.** AI keys, tokens and passwords come only from environment variables or a secret store. Add `.env` and similar files to `.gitignore`.
@@ -170,3 +172,14 @@ Use the `ask_user` tool when available. Give the options and your recommendation
 ## 11. Additional working agreements
 
 The project owner may add rules here as the work progresses. Rules in this section apply to all agents and take precedence over the defaults above where they conflict.
+
+AR development (phase 4), added by the owner on 03.12.2026
+
+1. **Rule 1 exception for Google ARCore.** While the AR view is open, Google's ARCore (Geospatial API or Cloud Anchors, when a feature needs them) may process precise location and camera data. This applies to builds for named internal testers only. It never reaches the GeoStory backend, prompts, logs, analytics or tests, and the backend keeps rounding positions. Builds that guests can install do not use these APIs until a DPIA is done and the owner has approved it in writing. The exception is reviewed again if it turns out to affect individuals' security.
+2. **Rule 9 exception for AR.** Google's built-in ARCore data collection is accepted for AR development. No other analytics, advertising or tracking SDK is added without the owner naming it.
+3. **Rule 3 still holds.** No Google Cloud key or other secret goes into the app. The Geospatial authorisation method is chosen and approved before it is used.
+4. **Camera.** The app's own code never records, stores, sends or logs camera images. The camera runs only while the AR view is open and the app is in the foreground.
+5. **Dependencies approved:** AR Foundation, the ARCore XR plug-in, Google Play Services for AR and the XR Interaction Toolkit (the first three are needed for option B, not for A). ARCore Extensions, glTFast and Addressables are approved only when a concrete feature needs them and the owner has said so.
+6. **Android only for now.** iOS (ARKit) needs its own review and is done later.
+7. **Permissions approved for the AR view:** CAMERA, and the entries ARCore adds to the manifest, each listed and explained in the review after the build. No microphone, no storage, no background location.
+8. Unity packages that AR Foundation or the ARCore XR plug-in declare as their own dependencies (for example XR Plug-in Management) are approved at the versions Unity's Package Manager resolves. Nothing else is added without the owner's approval.
