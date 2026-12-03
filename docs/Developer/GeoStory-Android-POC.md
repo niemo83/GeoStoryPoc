@@ -120,6 +120,7 @@ On the phone, enable **Developer options → USB debugging** (tap *Build number*
 4. **Create the AI key** with your chosen provider and store it in an environment variable or in `services/scene_api/.env`, which is excluded by the repository-root `.gitignore`. Never put the key in the app, in code, or in a file that Git tracks. The variable name depends on your provider (OpenAI is used as the example here).
    - **Temporary** (current PowerShell window only): `$env:OPENAI_API_KEY = "<your-api-key>"`
    - **Permanent** for your Windows account: open *Edit environment variables for your account*, click **New** under *User variables*, enter the name `OPENAI_API_KEY` and paste the key as the value. Restart VS Code afterwards.
+   - **From the `.env` file:** the backend does not read `.env` by itself, and `npm start` ignores it. Start the backend from `services/scene_api` with `node --env-file=.env src/server.js` instead of `npm start`. A key already set in the terminal wins over the file.
 5. **Create the project skeleton:**
    ```
    mkdir geostory-poc
@@ -145,7 +146,7 @@ On the phone, enable **Developer options → USB debugging** (tap *Build number*
    npm test
    npm start
    ```
-   Set `OPENAI_API_KEY` (step 4) in the same terminal before `npm start`. Optional settings: `OPENAI_MODEL` (default `gpt-6-luna`), `PORT` (default `3000`) and `RATE_LIMIT_PER_MINUTE` (default `10`). Without a key, the server still runs and returns fallback scenes.
+   Set `OPENAI_API_KEY` (step 4) in the same terminal before `npm start`, or, if you keep the key in `.env`, start the backend with `node --env-file=.env src/server.js` instead. Optional settings: `OPENAI_MODEL` (default `gpt-6-luna`), `PORT` (default `3000`) and `RATE_LIMIT_PER_MINUTE` (default `10`). Without a key, the server still runs and returns fallback scenes.
 
 ---
 

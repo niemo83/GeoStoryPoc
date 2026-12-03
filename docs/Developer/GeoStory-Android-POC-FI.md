@@ -120,6 +120,7 @@ Ota puhelimessa käyttöön **Kehittäjävaihtoehdot → USB-virheenkorjaus** (n
 4. **Luo tekoälyavain** valitsemallasi palvelulla ja tallenna se ympäristömuuttujaan tai tiedostoon `services/scene_api/.env`, jonka projektin juuren `.gitignore` jättää versionhallinnan ulkopuolelle. Avainta ei saa koskaan laittaa sovellukseen, koodiin tai tiedostoon, jonka Git seuraa. Muuttujan nimi riippuu palveluntarjoajasta (esimerkissä käytetään OpenAI:ta).
    - **Väliaikaisesti** (vain nykyinen PowerShell-ikkuna): `$env:OPENAI_API_KEY = "<oma-avain>"`
    - **Pysyvästi** Windows-tilillesi: avaa *Muokkaa oman tilin ympäristömuuttujia*, valitse *Käyttäjän muuttujat* -kohdasta **Uusi**, anna nimeksi `OPENAI_API_KEY` ja liitä avain arvoksi. Käynnistä VS Code sen jälkeen uudelleen.
+   - **`.env`-tiedostosta:** taustapalvelu ei lue `.env`-tiedostoa itse, ja `npm start` ohittaa sen. Käynnistä taustapalvelu kansiosta `services/scene_api` komennolla `node --env-file=.env src/server.js` komennon `npm start` sijaan. Terminaalissa jo asetettu avain voittaa tiedoston.
 5. **Luo projektin runko:**
    ```
    mkdir geostory-poc
@@ -145,7 +146,7 @@ Ota puhelimessa käyttöön **Kehittäjävaihtoehdot → USB-virheenkorjaus** (n
    npm test
    npm start
    ```
-   Aseta `OPENAI_API_KEY` (vaihe 4) samaan terminaaliin ennen `npm start`-komentoa. Valinnaiset asetukset: `OPENAI_MODEL` (oletus `gpt-6-luna`), `PORT` (oletus `3000`) ja `RATE_LIMIT_PER_MINUTE` (oletus `10`). Ilman avainta palvelu käynnistyy silti ja palauttaa varakohtauksia.
+   Aseta `OPENAI_API_KEY` (vaihe 4) samaan terminaaliin ennen `npm start`-komentoa tai, jos pidät avainta `.env`-tiedostossa, käynnistä taustapalvelu sen sijaan komennolla `node --env-file=.env src/server.js`. Valinnaiset asetukset: `OPENAI_MODEL` (oletus `gpt-6-luna`), `PORT` (oletus `3000`) ja `RATE_LIMIT_PER_MINUTE` (oletus `10`). Ilman avainta palvelu käynnistyy silti ja palauttaa varakohtauksia.
 
 ---
 
