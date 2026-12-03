@@ -58,7 +58,7 @@ Read from Google's own pages on 3 December 2026 ([user privacy requirements](htt
 - **Geospatial and Cloud Anchors:** the owner asked whether they are needed to build the game. They are not (below), so they stay a later option.
 - **Location sent to Google:** the owner takes the approach people accept in navigation apps, and asks for a review if it turns out to affect individuals' security.
 - **Testers are told** about the camera permission and about ARCore. Draft texts are in section 9.
-- **Dependencies approved** where AR needs them: AR Foundation, the ARCore plug-in and Google Play Services for AR. They are needed for option B and not for option A.
+- **Dependencies approved** where AR needs them: AR Foundation, the ARCore plug-in, Google Play Services for AR and the XR Interaction Toolkit. The first three are needed for option B and not for option A.
 
 **Are Geospatial and Cloud Anchors needed to build the game?** No. ARCore tracking (option B) gives the camera view, motion tracking, surfaces and image markers, which is what a first AR scene needs. The Geospatial API is for placing something at an exact outdoor spot, to sub-metre accuracy, so that it looks the same for everyone and stays there, for example a story object fixed to the pier. Cloud Anchors are for sharing a placed object between devices or visits. GeoStory's scenes are square-level (about 100 m), and the architecture plan already recommends GPS for "you are near" plus image markers for precise AR. They come into question only if the story needs exact real-world placement or shared AR.
 
@@ -73,7 +73,7 @@ I will not edit AGENTS.md myself (its section 9). This is wording for you to ada
 > 2. **Rule 9 exception for AR.** Google's built-in ARCore data collection is accepted for AR development. No other analytics, advertising or tracking SDK is added without the owner naming it.
 > 3. **Rule 3 still holds.** No Google Cloud key or other secret goes into the app. The Geospatial authorisation method is chosen and approved before it is used.
 > 4. **Camera.** The app's own code never records, stores, sends or logs camera images. The camera runs only while the AR view is open and the app is in the foreground.
-> 5. **Dependencies approved:** AR Foundation, the ARCore XR plug-in and Google Play Services for AR (needed for option B, not for A).
+> 5. **Dependencies approved:** AR Foundation, the ARCore XR plug-in, Google Play Services for AR and the XR Interaction Toolkit (the first three are needed for option B, not for A).
 > 6. **Android only for now.** iOS (ARKit) needs its own review and is done later.
 
 ## 7. What to check once phase 4 is built
@@ -95,7 +95,7 @@ I will not edit AGENTS.md myself (its section 9). This is wording for you to ada
 | Who gets Geospatial and Cloud Anchors builds | Not needed now (section 5). When a feature needs them: internal testers first, until a DPIA is done |
 | The rule 1 exception | Only Google ARCore while the AR view is open, as drafted in section 6, and reviewed if it affects individuals' security |
 | Notice and explanation | Testers are told about the camera permission. Wording drafted in section 9 |
-| Dependencies | Approved where AR needs them: AR Foundation, the ARCore plug-in, Google Play Services for AR |
+| Dependencies | Approved where AR needs them: AR Foundation, the ARCore plug-in, Google Play Services for AR and the XR Interaction Toolkit |
 
 **Still open:** the owner adding the section 6 wording to AGENTS.md, approving the texts in section 9, and the review after phase 4 is built. iOS comes later.
 

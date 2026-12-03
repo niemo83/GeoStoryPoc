@@ -58,7 +58,7 @@ Luettu Googlen omilta sivuilta 3.12.2026 ([käyttäjien yksityisyysvaatimukset](
 - **Geospatial ja Cloud Anchors:** omistaja kysyi, tarvitaanko ne pelin rakentamiseen. Niitä ei tarvita (alla), joten ne jäävät myöhemmäksi vaihtoehdoksi.
 - **Sijainnin lähettäminen Googlelle:** omistaja noudattaa linjaa, jonka ihmiset hyväksyvät navigointisovelluksissa, ja pyytää tarkistamaan asian, jos se osoittautuu vaikuttavan yksilöiden turvallisuuteen.
 - **Testaajille kerrotaan** kameraluvasta ja ARCoresta. Luonnostekstit ovat luvussa 9.
-- **Riippuvuudet hyväksytty** siellä, missä AR niitä tarvitsee: AR Foundation, ARCore-liitännäinen ja Google Play Services for AR. Ne tarvitaan vaihtoehtoon B, eivät vaihtoehtoon A.
+- **Riippuvuudet hyväksytty** siellä, missä AR niitä tarvitsee: AR Foundation, ARCore-liitännäinen, Google Play Services for AR ja XR Interaction Toolkit. Kolme ensimmäistä tarvitaan vaihtoehtoon B, ei vaihtoehtoon A.
 
 **Tarvitaanko Geospatial ja Cloud Anchors pelin rakentamiseen?** Ei. ARCore-seuranta (vaihtoehto B) antaa kameranäkymän, liikkeen seurannan, pinnat ja kuvamerkit, mitä ensimmäinen AR-kohtaus tarvitsee. Geospatial API on tarkoitettu esineen sijoittamiseen täsmälliseen ulkopaikkaan alle metrin tarkkuudella niin, että se näyttää samalta kaikille ja pysyy paikallaan, esimerkiksi laituriin kiinnitetty tarinan esine. Cloud Anchors on tarkoitettu sijoitetun esineen jakamiseen laitteiden tai käyntikertojen välillä. GeoStoryn kohtaukset ovat ruututasolla (noin 100 m), ja arkkitehtuurisuunnitelma suosittelee jo GPS:ää kohtaan "olet lähellä" sekä kuvamerkkejä tarkkaan AR:ään. Ne tulevat kysymykseen vain, jos tarina tarvitsee täsmällistä sijoitusta todelliseen maailmaan tai jaettua AR:ää.
 
@@ -73,7 +73,7 @@ En muokkaa AGENTS.md:tä itse (sen luku 9). Tämä on sanamuoto, jonka voit muok
 > 2. **Säännön 9 poikkeus AR:lle.** Googlen sisäänrakennettu ARCore-tiedonkeruu hyväksytään AR-kehitykseen. Mitään muuta analytiikka-, mainos- tai seuranta-SDK:ta ei lisätä, ellei omistaja nimeä sitä.
 > 3. **Sääntö 3 pätee edelleen.** Mitään Google Cloud -avainta tai muuta salaisuutta ei viedä sovellukseen. Geospatialin valtuutustapa valitaan ja hyväksytään ennen käyttöä.
 > 4. **Kamera.** Sovelluksen oma koodi ei koskaan tallenna, säilytä, lähetä eikä kirjaa kamerakuvia. Kamera on käynnissä vain AR-näkymän ollessa auki ja sovelluksen ollessa etualalla.
-> 5. **Hyväksytyt riippuvuudet:** AR Foundation, ARCore XR -liitännäinen ja Google Play Services for AR (tarvitaan vaihtoehtoon B, ei A:han).
+> 5. **Hyväksytyt riippuvuudet:** AR Foundation, ARCore XR -liitännäinen, Google Play Services for AR ja XR Interaction Toolkit (kolme ensimmäistä tarvitaan vaihtoehtoon B, ei A:han).
 > 6. **Toistaiseksi vain Android.** iOS (ARKit) tarvitsee oman tarkistuksensa ja tehdään myöhemmin.
 
 ## 7. Mitä tarkistetaan, kun vaihe 4 on rakennettu
@@ -95,7 +95,7 @@ En muokkaa AGENTS.md:tä itse (sen luku 9). Tämä on sanamuoto, jonka voit muok
 | Ketkä saavat Geospatial- ja Cloud Anchors -versiot | Ei tarvita nyt (luku 5). Kun jokin ominaisuus niitä tarvitsee: sisäiset testaajat ensin, kunnes DPIA on tehty |
 | Säännön 1 poikkeus | Vain Google ARCorelle AR-näkymän ollessa auki, kuten luvussa 6 on luonnosteltu, ja tarkistetaan, jos se vaikuttaa yksilöiden turvallisuuteen |
 | Ilmoitus ja selitys | Testaajille kerrotaan kameraluvasta. Sanamuoto luonnosteltu luvussa 9 |
-| Riippuvuudet | Hyväksytty siellä, missä AR niitä tarvitsee: AR Foundation, ARCore-liitännäinen, Google Play Services for AR |
+| Riippuvuudet | Hyväksytty siellä, missä AR niitä tarvitsee: AR Foundation, ARCore-liitännäinen, Google Play Services for AR ja XR Interaction Toolkit |
 
 **Yhä auki:** omistaja lisää luvun 6 sanamuodon AGENTS.md:hen, hyväksyy luvun 9 tekstit, ja tarkistus tehdään, kun vaihe 4 on rakennettu. iOS tulee myöhemmin.
 
