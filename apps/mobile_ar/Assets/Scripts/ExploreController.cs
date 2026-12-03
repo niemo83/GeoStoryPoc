@@ -21,6 +21,7 @@ public class ExploreController : MonoBehaviour
     private SceneClient client;
     private int lastReading = -1;
     private bool hasServer;
+    private float requestStarted;
 
     public ExploreSession Session { get; } = new ExploreSession();
 
@@ -34,7 +35,13 @@ public class ExploreController : MonoBehaviour
         var release = GetComponent<ReleaseSceneApi>();
         var baseUrl = SceneApiConfig.BaseUrl(release == null ? null : release.BaseUrl);
         hasServer = baseUrl != null;
-        client = new SceneClient(new UnityWebRequestTransport(), baseUrl);
+        client = new SceneClient(new UnityWebRequestTransport(), baseUrl, () => Application.internetReachability == NetworkReachability.NotReachable);
+    }
+
+    // How long the running request has waited, or 0 when none is running.
+    public double SecondsWaiting
+    {
+        get { return Session.State == ExploreState.Loading ? Time.unscaledTime - requestStarted : 0; }
     }
 
     public void Explore()
@@ -159,6 +166,7 @@ public class ExploreController : MonoBehaviour
     private void RequestScene(RoundedPosition position, bool automatic)
     {
         Session.Begin();
+        requestStarted = Time.unscaledTime;
         // A new request silences the last scene straight away.
         speech.Stop();
         var language = Language();

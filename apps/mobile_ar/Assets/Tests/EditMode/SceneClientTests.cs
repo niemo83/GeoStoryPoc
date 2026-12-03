@@ -114,9 +114,30 @@ namespace GeoStory.Tests
             Assert.AreEqual(0, transport.Calls);
         }
 
+        [Test]
+        public void NoConnectionAtAllFailsAtOnceAndNothingIsSent()
+        {
+            var transport = Answering(200, ValidScene);
+            SceneResult result = null;
+            var client = new SceneClient(transport, "http://pc:3000", () => true);
+
+            Drive(client.Fetch(Position(), "en", "evening", answer => result = answer));
+
+            Assert.AreEqual(SceneFailure.Offline, result.Failure);
+            Assert.AreEqual(0, transport.Calls);
+        }
+
+        [Test]
+        public void TooManyRequestsIsBusyAndNotAServerProblem()
+        {
+            var result = Run(Answering(429, ValidScene), "http://pc:3000");
+
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual(SceneFailure.Busy, result.Failure);
+        }
+
         [TestCase(400L)]
         [TestCase(413L)]
-        [TestCase(429L)]
         [TestCase(500L)]
         [TestCase(503L)]
         [TestCase(204L)]

@@ -53,12 +53,17 @@ namespace GeoStory.Net
 
         private readonly ISceneTransport transport;
         private readonly string baseUrl;
+        private readonly Func<bool> isOffline;
 
         // baseUrl comes from SceneApiUrl.TryNormalize, or is null when no address is set.
-        public SceneClient(ISceneTransport transport, string baseUrl)
+        // isOffline says whether the phone has no connection at all. With none, the
+        // failure is reported at once and nothing is sent. Without it the phone is
+        // taken to be online.
+        public SceneClient(ISceneTransport transport, string baseUrl, Func<bool> isOffline = null)
         {
             this.transport = transport;
             this.baseUrl = baseUrl;
+            this.isOffline = isOffline ?? (() => false);
         }
 
         public IEnumerator Fetch(RoundedPosition position, string lang, string timeOfDay, Action<SceneResult> done)
@@ -66,6 +71,12 @@ namespace GeoStory.Net
             if (baseUrl == null)
             {
                 done(SceneResult.Failed(SceneFailure.Network));
+                yield break;
+            }
+            if (isOffline())
+            {
+                Debug.Log("scene_request offline");
+                done(SceneResult.Failed(SceneFailure.Offline));
                 yield break;
             }
             if (!SceneRequestBody.TryBuild(position, lang, timeOfDay, out var body))
@@ -93,6 +104,10 @@ namespace GeoStory.Net
             if (!response.Reached)
             {
                 return SceneResult.Failed(SceneFailure.Network);
+            }
+            if (response.StatusCode == 429)
+            {
+                return SceneResult.Failed(SceneFailure.Busy);
             }
             if (response.StatusCode != 200)
             {

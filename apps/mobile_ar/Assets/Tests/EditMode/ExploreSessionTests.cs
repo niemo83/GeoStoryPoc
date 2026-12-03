@@ -57,6 +57,8 @@ namespace GeoStory.Tests
 
         [TestCase(SceneFailure.Network)]
         [TestCase(SceneFailure.Server)]
+        [TestCase(SceneFailure.Offline)]
+        [TestCase(SceneFailure.Busy)]
         public void AFailureMovesItToFailedWithTheFixedMessage(SceneFailure failure)
         {
             var session = new ExploreSession();
@@ -67,6 +69,29 @@ namespace GeoStory.Tests
             Assert.AreEqual(ExploreState.Failed, session.State);
             Assert.AreEqual(SceneMessages.For(failure), session.Message);
             Assert.IsTrue(session.CanStart);
+        }
+
+        [Test]
+        public void EachKindOfFailureSaysSomethingDifferent()
+        {
+            var messages = new System.Collections.Generic.HashSet<string>
+            {
+                SceneMessages.For(SceneFailure.Offline),
+                SceneMessages.For(SceneFailure.Network),
+                SceneMessages.For(SceneFailure.Busy),
+                SceneMessages.For(SceneFailure.Server),
+            };
+
+            Assert.AreEqual(4, messages.Count);
+        }
+
+        [TestCase(0.0, SceneMessages.Finding)]
+        [TestCase(7.9, SceneMessages.Finding)]
+        [TestCase(8.0, SceneMessages.FindingSlow)]
+        [TestCase(25.0, SceneMessages.FindingSlow)]
+        public void TheCardSaysItIsSlowOnlyAfterAWhile(double secondsWaited, string expected)
+        {
+            Assert.AreEqual(expected, SceneMessages.Loading(secondsWaited));
         }
 
         [Test]

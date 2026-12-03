@@ -254,7 +254,7 @@ public class GameUi : MonoBehaviour
         {
             case ExploreState.Loading:
                 Show(cardTitle, null);
-                Show(cardText, "Finding your story...");
+                Show(cardText, SceneMessages.Loading(explore.SecondsWaiting));
                 Show(cardMeta, null);
                 break;
             case ExploreState.Ready:
