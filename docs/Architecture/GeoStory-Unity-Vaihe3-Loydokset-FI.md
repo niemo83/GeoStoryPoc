@@ -51,7 +51,7 @@ Tehty 3.12.2026 lukemalla uusi koodi, tarkistamalla rakennetut sovellukset, käy
 
 Havaitut asiat:
 
-1. **Kehitysversion moottori kirjaa laitteen tietoja käynnistyessään.** Se kirjoittaa puhelimen verkko-osoitteet ja mallin sekä ilmoittaa itsestään paikallisverkossa (Unityn player connection). Näin käy vain kehitysversioissa. **Tarkistettu julkaisuversiossa 3.12.: julkaisuversio ei tee näin.** Sen koko prosessin lokissa (339 riviä, joista 28 Unityn) ei ole verkko-osoitetta, player connection -riviä eikä koordinaattia. Se kirjoittaa yhä yhden moottorin rivin, jossa on puhelimen malli ja Androidin versio, ja kehitysversio kirjoittaa saman. Mallin nimi on yhteinen kaikille samanlaisille puhelimille eikä ole laitetunniste, mutta AGENTS.md:n säännön 2 tulkinta kuuluu omistajalle, joten omistaja voi päättää, onko sekin sopiva.
+1. **Kehitysversion moottori kirjaa laitteen tietoja käynnistyessään.** Se kirjoittaa puhelimen verkko-osoitteet ja mallin sekä ilmoittaa itsestään paikallisverkossa (Unityn player connection). Näin käy vain kehitysversioissa. **Tarkistettu julkaisuversiossa 3.12.: julkaisuversio ei tee näin.** Sen koko prosessin lokissa (339 riviä, joista 28 Unityn) ei ole verkko-osoitetta, player connection -riviä eikä koordinaattia. Se kirjoittaa yhä yhden moottorin rivin, jossa on puhelimen malli ja Androidin versio, ja kehitysversio kirjoittaa saman. Mallin nimi on yhteinen kaikille samanlaisille puhelimille eikä ole laitetunniste, mutta AGENTS.md:n säännön 2 tulkinta kuuluu omistajalle, joten omistaja päättää, onko sekin sopiva. Omistaja hyväksyi sen toistaiseksi 3.12.2026, ja sen voi korjata myöhemmin.
 2. **Pyyntö, joka on käynnissä sovelluksen keskeytyessä, valmistuu silti ja lukee kohtauksensa ääneen** (havaittu lukemalla, ei testattu). Se ei lähetä mitään uutta, koska kävelytila on jo pysähtynyt.
 3. **"Likimääräisen" valinta Androidin sijaintivalintaikkunassa näyttää todennäköisesti "lupa evätty"** (ei testattu). Sovellus pyytää vain tarkkaa sijaintia.
 
@@ -68,12 +68,15 @@ Havaitut asiat:
 
 - 30–60 minuutin ulkokävely (omistaja lykkäsi sitä 3.12.2026): akku, lämpö, automaattiset pyynnöt ja niiden ajoitus, heikon GPS:n vaihtelut ulkona, saavutetaanko 20 pyynnön raja, ruudunpäivitys ulkona.
 - Kävelyn jälkeinen lokien läpikäynti puhelimella ja taustapalvelussa.
-## 6. Päätökset omistajalle ennen vaihetta 4
+## 6. Päätökset ja avoimet asiat
 
-1. **Mitataanko ulkokävely ensin vai hyväksytäänkö sisätulokset?** Suositus: mitataan ensin. Sisällä puhelin ei näytä akun kulutusta, lämpöä eikä oikeaa GPS:n tarkkuutta, ja juuri niitä vaihe 3:n piti selvittää.
-2. **Heikko GPS ruudun reunalla.** Hyväksy nykyinen toiminta, sivuuta lukemat, jotka ovat huonompia kuin asetettu tarkkuus, tai pidätä uutta ruutua hetki ennen kuin se lasketaan. Suositus: päätä ulkokävelyn jälkeen, koska ulkotarkkuus (noin 4 m) näyttää, onko ongelma ulkona todellinen. Flutter-sovellus toimii samoin.
-3. **Julkaisuversio ja taustapalvelu.** Julkaisuversiolla ei ole vielä taustapalvelua. Hosting-päätös (alue, HTTPS ja se, miten julkaisuversio saa osoitteensa) on auki, kuten vaiheen 3 päätös 7 sanoo.
-4. **Ystävällisemmät viestit.** 429-viesti ja 30 sekunnin odotus ennen virheviestiä. Nämä ovat tuotteen sanamuoto- ja ajoitusvalintoja.
-5. **Moottorin mallirivi.** Julkaisuversio kirjoittaa yhä puhelimen mallin ja Androidin version käynnistyessään. Päätä, onko se hyväksyttävää AGENTS.md:n säännön 2 valossa. Suositus: hyväksy, koska mallin nimi on yhteinen kaikille saman mallin puhelimille, mutta päätös on sinun.
+**Omistajan päättämää (3.12.2026)**
+1. Ulkokävely ja sen tulokset kirjataan myöhemmin, kun kävely on tehty.
+2. Heikko GPS ruudun reunalla käsitellään kävelyn jälkeen ulkomittausten perusteella.
+3. Ystävällisemmät viestit tehdään, ja jokainen virheviesti näytetään heti, kun virhe havaitaan, eikä 30 sekunnin odotuksen jälkeen. Myös 429-nopeusrajaviesti on mukana. Tämä on koodimuutos, joka tehdään vasta omistajan hyväksynnän jälkeen.
+4. Moottorin malli- ja Android-version rivi julkaisuversion lokissa hyväksytään toistaiseksi. Sen voi korjata myöhemmin.
+
+**Avoimet**
+5. Julkaisuversion isäntäpalvelin. Julkaisuversio voi nyt ottaa `https://`-osoitteen rakennusvaiheessa (lisätty 3.12.2026, ks. [tietosuojatarkistus](../privacy/GeoStory-Unity-Tietosuojatarkistus-FI.md), avoin kohta 5). Mihin palvelimeen se osoittaa, on yhä päättämättä. Ehdotus: Azure Container Apps Sweden Centralissa, HTTPS-yhteydellä. Vaihtoehdot ovat omat tilat ja hybridi, joita verrataan [julkaisupalvelimen vaihtoehdoissa](../release/GeoStory-Release-Palvelinvaihtoehdot-FI.md). Tekoälyn palveluntarjoaja on erillinen päätös.
 
 Ennen vaihetta 4 tarvitaan kameran tietosuojatarkistus (Unity-suunnitelma, luku 6), ja sovelluksen tietosuojatarkistus on tehtävä uudelleen.

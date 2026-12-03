@@ -32,7 +32,7 @@
 
 ## 4. Avoimet asiat
 
-1. **Kehitysversiot kirjaavat laitteen tietoja käynnistyessään.** Moottori kirjoittaa puhelimen verkko-osoitteet ja mallin sekä ilmoittaa itsestään paikallisverkossa. **Tarkistettu julkaisuversiossa 3.12.: se ei tee näin.** Sen koko prosessin lokissa ei ole verkko-osoitetta, player connection -riviä eikä koordinaattia. Molemmat versiot kirjoittavat yhä yhden moottorin rivin, jossa on puhelimen malli ja Androidin versio. Mallin nimi ei ole laitetunniste, mutta AGENTS.md:n säännön 2 tulkinta kuuluu omistajalle, joten omistaja voi päättää, onko se sopiva.
+1. **Kehitysversiot kirjaavat laitteen tietoja käynnistyessään.** Moottori kirjoittaa puhelimen verkko-osoitteet ja mallin sekä ilmoittaa itsestään paikallisverkossa. **Tarkistettu julkaisuversiossa 3.12.: se ei tee näin.** Sen koko prosessin lokissa ei ole verkko-osoitetta, player connection -riviä eikä koordinaattia. Molemmat versiot kirjoittavat yhä yhden moottorin rivin, jossa on puhelimen malli ja Androidin versio. Mallin nimi ei ole laitetunniste, mutta AGENTS.md:n säännön 2 tulkinta kuuluu omistajalle, joten omistaja päättää, onko se sopiva. Omistaja hyväksyi sen toistaiseksi 3.12.2026, ja sen voi korjata myöhemmin.
 2. **Pyyntö, joka on käynnissä sovelluksen keskeytyessä, valmistuu silti ja lukee kohtauksensa ääneen.** Havaittu lukemalla, ei testattu. Se ei lähetä mitään uutta.
 3. **"Likimääräinen" sijainti luetaan todennäköisesti "lupa evätty" -tilaksi.** Ei testattu.
 4. **Kävelyn jälkeinen lokien läpikäynti** on yhä tekemättä ulkokävelyn jälkeen.

@@ -32,7 +32,7 @@
 
 ## 4. Open points
 
-1. **Development builds log device details at startup.** The engine writes the phone's network addresses and model and announces itself on the local network. **Checked in the release build on 3 December: it does not.** Its whole-process log has no network address, no player-connection line and no coordinate. Both builds still print one engine line with the phone model and Android version. A model name is not a device identifier, but AGENTS.md rule 2 is the owner's to interpret, so the owner can decide if that is acceptable.
+1. **Development builds log device details at startup.** The engine writes the phone's network addresses and model and announces itself on the local network. **Checked in the release build on 3 December: it does not.** Its whole-process log has no network address, no player-connection line and no coordinate. Both builds still print one engine line with the phone model and Android version. A model name is not a device identifier, but AGENTS.md rule 2 is the owner's to interpret, so the owner decides if it is acceptable. The owner accepted it for now on 3 December 2026, and it can be fixed later.
 2. **A request already running when the app is paused still finishes and reads its scene aloud.** Found by reading, not tested. It sends nothing new.
 3. **"Approximate" location probably reads as "permission refused".** Not tested.
 4. **Post-walk log scan** is still to do after the outdoor walk.

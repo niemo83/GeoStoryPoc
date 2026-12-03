@@ -51,7 +51,7 @@ Done on 3 December 2026 by reading the new code, checking the built apps, scanni
 
 Points found:
 
-1. **The development build's engine logs device details at startup.** It writes the phone's network addresses and model, and announces itself on the local network (Unity's player connection). It happens in development builds only. **Checked in the release build on 3 December: the release build does not do this.** Its log for the whole process (339 lines, 28 from Unity) has no network address, no player-connection line and no coordinate. It still prints one engine line with the phone model and Android version, which the development build prints too. A model name is shared by every phone of that type and is not a device identifier, but AGENTS.md rule 2 is the owner's to interpret, so the owner can decide if even that is acceptable.
+1. **The development build's engine logs device details at startup.** It writes the phone's network addresses and model, and announces itself on the local network (Unity's player connection). It happens in development builds only. **Checked in the release build on 3 December: the release build does not do this.** Its log for the whole process (339 lines, 28 from Unity) has no network address, no player-connection line and no coordinate. It still prints one engine line with the phone model and Android version, which the development build prints too. A model name is shared by every phone of that type and is not a device identifier, but AGENTS.md rule 2 is the owner's to interpret, so the owner decides if even that is acceptable. The owner accepted it for now on 3 December 2026, and it can be fixed later.
 2. **A request already running when the app is paused still finishes and reads its scene aloud** (found by reading, not tested). It sends nothing new, because walk mode has already stopped.
 3. **Choosing "approximate" in Android's location dialog probably shows "permission refused"** (not tested). The app asks for fine location only.
 
@@ -68,12 +68,15 @@ Points found:
 
 - The 30 to 60 minute outdoor walk (deferred by the owner on 3 December 2026): battery, warmth, automatic requests and their timing, weak-GPS flips outdoors, whether the limit of 20 is reached, outdoor frame rate.
 - The log scan after the walk, on the phone and the backend.
-## 6. Decisions for the owner before phase 4
+## 6. Decisions and open points
 
-1. **Measure the outdoor walk first, or accept the indoor results?** Recommendation: measure first. Indoors the phone cannot show battery drain, warmth or real GPS accuracy, and those are what phase 3 was meant to find out.
-2. **Weak GPS near a square edge.** Accept the current behaviour, ignore readings worse than a set accuracy, or hold a new square for a short time before it counts. Recommendation: decide after the outdoor walk, because outdoor accuracy (about 4 m) will show whether the problem is real outside. The Flutter app behaves the same way.
-3. **Release build and backend.** A release build still has no backend. The hosting decision (region, HTTPS, and how a release build gets its address) is open, as phase 3 decision 7 says.
-4. **Friendlier messages.** The 429 message, and the 30 second wait before the failure message. These are product wording and timing choices.
-5. **The engine's model line.** A release build still prints the phone model and Android version at startup. Decide whether that is acceptable under AGENTS.md rule 2. Recommendation: accept it, because a model name is shared by all phones of that type, but the call is yours.
+**Decided by the owner (3 December 2026)**
+1. The outdoor walk and its results are recorded later, when the walk is done.
+2. Weak GPS near a square edge is dealt with after the walk, using the outdoor numbers.
+3. Friendlier messages are to be made, and each failure message is shown as soon as the failure is noted, not after the 30-second wait. The rate-limit (429) message is included. This is a code change, to be done with the owner's approval first.
+4. The engine's model and Android version line in the release build's log is acceptable for now. It can be fixed later.
 
-Before phase 4 starts, its privacy review of the camera is needed (Unity plan, section 6), and the app's privacy review must be repeated.
+**Open**
+5. Release build hosting. The release build can now take an `https://` address at build time (added 3 December 2026, see the [privacy review](../privacy/GeoStory-Unity-Privacy-Review.md), open point 5). Which host it points at is still undecided. Proposed: Azure Container Apps in Sweden Central, served over HTTPS. Alternatives are on-premises and hybrid, compared in the [release host options](../release/GeoStory-Release-Host-Options.md). The AI provider is a separate decision.
+
+Before phase 4 starts, the camera privacy review is needed (Unity plan, section 6), and the app's privacy review must be repeated.
