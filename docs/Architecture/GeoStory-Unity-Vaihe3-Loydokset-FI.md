@@ -1,0 +1,74 @@
+# GeoStory: Unityn vaiheen 3 havainnot (kävelytila)
+
+**Tila:** työ kesken, 3.12.2026. Vaiheet 0–4 on tehty, vaihe 5 (mittaus) on tehty vain sisätilojen osalta, ja vaihe 6 (tietosuojatarkistus) on tehty lukuun ottamatta osia, jotka tarvitsevat ulkokävelyn. Kävelyä ei ole vielä tehty, joten sen varassa olevilla riveillä lukee "ei vielä mitattu". Tämä muistio muuttuu lopulliseksi raportiksi (vaihe 7), kun kävely on tehty. Suunnitelma on [vaiheen 3 suunnitelmassa](GeoStory-Unity-Vaihe3-Suunnitelma-FI.md). Pysyvä kuvaus siitä, mitä sovellus lähettää, tallentaa ja kirjaa lokiin, on [Unity-sovelluksen tietosuojatarkistuksessa](../privacy/GeoStory-Unity-Tietosuojatarkistus-FI.md).
+
+## 1. Tulos lyhyesti
+
+**Toistaiseksi vaihe 3 toimii, eikä yhtään pysäytyssääntöä ole laukaistu.** Unity-sovellus pyytää nyt kohtauksen itse, kun kävelytilassa astut uuteen ruutuun, samalla 20 automaattisen pyynnön rajalla ajoa kohden ja samalla käytyjen ruutujen muistilla kuin Flutter-sovellus. Uudelleenkäynti ei tee pyyntöä. Kaikissa tähän asti tehdyissä tarkistuksissa puhelin ja taustapalvelu olivat samaa mieltä pyyntöjen määrästä, eikä yhdessäkään lokissa näkynyt koordinaattia.
+
+**Yhä auki:** 30–60 minuutin ulkokävely (akku, lämpö, oikean GPS:n käytös), sen jälkeinen lokien läpikäynti, omistajan oma koodikatselmointi ja päätös heikosta GPS:stä (luku 4).
+
+Mitä rakennettiin (haara `unity-3d-phase3`, kansio `apps/mobile_ar`):
+
+- **Kävelysäännöt `GeoStory.Core`-kirjastossa** (commit 6b493df): ruudun tunniste pyöristetystä sijainnista, käytyjen ruutujen muisti, 20 pyynnön raja ja sääntö, että epäonnistunut ruutu yritetään uudelleen. Testattu, ja arvot on tarkistettu Flutterin säännöllä.
+- **Kävelysilmukka ja muistetut kohtaukset** (a67204b): uusi ruutu saa yhden automaattisen pyynnön, käyty ruutu näyttää muistetun kohtauksensa ilman pyyntöä, vain yksi pyyntö kerrallaan, eikä GPS-siirtymää enää rajata 30 metriin.
+- **Kävelykytkin ja viestit** (26aed9f): näkyy myös julkaisuversiossa. Viestit rajasta, sijainnin katoamisesta, evätystä luvasta, taustapysäytyksestä (näytetään paluussa) ja epäonnistuneesta pyynnöstä.
+- **Vain kehitysversiossa oleva ylitysohjain** (8de74fb): "Move 150 m north" ja "Real position", jotta kävelytila voidaan testata sisällä. Se ei tee mitään julkaisuversiossa.
+- **Edit Mode -testit:** 238 menee läpi komentoriviltä (vaiheen 2 lopussa 174).
+
+## 2. Tarkistukset
+
+Testipuhelin, Android, Unity 6000.6.11f1, kehitysversio Tailscalen tai kotiverkon yli. "Omistaja" tarkoittaa projektin omistajan omaa havaintoa.
+
+| Tarkistus | Läpäisysääntö | Tulos | Peruste |
+|---|---|---|---|
+| Kävely uuteen ruutuun | Yksi pyyntö, yksi uusi kohtaus, luetaan ääneen, miljöö vaihtuu | **Läpi.** 3 uutta ruutua antoi 3 `walk_new_square`-riviä, 3 pyyntöä tilakoodilla 200 ja 3 taustapalvelun `scene_served`-riviä (tekoäly, 3,0–3,6 sekuntia). Lisäksi 3 ylitysohjaimen painallusta 8–10 sekunnin välein antoi 3 pyyntöä. | Mitattu (sovelluksen ja taustapalvelun lokit) |
+| Paluu käytyyn ruutuun | Ei pyyntöä, vanha kohtaus palaa | **Läpi.** 3 uudelleenkäyntiä ei tehnyt pyyntöä ja toisti kohtauksen heti. Laskuri pysyi paikallaan. Muisti säilyy kävelytilan sammutuksen ja päällekytkennän yli, ja laskenta alkaa alusta. | Mitattu |
+| Raja | 20 uuden ruudun jälkeen viesti, ei pyyntöä. Pois ja päälle aloittaa laskennan alusta | **Läpi.** 20 automaattista pyyntöä, sitten `walk_limit_reached` kerran ja ei pyyntöä 21. ruudulle. Pois ja päälle aloitti laskennan alusta arvoista 1 ja 2. Omistaja vahvisti viestin tekstin. Testi ajettiin taustapalvelua vasten ilman tekoälyn avainta (varakohtauksia, ei kustannusta). | Mitattu; omistaja (teksti) |
+| Yksi pyyntö kerrallaan | Kaksi pyyntöä ei ole käynnissä yhtä aikaa | **Läpi.** 3 nopeaa painallusta 0,36 sekunnin sisällä antoi 2 pyyntöä: ensimmäisen ja sitten vain viimeisimmän. Keskimmäistä ruutua ei koskaan pyydetty. | Mitattu |
+| Tausta | Kävelytila pysähtyy, viesti selittää sen paluussa | **Läpi.** `walk_stopped reason=background`, ja Flutterin sanamuoto näkyy paluussa. | Mitattu; nähty puhelimella |
+| Sijainti katoaa tai lupa evätty | Ystävällinen viesti, ei kaatumista | **Läpi, kun GPS on pois napautuksen hetkellä ja kun lupa on evätty** (omistaja vahvisti). **Aukko:** GPS:n sammuminen kesken kävelyn ei tullut testattua tarkoitetulla tavalla, koska pika-asetusten vetäminen alas pysäyttää sovelluksen, jolloin pysäytys oli taustapysäytys. | Omistaja; aukko todettu |
+| Taustapalvelu pysäytetty | Ystävällinen viesti, seuraava sijaintipäivitys yrittää uudelleen | **Läpi, mutta viesti tulee hitaasti.** Kortti näyttää "Could not reach the story server..." 30 sekunnin aikarajan jälkeen. Laskuri pysyy nollassa, ja uusinta tapahtuu seuraavalla sijaintipäivityksellä 10 sekunnin odotuksen jälkeen, kun taustapalvelu on taas käytössä. | Mitattu; nähty puhelimella |
+| Ruudunpäivitys | 30 tai enemmän kävellessä miljöön kanssa | **Läpi sisällä:** 60 ruutua sekunnissa kävelytilassa miljöön kanssa, puhe soi, ruutujen ylityksen jälkeen. **Ulkona: ei vielä mitattu.** | Mitattu |
+| GPS-siirtymä yli 30 m | Vanha raja on poissa GPS:n osalta | **Läpi.** Lukema näytti 35 m keskikohdasta pohjoiseen. | Mitattu |
+| Julkaisuversio | Kävelytilan voi kytkeä päälle ja se näyttää ystävällisen viestin, taustapalvelun lokiin ei tule riviä | **Läpi.** Kytkin on, kehitysrivi puuttuu, kytkin näyttää "This build has no story server...", eikä taustapalvelun lokiin tullut riviä. | Mitattu; kuvakaappaus |
+| 30–60 minuutin ulkokävely | Akun lasku, lämpö, pyyntöjen määrä ja ajoitus kirjataan | **Ei vielä mitattu.** Omistaja oli sairaana. Vertailuksi: vaiheessa 2 mitattiin 5 % 33 minuutissa ja 2 % 7 minuutissa. | |
+| Pyyntöjen määrät | Puhelin ja taustapalvelu täsmäävät | **Läpi tähän asti.** Rajatestissä 22 pyyntöä puhelimella ja 22 taustapalvelussa. Ei 429-vastauksia, ei virheitä. | Mitattu |
+| Sovelluksen koko | Kirjataan | Julkaisu-APK 21 539 732 tavua (vaiheen 2 lopussa 21 521 136). Kehitys-APK 39 179 021 tavua. | Mitattu |
+
+## 3. Tietosuojatarkistus (vaihe 6)
+
+Tehty 3.12.2026 lukemalla uusi koodi, tarkistamalla rakennetut sovellukset, käymällä lokit läpi ja katsomalla yhtä pyyntöä verkossa. Pysyvä kuvaus on [tietosuojatarkistuksessa](../privacy/GeoStory-Unity-Tietosuojatarkistus-FI.md). **Tulos: mitään ei tarvitse muuttaa.** Ihmisen on silti katselmoitava sijainti- ja verkkokoodi (suunnitelman luku 6), eikä tätä katselmointia ole tehty.
+
+| Tarkistus | Tulos |
+|---|---|
+| Puhelimen loki | **Läpi.** Jokainen skriptien lokikutsu kirjaa tapahtuman nimen, tilakoodin tai kielikoodin. Tämän päivän lokeissa (316 ja 235 riviä) ja aiemmissa (1 645 ja 1 507 riviä) ei ole koordinaattia eikä ruudun tunnistetta. |
+| Taustapalvelun loki | **Läpi.** Lokirivit sisältävät vain tapahtuman, tason, tilan, lähteen, keston, portin ja syyn. Tallennetuissa 41 rivissä ei ole koordinaattia. Taustapalvelu on muuttumaton vaiheesta 2. |
+| Luvat | **Läpi, ei uusia.** Julkaisu- ja kehitys-APK ilmoittavat `INTERNET`, tarkan sijainnin ja likimääräisen sijainnin sekä Unityn sisäisen vastaanotinluvan. Ei salaamattoman liikenteen lippua eikä verkkoturvakonfiguraatiota. Android lisää `ACCESS_LOCAL_NETWORK`-luvan itse. |
+| Analytiikka ja paketit | **Läpi.** Pakettiluettelo sekä Unityn analytiikan, mainosten, ostojen, kaatumisraportoinnin ja insights-palvelun asetukset ovat samat kuin vaiheen 2 yhdistämisessä. |
+| Mitä puhelimesta lähtee | **Läpi.** Yksi pyyntö on 63 tavua: leveys- ja pituusaste 3 desimaalilla, kieli ja vuorokaudenaika. Otsikot ovat Unityn tavallisia (isäntä, käyttäjäagentti Unityn ja libcurlin versioineen, accept, accept-encoding, sisällön tyyppi ja pituus sekä Unityn versio). Sekä Explore että kävelyn aloitus lähetti tämän eikä mitään muuta. |
+| Koodikatselmointi (agentti) | **Läpi.** Sijainti poistuu sijaintiluokasta vain pyöristettynä. Kävelytila pysähtyy keskeytyksessä. Julkaisuversio kieltäytyy kävelytilasta ennen mitään pyyntöä. Kehitysohjaimet eivät tee mitään julkaisuversiossa. Käydyt ruudut ja sijainnit pidetään vain muistissa. Tämä ei ole se ihmisen katselmointi, jota suunnitelma pyytää. |
+
+Havaitut asiat:
+
+1. **Kehitysversion moottori kirjaa laitteen tietoja käynnistyessään.** Se kirjoittaa puhelimen verkko-osoitteet ja mallin sekä ilmoittaa itsestään paikallisverkossa (Unityn player connection). Näin käy vain kehitysversioissa. Sitä **ei ole tarkistettu julkaisuversiossa**, joten asia on auki, kunnes julkaisuversion loki on luettu kerran.
+2. **Pyyntö, joka on käynnissä sovelluksen keskeytyessä, valmistuu silti ja lukee kohtauksensa ääneen** (havaittu lukemalla, ei testattu). Se ei lähetä mitään uutta, koska kävelytila on jo pysähtynyt.
+3. **"Likimääräisen" valinta Androidin sijaintivalintaikkunassa näyttää todennäköisesti "lupa evätty"** (ei testattu). Sovellus pyytää vain tarkkaa sijaintia.
+
+## 4. Havainnot ja vaihtoehdot
+
+1. **Heikko GPS ruudun reunalla tekee turhia ruutuja.** Sisällä 20–30 metrin tarkkuus aiheutti kolme ongelmaa: kaksi pyyntöä kävelyn alussa kylmän ensimmäisen paikannuksen jälkeen (kahdesti), käytyjen kohtausten toistuminen, kun lukemat vaihtelivat kahden ruudun välillä, ja yksi pyyntö kului etuajassa, jolloin raja tuli yhtä painallusta liian aikaisin. Flutter-sovelluksessakaan ei ole tarkkuussuodatinta. Vaihtoehdot, tuotepäätös omistajalle: sivuuta asetettua huonommat lukemat tai pidätä uutta ruutua hetki ennen kuin se lasketaan. Mittaa ulkona, missä tarkkuus on noin 4 m, ennen kuin ehdotat jompaakumpaa.
+2. **Pysäytetty taustapalvelu tai puuttuva Tailscale näyttää "Finding your story..." koko 30 sekunnin ajan** ennen virheviestiä. Tämä on olemassa oleva Explore-aikaraja.
+3. **429-nopeusrajaviesti on yleinen "story server had a problem".** Ystävällisempi viesti on mahdollinen.
+4. **Tailscale oli katkennut puhelimesta huomaamatta 3.12.** Tarkista se ennen kävelyä.
+5. **Kävelytilan aloitus ilman GPS:ää kirjaa `walk_started` ja heti perään `walk_stopped reason=location` yhden ruudunpäivityksen sisällä.** Kosmeettinen.
+6. **Explore here julkaisuversiossa sanoo "Could not reach the story server. Check your connection",** mikä johtaa harhaan versiossa, jolla ei ole palvelinta. Huomattu, ei muutettu.
+
+## 5. Vielä tekemättä
+
+- 30–60 minuutin ulkokävely: akku, lämpö, automaattiset pyynnöt ja niiden ajoitus, heikon GPS:n vaihtelut ulkona, saavutetaanko 20 pyynnön raja, ruudunpäivitys ulkona.
+- Kävelyn jälkeinen lokien läpikäynti puhelimella ja taustapalvelussa.
+- Julkaisuversion lokin tarkistus luvun 3 kohtaa 1 varten.
+- Omistajan oma sijainti- ja verkkokoodin katselmointi. Se kirjataan tänne, kun se on tehty.
+- Vaihe 7: lopullinen raportti, rakennusoppaan päivitys (englanti ja suomi) ja Unity-suunnitelman päivitys.
+- Sessioraja: omistaja nosti sen 4:stä 6:een 2.12.2026, ja suunnitelman teksti sanoo yhä 4.

@@ -44,7 +44,7 @@ Tämä on [Unity-suunnitelman](GeoStory-Unity-Suunnitelma-FI.md) vaiheen 3 yksit
 
 ## 4. Vaiheet
 
-Koot ovat likimääräisiä. Yksi sessio tarkoittaa yhtä työrupeamaa. Ehdotettu raja on 4 sessiota (päätös 6).
+Koot ovat likimääräisiä. Yksi sessio tarkoittaa yhtä työrupeamaa. Raja on 6 sessiota (päätös 6).
 
 | Vaihe | Mitä | Valmis, kun | Koko |
 |---|---|---|---|
@@ -100,7 +100,7 @@ Koot ovat likimääräisiä. Yksi sessio tarkoittaa yhtä työrupeamaa. Ehdotett
 3. **Raja.** Päätetty (2.12.2026): 20 automaattista pyyntöä ajoa kohti, kuten Flutterissa. Kävelytilan kytkeminen pois ja päälle aloittaa laskennan alusta.
 4. **Näkymän 30 metrin raja.** Päätetty (2.12.2026): poistetaan GPS-siirtymältä, koska se on jo omassa ruudussaan. Askelpainikkeilla raja pysyy 30 metrinä.
 5. **Kehitysversion ruutujen ylitys.** Päätetty (2.12.2026): kyllä, kuten Flutterin "Move 150 m north", jotta kävelytilaa voi testata sisällä, missä GPS on liian epätarkka.
-6. **Sessioraja.** Päätetty (2.12.2026): 4 sessiota tälle vaiheelle. Vaiheen 2 sessioraja (sen päätös 6) on yhä auki.
+6. **Sessioraja.** Päätetty (2.12.2026): 4 sessiota tälle vaiheelle. Omistaja nosti rajan 6:een samana päivänä myöhemmin. Vaiheen 2 sessioraja (sen päätös 6) on yhä auki.
 7. **Julkaisuversiot.** Päätetty (2.12.2026): vaihe 3 testataan vain kehitysversioilla Tailscalen kautta. Julkaisuversio, joka tavoittaa taustapalvelun, tarvitsee isännöintipäätöksen (alue, HTTPS ja se, miten julkaisuversio saa osoitteensa). AGENTS.md:n kohta 10 jättää sen omistajalle, eikä se kuulu vaiheeseen 3.
 8. **Haara.** Päätetty (2.12.2026): vaiheen 2 haara yhdistetään `unity-3d-poc`-haaraan, ja vaihe 3 jatkuu haarassa `unity-3d-phase3`, joka luodaan yhdistetystä `unity-3d-poc`-haarasta. Vaiheen 2 haaraa ei yhdistetä `main`-haaraan.
 

@@ -44,7 +44,7 @@ This is the detailed plan for phase 3 of the [Unity plan](GeoStory-Unity-Plan.md
 
 ## 4. Steps
 
-Sizes are rough. One session means one working sitting. The suggested limit is 4 sessions (decision 6).
+Sizes are rough. One session means one working sitting. The limit is 6 sessions (decision 6).
 
 | Step | What | Done when | Size |
 |---|---|---|---|
@@ -100,7 +100,7 @@ Sizes are rough. One session means one working sitting. The suggested limit is 4
 3. **The limit.** Decided (2 December 2026): 20 automatic requests per run, as in Flutter. Turning walk mode off and on again restarts the count.
 4. **The 30 m limit on the view.** Decided (2 December 2026): lifted for the GPS offset only, since the GPS offset is already inside its own square. The step buttons keep their 30 m limit.
 5. **A development-only crossing control.** Decided (2 December 2026): yes, like Flutter's "Move 150 m north", so walk mode can be tested indoors where GPS is too coarse.
-6. **Session limit.** Decided (2 December 2026): 4 sessions for this phase. Phase 2's session limit (decision 6 there) is still open.
+6. **Session limit.** Decided (2 December 2026): 4 sessions for this phase. Raised to 6 by the owner later the same day. Phase 2's session limit (decision 6 there) is still open.
 7. **Release builds.** Decided (2 December 2026): phase 3 is tested in development builds over Tailscale only. A release build that reaches a backend needs the hosting decision (region, HTTPS and how the release build gets its address), which AGENTS.md section 10 leaves to the owner, and it is not part of phase 3.
 8. **Branch.** Decided (2 December 2026): phase 2 is merged into `unity-3d-poc`, and phase 3 starts on `unity-3d-phase3`, created from the merged `unity-3d-poc`. Nothing is merged into `main`.
 
