@@ -1,8 +1,11 @@
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
+using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.XR.ARFoundation;
+using UnityEngine.XR.ARSubsystems;
 
 // Builds the lakeside scene and the Android APK. Run in batch mode
 // with -executeMethod LakesideBuild.Build.
@@ -14,6 +17,9 @@ public static class LakesideBuild
 
     private const string MaterialPath = "Assets/Materials/Shape.mat";
     private const string PanelSettingsPath = "Assets/UI/PanelSettings.asset";
+    private const string ArScenePath = "Assets/Scenes/Ar.unity";
+    private const string PlaneMaterialPath = "Assets/Materials/ArPlane.mat";
+    private const string PlanePrefabPath = "Assets/Prefabs/ArPlane.prefab";
 
     // The plain material every shape starts from. Keeping it in the scene makes
     // the build include its shader.
@@ -80,8 +86,99 @@ public static class LakesideBuild
         return System.Uri.TryCreate(text, System.UriKind.Absolute, out var uri) && uri.Scheme == System.Uri.UriSchemeHttps;
     }
 
+    // The plane that shows where the phone has found a surface: a faint blue sheet.
+    private static GameObject PlanePrefab()
+    {
+        var material = AssetDatabase.LoadAssetAtPath<Material>(PlaneMaterialPath);
+        if (material == null)
+        {
+            material = new Material(Shader.Find("Sprites/Default"));
+            material.color = new Color(0.2f, 0.7f, 1f, 0.35f);
+            AssetDatabase.CreateAsset(material, PlaneMaterialPath);
+        }
+        System.IO.Directory.CreateDirectory("Assets/Prefabs");
+        var plane = new GameObject("AR Plane");
+        plane.AddComponent<MeshFilter>();
+        plane.AddComponent<MeshRenderer>().sharedMaterial = material;
+        plane.AddComponent<ARPlane>();
+        plane.AddComponent<ARPlaneMeshVisualizer>();
+        var prefab = PrefabUtility.SaveAsPrefabAsset(plane, PlanePrefabPath);
+        Object.DestroyImmediate(plane);
+        return prefab;
+    }
+
+    // The AR view, in its own scene. Every part that works the camera or the tracking is saved
+    // switched off: ArController switches them on only after the user has allowed the camera.
+    private static void BuildArScene()
+    {
+        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+        var light = new GameObject("Light").AddComponent<Light>();
+        light.type = LightType.Directional;
+        light.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
+
+        var sessionObject = new GameObject("AR Session");
+        var session = sessionObject.AddComponent<ARSession>();
+        var input = sessionObject.AddComponent<ARInputManager>();
+
+        var originObject = new GameObject("XR Origin");
+        var offset = new GameObject("Camera Offset");
+        offset.transform.SetParent(originObject.transform, false);
+        var cameraObject = new GameObject("Main Camera");
+        cameraObject.tag = "MainCamera";
+        cameraObject.transform.SetParent(offset.transform, false);
+        var camera = cameraObject.AddComponent<Camera>();
+        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.backgroundColor = Color.black;
+        camera.nearClipPlane = 0.1f;
+        camera.farClipPlane = 30f;
+        cameraObject.AddComponent<AudioListener>();
+        var origin = originObject.AddComponent<XROrigin>();
+        origin.Origin = originObject;
+        origin.CameraFloorOffsetObject = offset;
+        origin.Camera = camera;
+
+        // Moves the camera with the phone. AR Foundation's own driver is marked obsolete in
+        // 6.7 in favour of the Input System one, which would need the new input handling.
+#pragma warning disable CS0618
+        var poseDriver = cameraObject.AddComponent<ARPoseDriver>();
+#pragma warning restore CS0618
+        var cameraManager = cameraObject.AddComponent<ARCameraManager>();
+        var background = cameraObject.AddComponent<ARCameraBackground>();
+        var planes = originObject.AddComponent<ARPlaneManager>();
+        planes.planePrefab = PlanePrefab();
+        planes.requestedDetectionMode = PlaneDetectionMode.Horizontal | PlaneDetectionMode.Vertical;
+        var raycasts = originObject.AddComponent<ARRaycastManager>();
+
+        var viewObject = new GameObject("AR View");
+        viewObject.AddComponent<ArUi>();
+        viewObject.GetComponent<UIDocument>().panelSettings = PanelSettingsAsset();
+        var controller = viewObject.AddComponent<ArController>();
+        controller.arSession = session;
+        controller.planes = planes;
+        controller.raycasts = raycasts;
+        controller.objectMaterial = ShapeMaterial();
+        controller.arParts = new Behaviour[] { input, cameraManager, background, poseDriver, planes, raycasts };
+
+        session.enabled = false;
+        foreach (var part in controller.arParts)
+        {
+            part.enabled = false;
+        }
+        System.IO.Directory.CreateDirectory("Assets/Scenes");
+        EditorSceneManager.SaveScene(scene, ArScenePath);
+    }
+
     private static void BuildApk(BuildOptions options, string apkPath, string releaseAddress)
     {
+        // The AR view is in development builds only. The release build has no AR scene, no
+        // ARCore loader, and so no camera permission.
+        var withAr = (options & BuildOptions.Development) != 0;
+        ArSetup.Configure(withAr);
+        if (withAr)
+        {
+            BuildArScene();
+        }
         var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
         var camera = Camera.main;
         camera.gameObject.AddComponent<DragLook>();
@@ -102,7 +199,9 @@ public static class LakesideBuild
 
         System.IO.Directory.CreateDirectory("Assets/Scenes");
         EditorSceneManager.SaveScene(scene, ScenePath);
-        EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        EditorBuildSettings.scenes = withAr
+            ? new[] { new EditorBuildSettingsScene(ScenePath, true), new EditorBuildSettingsScene(ArScenePath, true) }
+            : new[] { new EditorBuildSettingsScene(ScenePath, true) };
 
         PlayerSettings.productName = "GeoStory AR";
         // The sensor turn assumes the phone is held upright, so the screen must not rotate.
@@ -118,6 +217,8 @@ public static class LakesideBuild
         // Keep the address out of the scene file that lives in the repository.
         releaseApi.BaseUrl = "";
         EditorSceneManager.SaveScene(scene, ScenePath);
+        // The project keeps the development setting, as it does for the address above.
+        ArSetup.Configure(true);
         var succeeded = report.summary.result == BuildResult.Succeeded;
         Debug.Log(succeeded ? "LakesideBuild: succeeded" : "LakesideBuild: failed " + report.summary.result);
         EditorApplication.Exit(succeeded ? 0 : 1);

@@ -39,6 +39,7 @@ public class GameUi : MonoBehaviour
     private SettingScene scenery;
     private Button settingButton;
     private Button walkButton;
+    private Button arButton;
     private Label walkNote;
 
     private Font font;
@@ -90,6 +91,14 @@ public class GameUi : MonoBehaviour
             settingButton.style.width = 340;
             settingButton.style.height = 140;
             screen.Add(settingButton);
+
+            arButton = NewButton("AR view", 30, StepColour, () => explore.OpenAr());
+            arButton.style.position = Position.Absolute;
+            arButton.style.right = 24;
+            arButton.style.top = 232;
+            arButton.style.width = 340;
+            arButton.style.height = 110;
+            screen.Add(arButton);
         }
 
         card = new VisualElement();

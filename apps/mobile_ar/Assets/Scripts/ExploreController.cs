@@ -2,6 +2,7 @@ using System;
 using GeoStory.Core;
 using GeoStory.Net;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // Asks the scene API for scenes: when you press "Explore here", and, while walk mode is
 // on, once for each new square you walk into. Both use the one request path below, so
@@ -98,6 +99,23 @@ public class ExploreController : MonoBehaviour
         // The reading already there counts as the first update of the run.
         lastReading = -1;
         Debug.Log("walk_started");
+    }
+
+    // Development builds only: opens the AR view. Walk mode stops first, because it works
+    // only in this view, and the AR view is a scene of its own.
+    public void OpenAr()
+    {
+        if (!Debug.isDebugBuild)
+        {
+            return;
+        }
+        if (Walk.IsWalking)
+        {
+            StopWalking(null, "ar");
+        }
+        speech.Stop();
+        Debug.Log("ar_opening");
+        SceneManager.LoadScene(ArController.SceneName);
     }
 
     private void StopWalking(string message, string reason)
