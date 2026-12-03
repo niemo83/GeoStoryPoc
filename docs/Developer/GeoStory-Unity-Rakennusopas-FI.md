@@ -38,7 +38,7 @@ $p = Start-Process -FilePath $unity -Wait -PassThru -ArgumentList "-batchmode","
 $p.ExitCode
 ```
 
-Paluukoodi 0 tarkoittaa, että kaikki testit menivät läpi. Tulokset ovat tiedostossa `tests.xml` ja käännösvirheet tiedostossa `tests.log` (hae `error CS`). Testejä on 250.
+Paluukoodi 0 tarkoittaa, että kaikki testit menivät läpi. Tulokset ovat tiedostossa `tests.xml` ja käännösvirheet tiedostossa `tests.log` (hae `error CS`). Testejä on 252.
 
 ## 4. Rakenna
 
@@ -131,7 +131,7 @@ Ruutu on Suomen leveysasteilla noin 110 m pohjoisesta etelään ja 50–55 m id�
 
 ## 8. Tietosuojan tarkistaminen
 
-- **Rakennetun sovelluksen luvat:** `& "$env:LOCALAPPDATA\Android\Sdk\build-tools\<versio>\aapt.exe" dump permissions <apk>`. Odotettavissa ovat `INTERNET`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` ja Unityn oma sisäinen vastaanotinlupa, eikä mitään muuta.
+- **Rakennetun sovelluksen luvat:** `& "$env:LOCALAPPDATA\Android\Sdk\build-tools\<versio>\aapt.exe" dump permissions <apk>`. Odotettavissa ovat `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` ja Unityn oma sisäinen vastaanotinlupa, eikä mitään muuta.
 - **Koordinaatit lokissa.** Aja jälkeen `adb logcat -d > run.log` ja hae sovelluksen omilta riveiltä lukuja, jotka näyttävät sijainneilta. Puhelimen loki on hyvin kohinainen, joten katso rivejä, joilla on `Unity`-tunniste tai paketin nimi, ja lue osumat ennen kuin päätät mitään. Sensorien näytteenottotaajuudet ja virrankulutustiedot näyttävät yksinkertaiselle haulle koordinaateilta, mutta eivät ole. Älä liitä oikeaa sijaintia dokumenttiin tai keskusteluun.
 - **Taustapalvelun loki** sisältää vain tapahtumat, lähteet ja ajat. Siinä ei saa koskaan olla sijaintia.
 - **Julkaisuversio, joka on rakennettu ilman osoitetta, ei saa tehdä kutsuja:** käynnistä se `http://`-osoitteella, paina Exploreä ja tarkista, ettei taustapalvelun lokiin tule riviä. Osoitteella rakennettu julkaisuversio kutsuu vain sitä `https://`-osoitetta.
@@ -145,6 +145,7 @@ Ruutu on Suomen leveysasteilla noin 110 m pohjoisesta etelään ja 50–55 m id�
 | "Could not reach the story server" | Osoitetta ei annettu (julkaisuversio tai uusi kehitysversio), taustapalvelu on pysäytetty tai tietokone nukkuu, osoite on väärä, tai puhelin ei ole samassa verkossa tai Tailscale-verkossa. Sovellus odottaa 30 sekuntia ennen luovuttamista. |
 | "The story server had a problem" | Taustapalvelu vastasi virheellä. |
 | "The story server is busy right now" | Nopea painelu osui nopeusrajaan (HTTP 429). Odota minuutti. |
+| "No internet connection" | Puhelin ilmoittaa, ettei yhteyttä ole lainkaan. Se näytetään heti, eikä mitään lähetetä. Kytke Wi-Fi tai mobiilidata päälle. Puhelin, jossa VPN on päällä (kuten Tailscale), voi silti ilmoittaa yhteyden, ja silloin tulee "Could not reach the story server". |
 | "Still looking for your story..." | Pyyntö on odottanut 8 sekuntia. Se ei ole vielä virhe. Sovellus luovuttaa 30 sekunnin jälkeen. |
 | "Walk limit reached (20 new scenes)" | Ajo on käyttänyt 20 automaattista pyyntöään. Kytke kävelytila pois ja takaisin päälle, jolloin laskenta alkaa alusta. |
 | "Walk mode stopped because the app went to the background" | Kävelytila toimii vain sovelluksen ollessa auki. Kytke se uudelleen päälle. |

@@ -54,11 +54,18 @@ namespace GeoStory.Net
         private readonly ISceneTransport transport;
         private readonly string baseUrl;
 
+        private readonly Func<bool> isOffline;
+
         // baseUrl comes from SceneApiUrl.TryNormalize, or is null when no address is set.
-        public SceneClient(ISceneTransport transport, string baseUrl)
+        // isOffline says whether the phone reports no connection at all. With none, the
+        // failure is reported at once and nothing is sent. A phone with a VPN switched on
+        // can still report a connection, and then the failure shows up as a network failure
+        // instead. Without isOffline the phone is taken to be online.
+        public SceneClient(ISceneTransport transport, string baseUrl, Func<bool> isOffline = null)
         {
             this.transport = transport;
             this.baseUrl = baseUrl;
+            this.isOffline = isOffline ?? (() => false);
         }
 
         public IEnumerator Fetch(RoundedPosition position, string lang, string timeOfDay, Action<SceneResult> done)
@@ -66,6 +73,12 @@ namespace GeoStory.Net
             if (baseUrl == null)
             {
                 done(SceneResult.Failed(SceneFailure.Network));
+                yield break;
+            }
+            if (isOffline())
+            {
+                Debug.Log("scene_request offline");
+                done(SceneResult.Failed(SceneFailure.Offline));
                 yield break;
             }
             if (!SceneRequestBody.TryBuild(position, lang, timeOfDay, out var body))

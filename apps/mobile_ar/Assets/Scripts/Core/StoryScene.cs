@@ -50,7 +50,7 @@ namespace GeoStory.Core
     // Network: the story server did not answer (no connection, a timeout, or it is down).
     // Busy: it answered that it has had too many requests (HTTP 429). Server: any other
     // problem.
-    public enum SceneFailure { Network, Server, Busy }
+    public enum SceneFailure { Network, Server, Busy, Offline }
 
     public static class SceneMessages
     {
@@ -65,6 +65,8 @@ namespace GeoStory.Core
         {
             switch (failure)
             {
+                case SceneFailure.Offline:
+                    return "No internet connection. Turn on Wi-Fi or mobile data and try again.";
                 case SceneFailure.Network:
                     return "Could not reach the story server. Check your connection and try again.";
                 case SceneFailure.Busy:

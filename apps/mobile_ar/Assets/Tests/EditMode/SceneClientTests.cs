@@ -115,6 +115,19 @@ namespace GeoStory.Tests
         }
 
         [Test]
+        public void NoConnectionAtAllFailsAtOnceAndNothingIsSent()
+        {
+            var transport = Answering(200, ValidScene);
+            SceneResult result = null;
+            var client = new SceneClient(transport, "http://pc:3000", () => true);
+
+            Drive(client.Fetch(Position(), "en", "evening", answer => result = answer));
+
+            Assert.AreEqual(SceneFailure.Offline, result.Failure);
+            Assert.AreEqual(0, transport.Calls);
+        }
+
+        [Test]
         public void TooManyRequestsIsBusyAndNotAServerProblem()
         {
             var result = Run(Answering(429, ValidScene), "http://pc:3000");

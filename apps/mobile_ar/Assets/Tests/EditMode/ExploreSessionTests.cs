@@ -57,6 +57,7 @@ namespace GeoStory.Tests
 
         [TestCase(SceneFailure.Network)]
         [TestCase(SceneFailure.Server)]
+        [TestCase(SceneFailure.Offline)]
         [TestCase(SceneFailure.Busy)]
         public void AFailureMovesItToFailedWithTheFixedMessage(SceneFailure failure)
         {
@@ -75,12 +76,13 @@ namespace GeoStory.Tests
         {
             var messages = new System.Collections.Generic.HashSet<string>
             {
+                SceneMessages.For(SceneFailure.Offline),
                 SceneMessages.For(SceneFailure.Network),
                 SceneMessages.For(SceneFailure.Busy),
                 SceneMessages.For(SceneFailure.Server),
             };
 
-            Assert.AreEqual(3, messages.Count);
+            Assert.AreEqual(4, messages.Count);
         }
 
         [TestCase(0.0, SceneMessages.Finding)]

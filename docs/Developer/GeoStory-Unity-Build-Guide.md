@@ -38,7 +38,7 @@ $p = Start-Process -FilePath $unity -Wait -PassThru -ArgumentList "-batchmode","
 $p.ExitCode
 ```
 
-Exit code 0 means every test passed. The results are in `tests.xml`, and compile errors are in `tests.log` (search for `error CS`). There are 250 tests.
+Exit code 0 means every test passed. The results are in `tests.xml`, and compile errors are in `tests.log` (search for `error CS`). There are 252 tests.
 
 ## 4. Build
 
@@ -131,7 +131,7 @@ A square is about 110 m north to south and 50 to 55 m east to west at Finnish la
 
 ## 8. Checking privacy
 
-- **Permissions** of a built app: `& "$env:LOCALAPPDATA\Android\Sdk\build-tools\<version>\aapt.exe" dump permissions <apk>`. Expect `INTERNET`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` and Unity's own internal receiver permission, and nothing else.
+- **Permissions** of a built app: `& "$env:LOCALAPPDATA\Android\Sdk\build-tools\<version>\aapt.exe" dump permissions <apk>`. Expect `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` and Unity's own internal receiver permission, and nothing else.
 - **Coordinates in the log.** After a run, `adb logcat -d > run.log` and search the app's own lines for numbers that look like positions. The phone's log is very noisy, so look at lines with the `Unity` tag or the package name, and read what matches before deciding. Sensor sampling rates and power records look like coordinates to a simple search and are not. Do not paste any real position into a document or chat.
 - **The backend's log** holds events, sources and timings only. It must never hold a position.
 - **A release build made without an address must make no calls:** launch it with an `http://` address, press Explore, and check that the backend's log gains no line. A release build made with an address calls only that `https://` address.
@@ -145,6 +145,7 @@ A square is about 110 m north to south and 50 to 55 m east to west at Finnish la
 | "Could not reach the story server" | No address was given (a release build, or a new development build), the backend is stopped or the PC is asleep, the address is wrong, or the phone is not on the same network or tailnet. The app waits 30 seconds before giving up. |
 | "The story server had a problem" | The backend answered with an error. |
 | "The story server is busy right now" | A burst of presses hit the rate limit (HTTP 429). Wait a minute. |
+| "No internet connection" | The phone reports no connection at all. It is shown at once and nothing is sent. Turn on Wi-Fi or mobile data. A phone with a VPN on (such as Tailscale) can still report a connection, and then you get "Could not reach the story server" instead. |
 | "Still looking for your story..." | A request has waited 8 seconds. It is not a failure yet. The app gives up after 30 seconds. |
 | "Walk limit reached (20 new scenes)" | The run has used its 20 automatic requests. Turn walk mode off and on again to start a new count. |
 | "Walk mode stopped because the app went to the background" | Walk mode works only while the app is open. Turn it on again. |

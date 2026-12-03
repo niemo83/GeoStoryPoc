@@ -14,7 +14,7 @@
 
 ## 2. Luvat ja käännöksen hallinta
 
-- **Ilmoitettu:** `INTERNET`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` ja Unityn oma sisäinen vastaanotinlupa. Android lisää `ACCESS_LOCAL_NETWORK`-luvan itse. Ei kameraa, mikrofonia, taustasijaintia, tallennustilaa eikä mainostunnusta.
+- **Ilmoitettu:** `INTERNET`, `ACCESS_NETWORK_STATE`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION` ja Unityn oma sisäinen vastaanotinlupa. `ACCESS_NETWORK_STATE` on tavallinen lupa, josta ei kysytä. Sen avulla sovellus näkee, onko puhelin verkossa, jotta se voi sanoa "No internet connection" (lisätty 3.12.2026, omistajan hyväksymä). Android lisää `ACCESS_LOCAL_NETWORK`-luvan itse. Ei kameraa, mikrofonia, taustasijaintia, tallennustilaa eikä mainostunnusta.
 - **Vain etualalla.** Sijaintipalvelu pysähtyy, kun sovellus menee taustalle, ja kävelytila pysähtyy sen mukana.
 - **Ei salaamattoman liikenteen lippua eikä verkkoturvakonfiguraatiota.** Pelkkä HTTP on sallittu vain kehitysversioissa, Unityn asetuksella ja uudelleen sovelluksen osoitetarkistuksessa. Julkaisuversio käyttää vain `https://`-osoitetta, joka annetaan rakennettaessa (osoite, ei salaisuus), ja ilman osoitetta se ei tee verkkokutsuja.
 - **Ei analytiikkaa, mainoksia, ostoja eikä kaatumisraportointia.** Kaikki on kytketty pois projektin asetuksista. `unityanalytics`-moduuli on yhä pakettiluettelossa, kuten omistaja hyväksyi kokeilussa. Sen koodi on osa moottoria, eikä sitä ole kytketty päälle.
@@ -29,6 +29,7 @@
 | 3.12.2026 | Vaihe 3: julkaisuversion käynnistysloki (yksi avoin asia edellisestä rivistä) | Tekoälyagentti | Puhdas: ei verkko-osoitetta, ei player connection -riviä, ei koordinaattia. Jäljellä vain mallin ja Androidin version rivi (luku 4, kohta 1) |
 | 3.12.2026 | Sijainti- ja verkkokoodi, omistajan lukema | Projektin omistaja | Mitään hälyttävää ei löytynyt. Yksityiskohtia ei kirjattu. Omistaja lisää mahdolliset havainnot tänne ja vaiheen 3 havaintoihin |
 | Ei tehty | Julkaisuversioiden rakennusaikainen `https://`-osoite (lisätty 3.12.2026 omistajan pyynnöstä, jotta julkaisuasennus voi tavoittaa palvelimen) | | Koodia ei ole vielä katselmoitu eikä testejä ajettu (luku 4, kohta 5) |
+| 3.12.2026 | `ACCESS_NETWORK_STATE` lisätty yhteyden puuttumisen tarkistusta varten, kehitys-APK:n manifesti luettu `aapt2`-työkalulla | Tekoälyagentti, omistajan hyväksymä | Tavallinen lupa, josta ei kysytä, näyttää vain onko puhelin verkossa. Ei vielä tarkistettu julkaisuversiossa |
 
 ## 4. Avoimet asiat
 
