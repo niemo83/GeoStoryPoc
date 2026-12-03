@@ -1,6 +1,6 @@
 # GeoStory: camera privacy review before Unity phase 4 (AR)
 
-**Status:** draft for the owner's decision, written 3 December 2026 and updated the same day to the owner's direction (section 5). Nothing is built, and no camera code, package or permission has been added. The [Unity plan](../Architecture/GeoStory-Unity-Plan.md), section 6, requires this review before phase 4, and AGENTS.md section 10 requires the owner's approval for a new permission, SDK or dependency. The review of the app as it is today is in the [Unity privacy review](GeoStory-Unity-Privacy-Review.md). This one must be repeated after phase 4 is built, with the checks in section 7.
+**Status:** draft for the owner's decision, written 3 December 2026 and updated the same day to the owner's direction (section 5). The first AR view was built on the same day, for development builds only: the results of the checks in section 7 are in section 10 and in the [phase 4, step 1 findings](../Architecture/GeoStory-Unity-Phase4-Step1-Findings.md). The [Unity plan](../Architecture/GeoStory-Unity-Plan.md), section 6, requires this review before phase 4, and AGENTS.md section 10 requires the owner's approval for a new permission, SDK or dependency. The review of the app as it is today is in the [Unity privacy review](GeoStory-Unity-Privacy-Review.md). This one must be repeated after phase 4 is built, with the checks in section 7.
 
 ## 1. The question
 
@@ -97,7 +97,7 @@ I will not edit AGENTS.md myself (its section 9). This is wording for you to ada
 | Notice and explanation | Testers are told about the camera permission. Wording drafted in section 9 |
 | Dependencies | Approved where AR needs them: AR Foundation, the ARCore plug-in, Google Play Services for AR and the XR Interaction Toolkit |
 
-**Still open:** the owner adding the section 6 wording to AGENTS.md, approving the texts in section 9, and the review after phase 4 is built. iOS comes later.
+**Still open:** the review after phase 4 is built (section 10 is only the first AR step), and text 9.2 for the testers. iOS comes later. The owner has added the section 6 wording to AGENTS.md (section 11) and approved text 9.1 on 3 December 2026.
 
 ## 9. Draft texts for the owner's approval
 
@@ -109,3 +109,21 @@ I will not edit AGENTS.md myself (its section 9). This is wording for you to ada
 **9.2 Note to testers** (given with the test build, outside the app):
 
 > This test build has an AR view. When you open it, the app asks for permission to use the camera. The camera picture is shown on the screen only, and the app does not record, save or send it. The AR view runs on Google Play Services for AR (ARCore), which collects some device and usage information as Google describes. You can avoid that by not opening the AR view. If a build also uses Google's location features, the app shows this text when they start: "To power this session, Google will process sensor data (e.g., camera and location)." with a "learn more" link.
+
+## 10. The first AR build (3 December 2026)
+
+The first AR view was built in step 1 of phase 4, in **development builds only**. The details, with the packages and versions, are in the [phase 4, step 1 findings](../Architecture/GeoStory-Unity-Phase4-Step1-Findings.md). In short, against the checks of section 7:
+
+| Check | State |
+|---|---|
+| Manifest | Development APK: CAMERA and the ARCore entry set to "optional", no microphone or storage. **Release APK: no camera permission and no ARCore entries.** The private permission `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` comes from `androidx.core` and is not caused by AR |
+| No capture code | Done by code search: none. ARCore Recording and Playback is not used |
+| Network traffic | By code, the AR scene has no network code. **Not measured.** ARCore's own traffic is not listed yet |
+| Foreground only | By code. **Not tried on the phone** |
+| Refusal works | By code and tests. **Not tried on the phone** |
+| Logs | Event names only. The phone log of the last run was scanned: no coordinates, nothing from the camera |
+| ARCore features | Tracking, plane detection and ray casts. Cloud Anchors off, Geospatial not installed |
+| Notice to testers | Text 9.1 (approved) is shown in the app. Text 9.2 is not yet given out |
+| Which builds | Development builds only. Turning AR on in release builds needs the owner's decision first, see section 9 of the findings |
+
+The review must still be repeated after phase 4 is built, with the open checks above.

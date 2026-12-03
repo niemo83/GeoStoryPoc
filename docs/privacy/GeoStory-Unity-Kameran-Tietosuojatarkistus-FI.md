@@ -1,6 +1,6 @@
 # GeoStory: kameran tietosuojatarkistus ennen Unityn vaihetta 4 (AR)
 
-**Tila:** luonnos omistajan päätettäväksi, kirjattu 3.12.2026 ja päivitetty samana päivänä omistajan linjaukseen (luku 5). Mitään ei ole rakennettu, eikä kamerakoodia, pakettia tai lupaa ole lisätty. [Unity-suunnitelman](../Architecture/GeoStory-Unity-Suunnitelma-FI.md) luku 6 vaatii tämän tarkistuksen ennen vaihetta 4, ja AGENTS.md:n luku 10 vaatii omistajan hyväksynnän uudelle luvalle, SDK:lle tai riippuvuudelle. Sovelluksen nykyinen tarkistus on [Unity-sovelluksen tietosuojatarkistuksessa](GeoStory-Unity-Tietosuojatarkistus-FI.md). Tämä on tehtävä uudelleen, kun vaihe 4 on rakennettu, luvun 7 tarkistuksilla.
+**Tila:** luonnos omistajan päätettäväksi, kirjattu 3.12.2026 ja päivitetty samana päivänä omistajan linjaukseen (luku 5). Ensimmäinen AR-näkymä rakennettiin samana päivänä vain kehitysversioihin: luvun 7 tarkistusten tulokset ovat luvussa 10 ja [vaiheen 4 askeleen 1 löydöksissä](../Architecture/GeoStory-Unity-Vaihe4-Askel1-Loydokset-FI.md). [Unity-suunnitelman](../Architecture/GeoStory-Unity-Suunnitelma-FI.md) luku 6 vaatii tämän tarkistuksen ennen vaihetta 4, ja AGENTS.md:n luku 10 vaatii omistajan hyväksynnän uudelle luvalle, SDK:lle tai riippuvuudelle. Sovelluksen nykyinen tarkistus on [Unity-sovelluksen tietosuojatarkistuksessa](GeoStory-Unity-Tietosuojatarkistus-FI.md). Tämä on tehtävä uudelleen, kun vaihe 4 on rakennettu, luvun 7 tarkistuksilla.
 
 ## 1. Kysymys
 
@@ -97,7 +97,7 @@ En muokkaa AGENTS.md:tä itse (sen luku 9). Tämä on sanamuoto, jonka voit muok
 | Ilmoitus ja selitys | Testaajille kerrotaan kameraluvasta. Sanamuoto luonnosteltu luvussa 9 |
 | Riippuvuudet | Hyväksytty siellä, missä AR niitä tarvitsee: AR Foundation, ARCore-liitännäinen, Google Play Services for AR ja XR Interaction Toolkit |
 
-**Yhä auki:** omistaja lisää luvun 6 sanamuodon AGENTS.md:hen, hyväksyy luvun 9 tekstit, ja tarkistus tehdään, kun vaihe 4 on rakennettu. iOS tulee myöhemmin.
+**Yhä auki:** tarkistus, kun vaihe 4 on rakennettu (luku 10 on vasta ensimmäinen AR-askel), sekä teksti 9.2 testaajille. iOS tulee myöhemmin. Omistaja on lisännyt luvun 6 sanamuodon AGENTS.md:hen (luku 11) ja hyväksynyt tekstin 9.1 3.12.2026.
 
 ## 9. Luonnostekstit omistajan hyväksyttäviksi
 
@@ -109,3 +109,21 @@ En muokkaa AGENTS.md:tä itse (sen luku 9). Tämä on sanamuoto, jonka voit muok
 **9.2 Tiedote testaajille** (annetaan testiversion mukana, sovelluksen ulkopuolella):
 
 > Tässä testiversiossa on AR-näkymä. Kun avaat sen, sovellus pyytää lupaa käyttää kameraa. Kameran kuva näytetään vain ruudulla, eikä sovellus tallenna, säilytä eikä lähetä sitä. AR-näkymä toimii Google Play Services for AR:n (ARCore) varassa, joka kerää joitakin laite- ja käyttötietoja Googlen kuvaamalla tavalla. Voit välttää sen olemalla avaamatta AR-näkymää. Jos versio käyttää myös Googlen sijaintiominaisuuksia, sovellus näyttää tämän tekstin niiden alkaessa: "To power this session, Google will process sensor data (e.g., camera and location)." sekä "learn more" -linkin.
+
+## 10. Ensimmäinen AR-versio (3.12.2026)
+
+Ensimmäinen AR-näkymä rakennettiin vaiheen 4 askeleessa 1 **vain kehitysversioihin**. Tiedot paketteineen ja versioineen ovat [vaiheen 4 askeleen 1 löydöksissä](../Architecture/GeoStory-Unity-Vaihe4-Askel1-Loydokset-FI.md). Lyhyesti luvun 7 tarkistuksia vasten:
+
+| Tarkistus | Tila |
+|---|---|
+| Manifesti | Kehitys-APK: CAMERA ja ARCore-merkintä arvolla "optional", ei mikrofonia eikä tallennustilaa. **Julkaisu-APK: ei kameralupaa eikä ARCore-merkintöjä.** Yksityinen lupa `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` tulee kirjastosta `androidx.core`, eikä AR aiheuta sitä |
+| Ei tallennuskoodia | Tehty koodihaulla: ei löydy. ARCoren tallennus ja toisto ei ole käytössä |
+| Verkkoliikenne | Koodin perusteella AR-kohtauksessa ei ole verkkokoodia. **Ei mitattu.** ARCoren oma liikenne on vielä listaamatta |
+| Vain etualalla | Koodin perusteella. **Ei kokeiltu puhelimella** |
+| Epäys toimii | Koodin ja testien perusteella. **Ei kokeiltu puhelimella** |
+| Lokit | Vain tapahtumien nimiä. Viimeisen ajon puhelinloki skannattiin: ei koordinaatteja, ei mitään kamerasta |
+| ARCoren ominaisuudet | Seuranta, tasojen tunnistus ja säteenheitto. Cloud Anchors pois, Geospatial ei asennettu |
+| Ilmoitus testaajille | Teksti 9.1 (hyväksytty) näytetään sovelluksessa. Teksti 9.2 on vielä jakamatta |
+| Mitkä versiot | Vain kehitysversiot. ARin kytkeminen päälle julkaisuversioissa vaatii ensin omistajan päätöksen, ks. löydösten luku 9 |
+
+Tarkistus on silti tehtävä uudelleen, kun vaihe 4 on rakennettu, ja yllä olevat avoimet kohdat mukana.
