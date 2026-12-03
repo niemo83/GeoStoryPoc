@@ -28,7 +28,7 @@
 | 3.12.2026 | Vaiheen 3 kävelytila: uusi koodi luettu, molempien APK:iden manifestit luettu `aapt2`-työkalulla, paketti- ja palveluasetukset verrattu vaiheen 2 yhdistämiseen, puhelimen ja taustapalvelun lokit käyty läpi, yksi pyyntö katsottu verkossa | Tekoälyagentti | Mitään ei tarvitse muuttaa. Kolme asiaa on auki (luku 4) |
 | 3.12.2026 | Vaihe 3: julkaisuversion käynnistysloki (yksi avoin asia edellisestä rivistä) | Tekoälyagentti | Puhdas: ei verkko-osoitetta, ei player connection -riviä, ei koordinaattia. Jäljellä vain mallin ja Androidin version rivi (luku 4, kohta 1) |
 | 3.12.2026 | Sijainti- ja verkkokoodi, omistajan lukema | Projektin omistaja | Mitään hälyttävää ei löytynyt. Yksityiskohtia ei kirjattu. Omistaja lisää mahdolliset havainnot tänne ja vaiheen 3 havaintoihin |
-| Ei tehty | Julkaisuversioiden rakennusaikainen `https://`-osoite (lisätty 3.12.2026 omistajan pyynnöstä, jotta julkaisuasennus voi tavoittaa palvelimen) | | Koodia ei ole vielä katselmoitu eikä testejä ajettu (luku 4, kohta 5) |
+| 3.12.2026 | Julkaisuversioiden rakennusaikainen `https://`-osoite (lisätty 3.12.2026 omistajan pyynnöstä, jotta julkaisuasennus voi tavoittaa palvelimen): koodi, omistajan lukema | Projektin omistaja | Koodi on kunnossa. Edit Mode -testit menevät läpi (252). Tarkistettavana vielä: julkaisuasennus oikeaa palvelinta vasten (luku 4, kohta 5) |
 | 3.12.2026 | `ACCESS_NETWORK_STATE` lisätty yhteyden puuttumisen tarkistusta varten, kehitys-APK:n manifesti luettu `aapt2`-työkalulla | Tekoälyagentti, omistajan hyväksymä | Tavallinen lupa, josta ei kysytä, näyttää vain onko puhelin verkossa. Ei vielä tarkistettu julkaisuversiossa |
 
 ## 4. Avoimet asiat
@@ -37,7 +37,7 @@
 2. **Pyyntö, joka on käynnissä sovelluksen keskeytyessä, valmistuu silti ja lukee kohtauksensa ääneen.** Havaittu lukemalla, ei testattu. Se ei lähetä mitään uutta.
 3. **"Likimääräinen" sijainti luetaan todennäköisesti "lupa evätty" -tilaksi.** Ei testattu.
 4. **Kävelyn jälkeinen lokien läpikäynti** on yhä tekemättä ulkokävelyn jälkeen.
-5. **Julkaisuversio voi nyt tavoittaa taustapalvelun.** Ennen 3.12.2026 julkaisuversiolla ei ollut osoitetta, eikä se tehnyt kutsuja. Se käyttää nyt rakennettaessa annettua `https://`-osoitetta. Tämä on tietosuojan kannalta merkityksellinen muutos, jonka omistaja on hyväksynyt. Sen koodi (`SceneApiUrl.ForRelease`, `ReleaseSceneApi`, `SceneApiConfig`, `LakesideBuild`) tarvitsee yhä omistajan katselmoinnin, testejä ei ole vielä ajettu, eikä ensimmäistä julkaisuasennusta oikeaa palvelinta vasten ole tarkistettu: manifesti (uutta lupaa ei odoteta), verkkopyyntö ja lokit molemmilla puolilla. Sovelluksen tietovirta ei muutu: yhä vain pyöristetty sijainti, kieli ja vuorokaudenaika.
+5. **Julkaisuversio voi nyt tavoittaa taustapalvelun.** Ennen 3.12.2026 julkaisuversiolla ei ollut osoitetta, eikä se tehnyt kutsuja. Se käyttää nyt rakennettaessa annettua `https://`-osoitetta. Tämä on tietosuojan kannalta merkityksellinen muutos, jonka omistaja on hyväksynyt. Omistaja katselmoi sen koodin (`SceneApiUrl.ForRelease`, `ReleaseSceneApi`, `SceneApiConfig`, `LakesideBuild`) 3.12.2026 ja totesi sen kunnossa olevaksi, ja testit menevät läpi. Yhä auki: ensimmäinen julkaisuasennus oikeaa palvelinta vasten, julkaisu-APK:n manifesti (siinä odotetaan olevan `INTERNET`, `ACCESS_NETWORK_STATE`, tarkka ja likimääräinen sijainti), verkkopyyntö ja lokit molemmilla puolilla. Sovelluksen tietovirta ei muutu: yhä vain pyöristetty sijainti, kieli ja vuorokaudenaika.
 
 ## 5. Tarkistusten toistaminen
 

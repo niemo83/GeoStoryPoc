@@ -28,7 +28,7 @@
 | 3 Dec 2026 | Phase 3 walk mode: new code read, both APK manifests read with `aapt2`, package and service settings compared with the phase 2 merge, phone and backend logs scanned, one request watched on the wire | An AI agent | Nothing has to change. Three points are open (section 4) |
 | 3 Dec 2026 | Phase 3: the release build's startup log (the one open point from the row above) | An AI agent | Clean: no network address, no player-connection line, no coordinate. Only the model and Android version line remains (section 4, point 1) |
 | 3 Dec 2026 | Location and network code, read by the owner | The project owner | Nothing alarming found. Details not recorded. The owner will add any finding here and in the phase 3 findings |
-| Not done | Build-time `https://` address for release builds (added 3 Dec 2026 at the owner's request, so a release install can reach a host) | | Code not yet reviewed and tests not yet run (section 4, point 5) |
+| 3 Dec 2026 | Build-time `https://` address for release builds (added 3 Dec 2026 at the owner's request, so a release install can reach a host): the code, read by the owner | The project owner | The code is OK. The Edit Mode tests pass (252). Still to check: a release install against a real host (section 4, point 5) |
 | 3 Dec 2026 | `ACCESS_NETWORK_STATE` added for the offline check, development APK manifest read with `aapt2` | An AI agent, approved by the owner | Normal permission, no prompt, shows only whether the phone is online. Not checked in a release build yet |
 
 ## 4. Open points
@@ -37,7 +37,7 @@
 2. **A request already running when the app is paused still finishes and reads its scene aloud.** Found by reading, not tested. It sends nothing new.
 3. **"Approximate" location probably reads as "permission refused".** Not tested.
 4. **Post-walk log scan** is still to do after the outdoor walk.
-5. **A release build can now reach a backend.** Until 3 December 2026 a release build had no address and made no calls. It now uses an `https://` address given at build time. This is a privacy-relevant change, approved by the owner. Its code (`SceneApiUrl.ForRelease`, `ReleaseSceneApi`, `SceneApiConfig`, `LakesideBuild`) still needs the owner's review, its tests have not been run yet, and the first release install against a real host has not been checked: the manifest (no new permission is expected), the wire request, and the logs on both sides. The app's data flow does not change: still only the rounded position, the language and the time of day.
+5. **A release build can now reach a backend.** Until 3 December 2026 a release build had no address and made no calls. It now uses an `https://` address given at build time. This is a privacy-relevant change, approved by the owner. Its code (`SceneApiUrl.ForRelease`, `ReleaseSceneApi`, `SceneApiConfig`, `LakesideBuild`) was reviewed by the owner on 3 December 2026 and found OK, and the tests pass. Still open: the first release install against a real host, with the manifest of the release APK (it is expected to hold `INTERNET`, `ACCESS_NETWORK_STATE`, fine and coarse location), the wire request, and the logs on both sides. The app's data flow does not change: still only the rounded position, the language and the time of day.
 
 ## 5. How to repeat the checks
 
