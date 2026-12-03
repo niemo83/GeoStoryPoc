@@ -16,7 +16,7 @@ What works and what does not (owner's phone, a OnePlus with Android 17 and Googl
 
 ## 2. What was built
 
-Branch `unity-3d-phase4` (from `unity-3d-phase3`), folder `apps/mobile_ar`.
+Branch `unity-3d-phase4-AR` (from `unity-3d-phase3`), folder `apps/mobile_ar`.
 
 - **A separate AR scene** (`Ar`), built by `LakesideBuild` with the Lakeside scene. The camera, the ARCore session and all tracking parts are saved **switched off**. They are switched on only after the user has read the explanation and allowed the camera, and switched off again when the view stops.
 - **`ArViewSession`, `ArMessages`** in `GeoStory.Core` (plain C#, no engine references, 12 Edit Mode tests): the stages (explanation, asking the camera, starting, searching, ready, stopped), when the camera may be on, one object at a time, and the fixed texts. The explanation is the owner's approved text 9.1.
@@ -84,7 +84,7 @@ ARCore's own collection of device and usage data (Google account or device ident
 
 ## 7. Decisions made in this step (owner, 3 December 2026)
 
-- Branch `unity-3d-phase4`, built from `unity-3d-phase3`.
+- Branch `unity-3d-phase4-AR`, built from `unity-3d-phase3`.
 - The AR view is reachable in development builds only.
 - Text 9.1 (the explanation before the camera permission) is approved as written.
 - Phase 4 gets the same limit as phase 3: 6 sessions.

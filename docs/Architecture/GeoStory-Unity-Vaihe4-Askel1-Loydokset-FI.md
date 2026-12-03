@@ -16,7 +16,7 @@ Mikä toimii ja mikä ei (omistajan puhelin, OnePlus, Android 17, Google Play Se
 
 ## 2. Mitä rakennettiin
 
-Haara `unity-3d-phase4` (haarasta `unity-3d-phase3`), kansio `apps/mobile_ar`.
+Haara `unity-3d-phase4-AR` (haarasta `unity-3d-phase3`), kansio `apps/mobile_ar`.
 
 - **Oma AR-kohtaus** (`Ar`), jonka `LakesideBuild` rakentaa Lakeside-kohtauksen kanssa. Kamera, ARCore-istunto ja kaikki seurannan osat tallennetaan **pois päältä**. Ne kytketään päälle vasta, kun käyttäjä on lukenut selityksen ja sallinut kameran, ja kytketään taas pois, kun näkymä pysähtyy.
 - **`ArViewSession`, `ArMessages`** `GeoStory.Core`-kirjastossa (puhdasta C#:a ilman pelimoottoriviittauksia, 12 Edit Mode -testiä): vaiheet (selitys, kameran kysyminen, käynnistys, etsintä, valmis, pysähtynyt), milloin kamera saa olla päällä, yksi esine kerrallaan ja kiinteät tekstit. Selitys on omistajan hyväksymä teksti 9.1.
@@ -84,7 +84,7 @@ Omistaja on hyväksynyt ARCoren oman laite- ja käyttötietojen keruun (Google-t
 
 ## 7. Tässä askelessa tehdyt päätökset (omistaja, 3.12.2026)
 
-- Haara `unity-3d-phase4`, rakennettu haarasta `unity-3d-phase3`.
+- Haara `unity-3d-phase4-AR`, rakennettu haarasta `unity-3d-phase3`.
 - AR-näkymä on avattavissa vain kehitysversioissa.
 - Teksti 9.1 (selitys ennen kameralupaa) on hyväksytty sellaisenaan.
 - Vaihe 4 saa saman rajan kuin vaihe 3: 6 istuntoa.
