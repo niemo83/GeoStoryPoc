@@ -1,6 +1,6 @@
 # GeoStory: Unity-suunnitelma (3D ja AR)
 
-**Tila:** vaihe 1 (kokeilu) on tehty ja se menee läpi, ks. [havainnot](GeoStory-Unity-Spike-Loydokset-FI.md). Vaihe 2 (kohtaus-API) on tehty ja se menee läpi kahdella rajoituksella, ks. [vaiheen 2 havainnot](GeoStory-Unity-Vaihe2-Loydokset-FI.md). Omistaja päättää vaiheesta 3.
+**Tila:** vaihe 1 (kokeilu) on tehty ja se menee läpi, ks. [havainnot](GeoStory-Unity-Spike-Loydokset-FI.md). Vaihe 2 (kohtaus-API) on tehty ja se menee läpi kahdella rajoituksella, ks. [vaiheen 2 havainnot](GeoStory-Unity-Vaihe2-Loydokset-FI.md). Vaihe 3 (kävelytila) on tehty ja sen sisätarkistukset menevät läpi. Ulkokävelyä ei ole vielä mitattu, koska omistaja lykkäsi sitä, joten vaihetta 3 ei ole hyväksytty kokonaisuudessaan, ks. [vaiheen 3 havainnot](GeoStory-Unity-Vaihe3-Loydokset-FI.md). Omistaja päättää vaiheesta 4 näiden lukujen valossa.
 
 Tämä suunnitelma kuvaa, miten GeoStoryyn voidaan lisätä oikea 3D ja myöhemmin AR mahdollisimman pienellä riskillä. Se perustuu [arkkitehtuurisuunnitelmaan](GeoStory-Arkkitehtuuri-FI.md), jossa Unity on jo nimetty AR:lle (`apps/mobile_ar`), sekä [Android-POC-oppaan](../Developer/GeoStory-Android-POC-FI.md) lukuun 12.
 
@@ -41,7 +41,7 @@ Flutter-sovelluksessa on jo piirretty kartta ja 2,5D-ympärilläsi-näkymä. Oik
 | **0. Päätökset** | Omistaja vastaa luvun 9 kysymyksiin ja hyväksyy luvun 7 riippuvuudet. | Vastaukset on kirjattu. |
 | **1. Kokeilu** | Unity-projekti rakentuu ja toimii testipuhelimessa. Se näyttää yhden kovakoodatun 3D-miljöön (järvenrantakylä, yksinkertainen low-poly) ja kääntyy puhelimen suunnan mukana. Yksityiskohtainen suunnitelma on [kokeilusuunnitelmassa](GeoStory-Unity-Spike-Suunnitelma-FI.md). | Se toimii oikeassa puhelimessa tasaisella ruudunpäivityksellä. **Tehty:** 60 ruutua sekunnissa testipuhelimessa, ja mukana ovat myös askelpainikkeet ja oikea GPS. Ks. [havainnot](GeoStory-Unity-Spike-Loydokset-FI.md). |
 | **2. Kohtaus-API** | Sovellus lähettää pyöristetyn sijainnin, kielen ja vuorokaudenajan, näyttää otsikon ja tekstin sekä lukee sen ääneen. Jokaiselle kuudelle miljöölle on oma esinejoukko. | Kaikkien kuuden miljöön läpikäynti toimii oikeaa taustapalvelua vastaan. **Tehty, kahdella rajoituksella:** sovellus saa kohtauksen oikealta taustapalvelulta, näyttää ja lukee sen ääneen englanniksi ja suomeksi ja piirtää kaikki kuusi miljöötä 60 ruudulla sekunnissa. Ulkokävelyt jäivät suunniteltua lyhyemmiksi, eikä julkaisuversio tee verkkokutsuja ennen kuin omistaja päättää, missä taustapalvelu sijaitsee. Ks. [vaiheen 2 havainnot](GeoStory-Unity-Vaihe2-Loydokset-FI.md) ja [rakennusopas](../Developer/GeoStory-Unity-Rakennusopas-FI.md). |
-| **3. Kävelytila** | Sama toiminta kuin Flutter-sovelluksessa: uusi kohtaus uuteen ruutuun astuttaessa, 20 pyynnön raja ajoa kohti ja käytyjen ruutujen muisti. | POC-oppaan testitaulukko menee läpi Unityssa. |
+| **3. Kävelytila** | Sama toiminta kuin Flutter-sovelluksessa: uusi kohtaus uuteen ruutuun astuttaessa, 20 pyynnön raja ajoa kohti ja käytyjen ruutujen muisti. | POC-oppaan testitaulukko menee läpi Unityssa. **Tehty, sisätarkistukset menevät läpi.** Kävelytilan kytkin, kävelysäännöt ja viestit ovat mukana, ja Edit Mode -testejä on 238. 30–60 minuutin ulkokävelyä ei ole vielä mitattu (akku, lämpö, oikea GPS), koska omistaja lykkäsi sitä 3.12.2026. Ks. [vaiheen 3 havainnot](GeoStory-Unity-Vaihe3-Loydokset-FI.md). |
 | **4. AR** | Kameranäkymä, johon esineet on sijoitettu. | Kameran tietosuojatarkastus on tehty ensin (ks. luku 6). |
 | **5. Upotuspäätös** | Valitaan vaihtoehto A tai B julkaisua varten. | Koko, nopeus ja päivitystyö on mitattu. |
 
@@ -49,6 +49,7 @@ Flutter-sovelluksessa on jo piirretty kartta ja 2,5D-ympärilläsi-näkymä. Oik
 
 - Pyöristä sijainnit kolmeen desimaaliin **yhdessä paikassa**, ennen kuin mikään muu käyttää niitä. Tämä sääntö rikkoutuu helposti, kun sama logiikka on kahdessa sovelluksessa.
 - **Kamera (AR):** käytä sitä vain suoran näkymän näyttämiseen. Älä koskaan tallenna tai lähetä kuvia. Selitä lupa selkeästi. Tämä vaatii tietosuojatarkastuksen ennen vaihetta 4.
+- **Sovelluksen tietosuojatarkistus:** tietovirta, luvat, lokitarkistukset ja tarkistuskirjaus ovat kohdassa [docs/privacy](../privacy/GeoStory-Unity-Tietosuojatarkistus-FI.md). Vaihe 3 tarkistettiin 3.12.2026, ja siinä mainitut avoimet kohdat ovat yhä auki. Tarkistus on tehtävä uudelleen ennen vaihetta 4.
 - Ei analytiikka-, mainos- tai seurantapaketteja, mukaan lukien ne, jotka Unity-paketit ottavat oletuksena käyttöön.
 - Salaamaton HTTP vain kehitysversioissa, ei koskaan julkaisuversioissa.
 - Ei avaimia tai salaisuuksia sovelluksessa.

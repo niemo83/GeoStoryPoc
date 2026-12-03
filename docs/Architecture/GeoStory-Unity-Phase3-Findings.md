@@ -1,12 +1,12 @@
 # GeoStory: Unity phase 3 findings (walk mode)
 
-**Status:** work in progress, 3 December 2026. Steps 0 to 4 are done, step 5 (measure) is done for the indoor part only, and step 6 (privacy review) is done except the parts that need the outdoor walk. The walk has not happened yet, so the rows that depend on it say "not measured yet". This note becomes the final report (step 7) once the walk is done. The plan is in the [phase 3 plan](GeoStory-Unity-Phase3-Plan.md). The standing description of what the app sends, stores and logs is in the [Unity privacy review](../privacy/GeoStory-Unity-Privacy-Review.md).
+**Status:** final report (step 7), 3 December 2026. Steps 0 to 4 and 6 are done. Step 5 (measure) is done indoors. The 30 to 60 minute outdoor walk is deferred by the owner, so its rows say "not measured yet". The owner decides on phase 4 with that gap in mind (section 6). The plan is in the [phase 3 plan](GeoStory-Unity-Phase3-Plan.md). The standing description of what the app sends, stores and logs is in the [Unity privacy review](../privacy/GeoStory-Unity-Privacy-Review.md).
 
 ## 1. Result in short
 
-**So far, phase 3 works and no stop rule has been triggered.** The Unity app now asks for a scene by itself when you enter a new square in walk mode, with the same limit of 20 automatic requests per run and the same memory of visited squares as the Flutter app. Revisits make no request. In every check made so far, the phone and the backend agreed on the number of requests, and no coordinate appeared in any log.
+**Phase 3's indoor checks pass, and no stop rule has been triggered. The outdoor checks are not measured, so phase 3 is not passed as a whole.** The Unity app asks for a scene by itself when you enter a new square in walk mode, with the same limit of 20 automatic requests per run and the same memory of visited squares as the Flutter app. Revisits make no request. In every check made, the phone and the backend agreed on the number of requests, and no coordinate appeared in any log.
 
-**Still open:** the 30 to 60 minute outdoor walk (battery, warmth, real GPS behaviour), the log scan after it, and the product decision about weak GPS (section 4).
+**Still open:** the 30 to 60 minute outdoor walk (battery, warmth, real GPS behaviour, weak-GPS flips and frame rate outdoors) and the log scan after it, both deferred by the owner, and the product decision about weak GPS (section 4). The owner's own code review of the location and network code is done and found nothing alarming.
 
 What was built (branch `unity-3d-phase3`, folder `apps/mobile_ar`):
 
@@ -64,9 +64,16 @@ Points found:
 5. **Starting walk mode with GPS unavailable logs `walk_started` and then `walk_stopped reason=location` within one frame.** Cosmetic.
 6. **Explore here in a release build says "Could not reach the story server. Check your connection",** which is misleading for a build that has no server. Noted, not changed.
 
-## 5. Not done yet
+## 5. Deferred and open
 
-- The 30 to 60 minute outdoor walk: battery, warmth, automatic requests and their timing, weak-GPS flips outdoors, whether the limit of 20 is reached, outdoor frame rate.
+- The 30 to 60 minute outdoor walk (deferred by the owner on 3 December 2026): battery, warmth, automatic requests and their timing, weak-GPS flips outdoors, whether the limit of 20 is reached, outdoor frame rate.
 - The log scan after the walk, on the phone and the backend.
-- Step 7: the final report, the build guide update (English and Finnish) and the Unity plan update.
-- Session limit: the owner raised it from 4 to 6 on 2 December 2026, and the plan text still says 4.
+## 6. Decisions for the owner before phase 4
+
+1. **Measure the outdoor walk first, or accept the indoor results?** Recommendation: measure first. Indoors the phone cannot show battery drain, warmth or real GPS accuracy, and those are what phase 3 was meant to find out.
+2. **Weak GPS near a square edge.** Accept the current behaviour, ignore readings worse than a set accuracy, or hold a new square for a short time before it counts. Recommendation: decide after the outdoor walk, because outdoor accuracy (about 4 m) will show whether the problem is real outside. The Flutter app behaves the same way.
+3. **Release build and backend.** A release build still has no backend. The hosting decision (region, HTTPS, and how a release build gets its address) is open, as phase 3 decision 7 says.
+4. **Friendlier messages.** The 429 message, and the 30 second wait before the failure message. These are product wording and timing choices.
+5. **The engine's model line.** A release build still prints the phone model and Android version at startup. Decide whether that is acceptable under AGENTS.md rule 2. Recommendation: accept it, because a model name is shared by all phones of that type, but the call is yours.
+
+Before phase 4 starts, its privacy review of the camera is needed (Unity plan, section 6), and the app's privacy review must be repeated.

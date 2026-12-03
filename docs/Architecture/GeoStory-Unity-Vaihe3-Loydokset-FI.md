@@ -1,12 +1,12 @@
 # GeoStory: Unityn vaiheen 3 havainnot (kävelytila)
 
-**Tila:** työ kesken, 3.12.2026. Vaiheet 0–4 on tehty, vaihe 5 (mittaus) on tehty vain sisätilojen osalta, ja vaihe 6 (tietosuojatarkistus) on tehty lukuun ottamatta osia, jotka tarvitsevat ulkokävelyn. Kävelyä ei ole vielä tehty, joten sen varassa olevilla riveillä lukee "ei vielä mitattu". Tämä muistio muuttuu lopulliseksi raportiksi (vaihe 7), kun kävely on tehty. Suunnitelma on [vaiheen 3 suunnitelmassa](GeoStory-Unity-Vaihe3-Suunnitelma-FI.md). Pysyvä kuvaus siitä, mitä sovellus lähettää, tallentaa ja kirjaa lokiin, on [Unity-sovelluksen tietosuojatarkistuksessa](../privacy/GeoStory-Unity-Tietosuojatarkistus-FI.md).
+**Tila:** lopullinen raportti (vaihe 7), 3.12.2026. Vaiheet 0–4 ja 6 on tehty. Vaihe 5 (mittaus) on tehty sisätilojen osalta. 30–60 minuutin ulkokävelyn omistaja lykkäsi, joten sen rivit ovat "ei vielä mitattu". Omistaja päättää vaiheesta 4 tämän aukon valossa (luku 6). Suunnitelma on [vaiheen 3 suunnitelmassa](GeoStory-Unity-Vaihe3-Suunnitelma-FI.md). Pysyvä kuvaus siitä, mitä sovellus lähettää, tallentaa ja kirjaa lokiin, on [Unity-sovelluksen tietosuojatarkistuksessa](../privacy/GeoStory-Unity-Tietosuojatarkistus-FI.md).
 
 ## 1. Tulos lyhyesti
 
-**Toistaiseksi vaihe 3 toimii, eikä yhtään pysäytyssääntöä ole laukaistu.** Unity-sovellus pyytää nyt kohtauksen itse, kun kävelytilassa astut uuteen ruutuun, samalla 20 automaattisen pyynnön rajalla ajoa kohden ja samalla käytyjen ruutujen muistilla kuin Flutter-sovellus. Uudelleenkäynti ei tee pyyntöä. Kaikissa tähän asti tehdyissä tarkistuksissa puhelin ja taustapalvelu olivat samaa mieltä pyyntöjen määrästä, eikä yhdessäkään lokissa näkynyt koordinaattia.
+**Vaiheen 3 sisätarkistukset menevät läpi, eikä yhtään pysäytyssääntöä ole laukaistu. Ulkotarkistuksia ei ole mitattu, joten vaihe 3 ei ole hyväksytty kokonaisuudessaan.** Unity-sovellus pyytää kohtauksen itse, kun kävelytilassa astut uuteen ruutuun, samalla 20 automaattisen pyynnön rajalla ajoa kohden ja samalla käytyjen ruutujen muistilla kuin Flutter-sovellus. Uudelleenkäynti ei tee pyyntöä. Kaikissa tehdyissä tarkistuksissa puhelin ja taustapalvelu olivat samaa mieltä pyyntöjen määrästä, eikä yhdessäkään lokissa näkynyt koordinaattia.
 
-**Yhä auki:** 30–60 minuutin ulkokävely (akku, lämpö, oikean GPS:n käytös), sen jälkeinen lokien läpikäynti ja päätös heikosta GPS:stä (luku 4).
+**Yhä auki:** 30–60 minuutin ulkokävely (akku, lämpö, oikean GPS:n käytös, ulkona esiintyvät heikon GPS:n vaihtelut ja ruudunpäivitys), sen jälkeinen lokien läpikäynti, molemmat omistajan lykkäämiä, ja päätös heikosta GPS:stä (luku 4). Omistajan oma sijainti- ja verkkokoodin katselmointi on tehty, eikä se löytänyt mitään hälyttävää.
 
 Mitä rakennettiin (haara `unity-3d-phase3`, kansio `apps/mobile_ar`):
 
@@ -64,9 +64,16 @@ Havaitut asiat:
 5. **Kävelytilan aloitus ilman GPS:ää kirjaa `walk_started` ja heti perään `walk_stopped reason=location` yhden ruudunpäivityksen sisällä.** Kosmeettinen.
 6. **Explore here julkaisuversiossa sanoo "Could not reach the story server. Check your connection",** mikä johtaa harhaan versiossa, jolla ei ole palvelinta. Huomattu, ei muutettu.
 
-## 5. Vielä tekemättä
+## 5. Lykätyt ja avoimet asiat
 
-- 30–60 minuutin ulkokävely: akku, lämpö, automaattiset pyynnöt ja niiden ajoitus, heikon GPS:n vaihtelut ulkona, saavutetaanko 20 pyynnön raja, ruudunpäivitys ulkona.
+- 30–60 minuutin ulkokävely (omistaja lykkäsi sitä 3.12.2026): akku, lämpö, automaattiset pyynnöt ja niiden ajoitus, heikon GPS:n vaihtelut ulkona, saavutetaanko 20 pyynnön raja, ruudunpäivitys ulkona.
 - Kävelyn jälkeinen lokien läpikäynti puhelimella ja taustapalvelussa.
-- Vaihe 7: lopullinen raportti, rakennusoppaan päivitys (englanti ja suomi) ja Unity-suunnitelman päivitys.
-- Sessioraja: omistaja nosti sen 4:stä 6:een 2.12.2026, ja suunnitelman teksti sanoo yhä 4.
+## 6. Päätökset omistajalle ennen vaihetta 4
+
+1. **Mitataanko ulkokävely ensin vai hyväksytäänkö sisätulokset?** Suositus: mitataan ensin. Sisällä puhelin ei näytä akun kulutusta, lämpöä eikä oikeaa GPS:n tarkkuutta, ja juuri niitä vaihe 3:n piti selvittää.
+2. **Heikko GPS ruudun reunalla.** Hyväksy nykyinen toiminta, sivuuta lukemat, jotka ovat huonompia kuin asetettu tarkkuus, tai pidätä uutta ruutua hetki ennen kuin se lasketaan. Suositus: päätä ulkokävelyn jälkeen, koska ulkotarkkuus (noin 4 m) näyttää, onko ongelma ulkona todellinen. Flutter-sovellus toimii samoin.
+3. **Julkaisuversio ja taustapalvelu.** Julkaisuversiolla ei ole vielä taustapalvelua. Hosting-päätös (alue, HTTPS ja se, miten julkaisuversio saa osoitteensa) on auki, kuten vaiheen 3 päätös 7 sanoo.
+4. **Ystävällisemmät viestit.** 429-viesti ja 30 sekunnin odotus ennen virheviestiä. Nämä ovat tuotteen sanamuoto- ja ajoitusvalintoja.
+5. **Moottorin mallirivi.** Julkaisuversio kirjoittaa yhä puhelimen mallin ja Androidin version käynnistyessään. Päätä, onko se hyväksyttävää AGENTS.md:n säännön 2 valossa. Suositus: hyväksy, koska mallin nimi on yhteinen kaikille saman mallin puhelimille, mutta päätös on sinun.
+
+Ennen vaihetta 4 tarvitaan kameran tietosuojatarkistus (Unity-suunnitelma, luku 6), ja sovelluksen tietosuojatarkistus on tehtävä uudelleen.

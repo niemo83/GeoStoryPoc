@@ -1,6 +1,6 @@
 # GeoStory: Unity-sovelluksen rakennus- ja ajo-opas
 
-Miten kansion `apps/mobile_ar` Unity-sovellus (haara `unity-3d-phase2`) rakennetaan, testataan ja ajetaan, ja miten se osoitetaan kohtaus-API:in. Mitä se tekee ja mitä tarkistukset näyttivät, kerrotaan [vaiheen 2 havainnoissa](../Architecture/GeoStory-Unity-Vaihe2-Loydokset-FI.md). Taustapalvelusta itsestään ja tekoälyn avaimesta kerrotaan [Android-POC-oppaassa](GeoStory-Android-POC-FI.md).
+Miten kansion `apps/mobile_ar` Unity-sovellus (haara `unity-3d-phase3`, joka sisältää vaiheen 2) rakennetaan, testataan ja ajetaan, ja miten se osoitetaan kohtaus-API:in. Mitä se tekee ja mitä tarkistukset näyttivät, kerrotaan [vaiheen 2 havainnoissa](../Architecture/GeoStory-Unity-Vaihe2-Loydokset-FI.md) ja kävelytilasta [vaiheen 3 havainnoissa](../Architecture/GeoStory-Unity-Vaihe3-Loydokset-FI.md). Tietosuojatarkistus on kansiossa [docs/privacy](../privacy/GeoStory-Unity-Tietosuojatarkistus-FI.md). Taustapalvelusta itsestään ja tekoälyn avaimesta kerrotaan [Android-POC-oppaassa](GeoStory-Android-POC-FI.md).
 
 Komennot ovat PowerShellia ja ne ajetaan repositorion juuresta, ellei toisin sanota. Polut käyttävät Unityn oletusasennuspaikkaa ja tavallista Android SDK -kansiota. Muuta ne, jos omasi ovat toisenlaiset.
 
@@ -38,7 +38,7 @@ $p = Start-Process -FilePath $unity -Wait -PassThru -ArgumentList "-batchmode","
 $p.ExitCode
 ```
 
-Paluukoodi 0 tarkoittaa, että kaikki testit menivät läpi. Tulokset ovat tiedostossa `tests.xml` ja käännösvirheet tiedostossa `tests.log` (hae `error CS`). Testejä on 174.
+Paluukoodi 0 tarkoittaa, että kaikki testit menivät läpi. Tulokset ovat tiedostossa `tests.xml` ja käännösvirheet tiedostossa `tests.log` (hae `error CS`). Testejä on 238.
 
 ## 4. Rakenna
 
@@ -61,7 +61,7 @@ Select-String "$env:TEMP\build.log" -Pattern "LakesideBuild: ","error CS"
 | | Julkaisu | Kehitys |
 |---|---|---|
 | Taustapalvelun osoite | Ei yhtään. Se tekee **ei yhtään verkkokutsua**. | Annetaan käynnistyksessä ja muistetaan. Salaamaton `http://` sallitaan. |
-| Lisät ruudulla | Ei yhtään | Lukema, askelpainikkeet, Middle, Use GPS, asetusvalitsin |
+| Lisät ruudulla | Vain kävelytilan kytkin ja sen viestit | Lukema, askelpainikkeet, Middle, Use GPS, Move 150 m north, Real position, asetusvalitsin |
 | Koko | noin 21,5 Mt | noin 39 Mt |
 
 ## 5. Asenna ja aja puhelimella
@@ -103,6 +103,8 @@ Ilman avainta se toimii silti ja vastaa kiinteillä varakohtauksilla. Loki näyt
 4. Kokeile ensin Wi-Fillä. Kytke sitten puhelimen Wi-Fi pois ja paina Exploreä, mikä todistaa, että se toimii mobiilidatalla.
 5. Pidä tietokone hereillä ja verkossa koko kävelyn ajan. Salaamaton HTTP Tailscalen yli on kehitysversiolle hyväksyttävä, koska itse yhteys on salattu.
 
+**Kävelytila** on pääruudun kytkin. Se tarvitsee taustapalvelun osoitteen, joten se toimii vain kehitysversiossa. Julkaisuversio näyttää "This build has no story server" eikä tee kutsuja. Päällä ollessaan sovellus pyytää kohtauksen kerran jokaiseen uuteen ruutuun, johon astut, enintään 20 kertaa ajoa kohden. Käytyyn ruutuun palaaminen näyttää sen muistetun kohtauksen ilman pyyntöä. Kävelytila toimii vain sovelluksen ollessa auki: se pysähtyy, kun sovellus menee taustalle, ja kertoo siitä paluussa. Kytkimen sammuttaminen ja uudelleen päälle kytkeminen aloittaa laskennan alusta. Tarkista ennen lähtöä, että Tailscale on yhdistetty puhelimessa, koska se voi katketa ilman ilmoitusta.
+
 Langaton vianetsintä toimii vain Wi-Fissäsi, joten et voi lukea lokeja ulkona ollessasi. Suurenna ennen lähtöä puhelimen lokipuskuria ja tyhjennä se, jolloin asetus nollautuu uudelleenkäynnistyksessä. Lue se, kun olet takaisin.
 
 ```powershell
@@ -121,8 +123,11 @@ Langaton vianetsintä toimii vain Wi-Fissäsi, joten et voi lukea lokeja ulkona 
 | Middle | Asettaa sinut ruudun keskelle, josta Flutter-näkymä piirretään. |
 | Use GPS | Palauttaa ohjauksen GPS:lle. |
 | Setting (oikea yläkulma) | Selaa kuuden asetuksen ja yksinkertaisen näkymän läpi ilman kävelyä. |
+| Kävelytila (kytkin) | Kytkee kävelytilan päälle tai pois. Ks. luku 6. Kaikissa versioissa. |
+| Move 150 m north | Siirtää näkymän 150 m pohjoiseen ruudun reunan yli, jotta kävelytilaa voi testata sisällä. Ei tee mitään julkaisuversiossa. |
+| Real position | Palauttaa todellisen GPS-sijainnin Move 150 m north -painikkeen jälkeen. Ei tee mitään julkaisuversiossa. |
 
-Ruutu on Suomen leveysasteilla noin 110 m pohjoisesta etelään ja 50–55 m idästä länteen. Kohtaus vaihtuu vain, kun painat Exploreä. Uuteen ruutuun astuminen sitä painamatta pitää vanhan miljöön ja saa näkymän hyppäämään. Kävelytila (vaihe 3) korjaa sen.
+Ruutu on Suomen leveysasteilla noin 110 m pohjoisesta etelään ja 50–55 m idästä länteen. Kohtaus vaihtuu, kun painat Exploreä, tai kävelytilassa, kun astut uuteen ruutuun. Ilman kävelytilaa uuteen ruutuun astuminen ei anna uutta kohtausta, joten vanha miljöö jää paikalleen.
 
 ## 8. Tietosuojan tarkistaminen
 
@@ -130,6 +135,7 @@ Ruutu on Suomen leveysasteilla noin 110 m pohjoisesta etelään ja 50–55 m id�
 - **Koordinaatit lokissa.** Aja jälkeen `adb logcat -d > run.log` ja hae sovelluksen omilta riveiltä lukuja, jotka näyttävät sijainneilta. Puhelimen loki on hyvin kohinainen, joten katso rivejä, joilla on `Unity`-tunniste tai paketin nimi, ja lue osumat ennen kuin päätät mitään. Sensorien näytteenottotaajuudet ja virrankulutustiedot näyttävät yksinkertaiselle haulle koordinaateilta, mutta eivät ole. Älä liitä oikeaa sijaintia dokumenttiin tai keskusteluun.
 - **Taustapalvelun loki** sisältää vain tapahtumat, lähteet ja ajat. Siinä ei saa koskaan olla sijaintia.
 - **Julkaisuversio ei saa tehdä kutsuja:** käynnistä se `http://`-osoitteella, paina Exploreä ja tarkista, ettei taustapalvelun lokiin tule riviä.
+- **Kehitysversio kirjaa verkko-osoitteensa käynnistyessään** ja ilmoittaa itsestään paikallisverkossa. Julkaisuversio ei tee näin (tarkistettu 3.12.2026). Molemmat kirjoittavat yhden moottorin rivin, jossa on puhelimen malli ja Androidin versio. Kävelytila kirjaa vain tapahtumien nimet, ei ruutua eikä sijaintia.
 
 ## 9. Vianetsintä
 
@@ -138,6 +144,10 @@ Ruutu on Suomen leveysasteilla noin 110 m pohjoisesta etelään ja 50–55 m id�
 | `adb devices` ei listaa puhelinta | Langaton vianetsintä katkesi. Kytke se puhelimessa pois ja takaisin päälle tai käytä USB-kaapelia. |
 | "Could not reach the story server" | Osoitetta ei annettu (julkaisuversio tai uusi kehitysversio), taustapalvelu on pysäytetty tai tietokone nukkuu, osoite on väärä, tai puhelin ei ole samassa verkossa tai Tailscale-verkossa. Sovellus odottaa 30 sekuntia ennen luovuttamista. |
 | "The story server had a problem" | Taustapalvelu vastasi virheellä. Nopea painelu osuu nopeusrajaan (HTTP 429). Odota minuutti. |
+| "Walk limit reached (20 new scenes)" | Ajo on käyttänyt 20 automaattista pyyntöään. Kytke kävelytila pois ja takaisin päälle, jolloin laskenta alkaa alusta. |
+| "Walk mode stopped because the app went to the background" | Kävelytila toimii vain sovelluksen ollessa auki. Kytke se uudelleen päälle. |
+| "Location is turned off" tai "Location permission is blocked" | Kytke GPS päälle tai salli sijainti GeoStorylle puhelimen sovellusasetuksissa, ja kytke sitten kävelytila uudelleen päälle. |
+| "This build has no story server" | Julkaisuversio, joka ei tee verkkokutsuja. Tämä on odotettua. |
 | Jokainen kohtaus on "The Quiet Shore" | Se on kiinteä varakohtaus. Katso taustapalvelun lokista `ai_call_failed`. `ai_http_401` tarkoittaa, että tekoälyn avain on vanhentunut tai väärä. Vaihda se ja käynnistä taustapalvelu uudelleen, koska käynnissä oleva taustapalvelu pitää vanhan avaimensa. |
 | Sama otsikko palaa | Tekoäly toistaa otsikoita samankaltaisille ruuduille. Se on taustapalvelun kehotteen kysymys, ei sovelluksen vika. |
 | Ei puhetta | Äänenvoimakkuus on alhaalla, kielen ääntä ei ole asennettu, tai kieltä vaihdettiin sovelluksen käynnistyksen jälkeen. |

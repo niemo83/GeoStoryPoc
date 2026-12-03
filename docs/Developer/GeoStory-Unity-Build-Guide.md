@@ -1,6 +1,6 @@
 # GeoStory: Unity app build and run guide
 
-How to build, test and run the Unity app in `apps/mobile_ar` (branch `unity-3d-phase2`), and how to point it at the scene API. For what it does and what the checks showed, see the [phase 2 findings](../Architecture/GeoStory-Unity-Phase2-Findings.md). For the backend itself and the AI key, see the [Android POC guide](GeoStory-Android-POC.md).
+How to build, test and run the Unity app in `apps/mobile_ar` (branch `unity-3d-phase3`, which includes phase 2), and how to point it at the scene API. For what it does and what the checks showed, see the [phase 2 findings](../Architecture/GeoStory-Unity-Phase2-Findings.md) and the [phase 3 findings](../Architecture/GeoStory-Unity-Phase3-Findings.md) for walk mode. The privacy review is in [docs/privacy](../privacy/GeoStory-Unity-Privacy-Review.md). For the backend itself and the AI key, see the [Android POC guide](GeoStory-Android-POC.md).
 
 Commands are PowerShell, run from the repository root unless stated. Paths use Unity's default install location and the usual Android SDK folder. Change them if yours differ.
 
@@ -38,7 +38,7 @@ $p = Start-Process -FilePath $unity -Wait -PassThru -ArgumentList "-batchmode","
 $p.ExitCode
 ```
 
-Exit code 0 means every test passed. The results are in `tests.xml`, and compile errors are in `tests.log` (search for `error CS`). There are 174 tests.
+Exit code 0 means every test passed. The results are in `tests.xml`, and compile errors are in `tests.log` (search for `error CS`). There are 238 tests.
 
 ## 4. Build
 
@@ -61,7 +61,7 @@ Select-String "$env:TEMP\build.log" -Pattern "LakesideBuild: ","error CS"
 | | Release | Development |
 |---|---|---|
 | Backend address | None. It makes **no network calls**. | Given at launch and remembered. Plain `http://` is allowed. |
-| On-screen extras | None | Readout, step buttons, Middle, Use GPS, setting picker |
+| On-screen extras | The walk-mode switch and its messages only | Readout, step buttons, Middle, Use GPS, Move 150 m north, Real position, setting picker |
 | Size | about 21.5 MB | about 39 MB |
 
 ## 5. Install and run on the phone
@@ -103,6 +103,8 @@ Without a key it still runs and answers with fixed fallback scenes. The log show
 4. Test it on Wi-Fi first. Then turn the phone's Wi-Fi off and press Explore, which proves it works over mobile data.
 5. Keep the PC awake and online for the whole walk. Plain HTTP over Tailscale is acceptable for a development build because the link itself is encrypted.
 
+**Walk mode** is the switch on the main screen. It needs a backend address, so it works only in a development build; a release build shows "This build has no story server" and makes no calls. While it is on, the app asks for a scene once for each new square you enter, up to 20 times per run. Going back to a square shows its remembered scene with no request. It works only while the app is open: it stops when the app goes to the background and says so on return. Turning it off and on again starts a new count. Check that Tailscale is connected on the phone before you leave, because it can disconnect without a warning.
+
 Wireless debugging only works on your Wi-Fi, so you cannot read logs while you are out. Before you leave, enlarge the phone's log buffer and clear it, which resets at reboot. Read it when you are back.
 
 ```powershell
@@ -121,8 +123,11 @@ Wireless debugging only works on your Wi-Fi, so you cannot read logs while you a
 | Middle | Stand in the middle of the square, where the Flutter view is drawn from. |
 | Use GPS | Hand control back to the GPS. |
 | Setting (top right) | Step through the six settings and a plain view without walking. |
+| Walk mode (switch) | Turns walk mode on or off. See section 6. In every build. |
+| Move 150 m north | Moves the view 150 m north, past a square edge, to test walk mode indoors. Does nothing in a release build. |
+| Real position | Goes back to the real GPS position after Move 150 m north. Does nothing in a release build. |
 
-A square is about 110 m north to south and 50 to 55 m east to west at Finnish latitudes. A scene changes only when you press Explore. Crossing into a new square without pressing it keeps the old scenery and makes the view jump. Walk mode (phase 3) will fix that.
+A square is about 110 m north to south and 50 to 55 m east to west at Finnish latitudes. A scene changes when you press Explore, or, with walk mode on, when you enter a new square. Without walk mode, crossing into a new square gives no new scene, so the old scenery stays.
 
 ## 8. Checking privacy
 
@@ -130,6 +135,7 @@ A square is about 110 m north to south and 50 to 55 m east to west at Finnish la
 - **Coordinates in the log.** After a run, `adb logcat -d > run.log` and search the app's own lines for numbers that look like positions. The phone's log is very noisy, so look at lines with the `Unity` tag or the package name, and read what matches before deciding. Sensor sampling rates and power records look like coordinates to a simple search and are not. Do not paste any real position into a document or chat.
 - **The backend's log** holds events, sources and timings only. It must never hold a position.
 - **A release build must make no calls:** launch it with an `http://` address, press Explore, and check that the backend's log gains no line.
+- **The development build logs its network addresses at startup**, and announces itself on the local network. A release build does not (checked on 3 December 2026). Both print one engine line with the phone model and Android version. Walk mode logs event names only, never a square or a position.
 
 ## 9. Troubleshooting
 
@@ -138,6 +144,10 @@ A square is about 110 m north to south and 50 to 55 m east to west at Finnish la
 | The phone is not listed by `adb devices` | Wireless debugging dropped. Turn it off and on again on the phone, or use a USB cable. |
 | "Could not reach the story server" | No address was given (a release build, or a new development build), the backend is stopped or the PC is asleep, the address is wrong, or the phone is not on the same network or tailnet. The app waits 30 seconds before giving up. |
 | "The story server had a problem" | The backend answered with an error. A burst of presses hits the rate limit (HTTP 429). Wait a minute. |
+| "Walk limit reached (20 new scenes)" | The run has used its 20 automatic requests. Turn walk mode off and on again to start a new count. |
+| "Walk mode stopped because the app went to the background" | Walk mode works only while the app is open. Turn it on again. |
+| "Location is turned off" or "Location permission is blocked" | Turn GPS on, or allow location for GeoStory in the phone's app settings, then turn walk mode on again. |
+| "This build has no story server" | A release build, which makes no network calls. This is expected. |
 | Every scene is "The Quiet Shore" | That is the fixed fallback. Look in the backend's log for `ai_call_failed`. `ai_http_401` means the AI key is expired or wrong. Replace it and restart the backend, because a running backend keeps its old key. |
 | The same title keeps coming back | The AI repeats titles for similar squares. That is a prompt question for the backend, not a bug in the app. |
 | No speech | Volume is down, the voice for the language is not installed, or the language was changed after the app started. |
