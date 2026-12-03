@@ -58,8 +58,8 @@ Havaitut asiat:
 ## 4. Havainnot ja vaihtoehdot
 
 1. **Heikko GPS ruudun reunalla tekee turhia ruutuja.** Sisällä 20–30 metrin tarkkuus aiheutti kolme ongelmaa: kaksi pyyntöä kävelyn alussa kylmän ensimmäisen paikannuksen jälkeen (kahdesti), käytyjen kohtausten toistuminen, kun lukemat vaihtelivat kahden ruudun välillä, ja yksi pyyntö kului etuajassa, jolloin raja tuli yhtä painallusta liian aikaisin. Flutter-sovelluksessakaan ei ole tarkkuussuodatinta. Vaihtoehdot, tuotepäätös omistajalle: sivuuta asetettua huonommat lukemat tai pidätä uutta ruutua hetki ennen kuin se lasketaan. Mittaa ulkona, missä tarkkuus on noin 4 m, ennen kuin ehdotat jompaakumpaa.
-2. **Pysäytetty taustapalvelu tai puuttuva Tailscale näyttää "Finding your story..." koko 30 sekunnin ajan** ennen virheviestiä. Tämä on olemassa oleva Explore-aikaraja.
-3. **429-nopeusrajaviesti on yleinen "story server had a problem".** Ystävällisempi viesti on mahdollinen.
+2. **Pysäytetty taustapalvelu tai puuttuva Tailscale näyttää "Finding your story..." koko 30 sekunnin ajan** ennen virheviestiä. Tämä on olemassa oleva Explore-aikaraja. Muutettu 3.12.2026: puhelin, jolla ei ole yhteyttä lainkaan, epäonnistuu nyt heti, ja 8 sekunnin jälkeen kortti kertoo palvelimen vastaavan hitaasti. 30 sekunnin raja itse on ennallaan. Se voisi olla 20 sekuntia, koska taustapalvelu luovuttaa tekoälyn kanssa 15 sekunnin jälkeen, mutta se on omistajan päätettävä. Ei vielä tarkistettu puhelimella.
+3. **429-nopeusrajaviesti on yleinen "story server had a problem".** Muutettu 3.12.2026: se kertoo nyt, että palvelin on kiireinen ja että kannattaa odottaa minuutti. Ei vielä tarkistettu puhelimella.
 4. **Tailscale oli katkennut puhelimesta huomaamatta 3.12.** Tarkista se ennen kävelyä.
 5. **Kävelytilan aloitus ilman GPS:ää kirjaa `walk_started` ja heti perään `walk_stopped reason=location` yhden ruudunpäivityksen sisällä.** Kosmeettinen.
 6. **Explore here julkaisuversiossa sanoo "Could not reach the story server. Check your connection",** mikä johtaa harhaan versiossa, jolla ei ole palvelinta. Huomattu, ei muutettu.

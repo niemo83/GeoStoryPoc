@@ -58,8 +58,8 @@ Points found:
 ## 4. Findings and options
 
 1. **Weak GPS near a square edge makes spurious squares.** Indoors, accuracy of 20 to 30 m caused three problems: two requests at the start of a walk after a cold first fix (twice), replayed visited scenes when readings flipped between two squares, and one request used early, so the limit came one press early. The Flutter app has no accuracy filter either. Options, a product decision for the owner: ignore readings worse than a set accuracy, or hold a new square for a short time before it counts. Measure outdoors, where accuracy is about 4 m, before proposing one.
-2. **A stopped backend or no Tailscale shows "Finding your story..." for the whole 30 seconds** before the failure message. This is the existing Explore timeout.
-3. **The 429 rate-limit message is the generic "story server had a problem".** A friendlier message is possible.
+2. **A stopped backend or no Tailscale shows "Finding your story..." for the whole 30 seconds** before the failure message. This is the existing Explore timeout. Changed on 3 December 2026: a phone with no connection at all now fails at once, and after 8 seconds the card says the server is slow to answer. The 30 second limit itself is unchanged. It could be 20 seconds, because the backend gives up on the AI after 15, but that is the owner's call. Not yet checked on the phone.
+3. **The 429 rate-limit message is the generic "story server had a problem".** Changed on 3 December 2026: it now says the server is busy and to wait a minute. Not yet checked on the phone.
 4. **Tailscale had silently disconnected on the phone on 3 December.** Check it before a walk.
 5. **Starting walk mode with GPS unavailable logs `walk_started` and then `walk_stopped reason=location` within one frame.** Cosmetic.
 6. **Explore here in a release build says "Could not reach the story server. Check your connection",** which is misleading for a build that has no server. Noted, not changed.
