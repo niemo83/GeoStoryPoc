@@ -6,7 +6,7 @@
 
 **So far, phase 3 works and no stop rule has been triggered.** The Unity app now asks for a scene by itself when you enter a new square in walk mode, with the same limit of 20 automatic requests per run and the same memory of visited squares as the Flutter app. Revisits make no request. In every check made so far, the phone and the backend agreed on the number of requests, and no coordinate appeared in any log.
 
-**Still open:** the 30 to 60 minute outdoor walk (battery, warmth, real GPS behaviour), the log scan after it, the owner's own code review, and the product decision about weak GPS (section 4).
+**Still open:** the 30 to 60 minute outdoor walk (battery, warmth, real GPS behaviour), the log scan after it, and the product decision about weak GPS (section 4).
 
 What was built (branch `unity-3d-phase3`, folder `apps/mobile_ar`):
 
@@ -38,7 +38,7 @@ Test phone, Android, Unity 6000.6.11f1, development build over Tailscale or the 
 
 ## 3. Privacy review (step 6)
 
-Done on 3 December 2026 by reading the new code, checking the built apps, scanning the logs and watching one request on the wire. The standing description is in the [privacy review](../privacy/GeoStory-Unity-Privacy-Review.md). **Result: nothing has to change.** A person still has to review the location and network code (the plan, section 6), and that review is not done.
+Done on 3 December 2026 by reading the new code, checking the built apps, scanning the logs and watching one request on the wire. The standing description is in the [privacy review](../privacy/GeoStory-Unity-Privacy-Review.md). **Result: nothing has to change.** The owner has also reviewed the location and network code themselves, as the plan (section 6) asks, on 3 December 2026, and found nothing alarming. No details were recorded. The owner will add any finding to this note.
 
 | Check | Result |
 |---|---|
@@ -47,7 +47,7 @@ Done on 3 December 2026 by reading the new code, checking the built apps, scanni
 | Permissions | **Pass, nothing new.** Release and development APK declare `INTERNET`, fine location and coarse location, plus Unity's internal receiver permission. No cleartext flag and no network-security config. Android adds `ACCESS_LOCAL_NETWORK` itself. |
 | Analytics and packages | **Pass.** The package list and the Unity analytics, ads, purchasing, crash-reporting and insights settings are identical to the phase 2 merge. |
 | What leaves the phone | **Pass.** One request is 63 bytes: latitude and longitude with 3 decimals, the language and the time of day. The headers are Unity's standard ones (host, user agent with the Unity and libcurl versions, accept, accept-encoding, content type and length, and the Unity version). Both Explore and the walk start sent this and nothing else. |
-| Code review (by an agent) | **Pass.** A position leaves the location class only as a rounded position. Walk mode stops on pause. A release build refuses walk mode before any request. The development controls do nothing in a release build. Visited squares and positions are held in memory only. This is not the person's review the plan asks for. |
+| Code review (by an agent) | **Pass.** A position leaves the location class only as a rounded position. Walk mode stops on pause. A release build refuses walk mode before any request. The development controls do nothing in a release build. Visited squares and positions are held in memory only. This does not replace the owner's own review, which is recorded above. |
 
 Points found:
 
@@ -68,6 +68,5 @@ Points found:
 
 - The 30 to 60 minute outdoor walk: battery, warmth, automatic requests and their timing, weak-GPS flips outdoors, whether the limit of 20 is reached, outdoor frame rate.
 - The log scan after the walk, on the phone and the backend.
-- The owner's own code review of the location and network code. It is to be recorded here when it is done.
 - Step 7: the final report, the build guide update (English and Finnish) and the Unity plan update.
 - Session limit: the owner raised it from 4 to 6 on 2 December 2026, and the plan text still says 4.

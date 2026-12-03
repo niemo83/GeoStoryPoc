@@ -6,7 +6,7 @@
 
 **Toistaiseksi vaihe 3 toimii, eikä yhtään pysäytyssääntöä ole laukaistu.** Unity-sovellus pyytää nyt kohtauksen itse, kun kävelytilassa astut uuteen ruutuun, samalla 20 automaattisen pyynnön rajalla ajoa kohden ja samalla käytyjen ruutujen muistilla kuin Flutter-sovellus. Uudelleenkäynti ei tee pyyntöä. Kaikissa tähän asti tehdyissä tarkistuksissa puhelin ja taustapalvelu olivat samaa mieltä pyyntöjen määrästä, eikä yhdessäkään lokissa näkynyt koordinaattia.
 
-**Yhä auki:** 30–60 minuutin ulkokävely (akku, lämpö, oikean GPS:n käytös), sen jälkeinen lokien läpikäynti, omistajan oma koodikatselmointi ja päätös heikosta GPS:stä (luku 4).
+**Yhä auki:** 30–60 minuutin ulkokävely (akku, lämpö, oikean GPS:n käytös), sen jälkeinen lokien läpikäynti ja päätös heikosta GPS:stä (luku 4).
 
 Mitä rakennettiin (haara `unity-3d-phase3`, kansio `apps/mobile_ar`):
 
@@ -38,7 +38,7 @@ Testipuhelin, Android, Unity 6000.6.11f1, kehitysversio Tailscalen tai kotiverko
 
 ## 3. Tietosuojatarkistus (vaihe 6)
 
-Tehty 3.12.2026 lukemalla uusi koodi, tarkistamalla rakennetut sovellukset, käymällä lokit läpi ja katsomalla yhtä pyyntöä verkossa. Pysyvä kuvaus on [tietosuojatarkistuksessa](../privacy/GeoStory-Unity-Tietosuojatarkistus-FI.md). **Tulos: mitään ei tarvitse muuttaa.** Ihmisen on silti katselmoitava sijainti- ja verkkokoodi (suunnitelman luku 6), eikä tätä katselmointia ole tehty.
+Tehty 3.12.2026 lukemalla uusi koodi, tarkistamalla rakennetut sovellukset, käymällä lokit läpi ja katsomalla yhtä pyyntöä verkossa. Pysyvä kuvaus on [tietosuojatarkistuksessa](../privacy/GeoStory-Unity-Tietosuojatarkistus-FI.md). **Tulos: mitään ei tarvitse muuttaa.** Omistaja on lisäksi katselmoinut sijainti- ja verkkokoodin itse, kuten suunnitelma (luku 6) vaatii, 3.12.2026, eikä löytänyt mitään hälyttävää. Yksityiskohtia ei kirjattu. Omistaja lisää mahdolliset havainnot tähän muistioon.
 
 | Tarkistus | Tulos |
 |---|---|
@@ -47,7 +47,7 @@ Tehty 3.12.2026 lukemalla uusi koodi, tarkistamalla rakennetut sovellukset, käy
 | Luvat | **Läpi, ei uusia.** Julkaisu- ja kehitys-APK ilmoittavat `INTERNET`, tarkan sijainnin ja likimääräisen sijainnin sekä Unityn sisäisen vastaanotinluvan. Ei salaamattoman liikenteen lippua eikä verkkoturvakonfiguraatiota. Android lisää `ACCESS_LOCAL_NETWORK`-luvan itse. |
 | Analytiikka ja paketit | **Läpi.** Pakettiluettelo sekä Unityn analytiikan, mainosten, ostojen, kaatumisraportoinnin ja insights-palvelun asetukset ovat samat kuin vaiheen 2 yhdistämisessä. |
 | Mitä puhelimesta lähtee | **Läpi.** Yksi pyyntö on 63 tavua: leveys- ja pituusaste 3 desimaalilla, kieli ja vuorokaudenaika. Otsikot ovat Unityn tavallisia (isäntä, käyttäjäagentti Unityn ja libcurlin versioineen, accept, accept-encoding, sisällön tyyppi ja pituus sekä Unityn versio). Sekä Explore että kävelyn aloitus lähetti tämän eikä mitään muuta. |
-| Koodikatselmointi (agentti) | **Läpi.** Sijainti poistuu sijaintiluokasta vain pyöristettynä. Kävelytila pysähtyy keskeytyksessä. Julkaisuversio kieltäytyy kävelytilasta ennen mitään pyyntöä. Kehitysohjaimet eivät tee mitään julkaisuversiossa. Käydyt ruudut ja sijainnit pidetään vain muistissa. Tämä ei ole se ihmisen katselmointi, jota suunnitelma pyytää. |
+| Koodikatselmointi (agentti) | **Läpi.** Sijainti poistuu sijaintiluokasta vain pyöristettynä. Kävelytila pysähtyy keskeytyksessä. Julkaisuversio kieltäytyy kävelytilasta ennen mitään pyyntöä. Kehitysohjaimet eivät tee mitään julkaisuversiossa. Käydyt ruudut ja sijainnit pidetään vain muistissa. Tämä ei korvaa omistajan omaa katselmointia, joka on kirjattu yllä. |
 
 Havaitut asiat:
 
@@ -68,6 +68,5 @@ Havaitut asiat:
 
 - 30–60 minuutin ulkokävely: akku, lämpö, automaattiset pyynnöt ja niiden ajoitus, heikon GPS:n vaihtelut ulkona, saavutetaanko 20 pyynnön raja, ruudunpäivitys ulkona.
 - Kävelyn jälkeinen lokien läpikäynti puhelimella ja taustapalvelussa.
-- Omistajan oma sijainti- ja verkkokoodin katselmointi. Se kirjataan tänne, kun se on tehty.
 - Vaihe 7: lopullinen raportti, rakennusoppaan päivitys (englanti ja suomi) ja Unity-suunnitelman päivitys.
 - Sessioraja: omistaja nosti sen 4:stä 6:een 2.12.2026, ja suunnitelman teksti sanoo yhä 4.

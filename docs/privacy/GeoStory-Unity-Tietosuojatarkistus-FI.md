@@ -27,7 +27,7 @@
 |---|---|---|---|
 | 3.12.2026 | Vaiheen 3 kävelytila: uusi koodi luettu, molempien APK:iden manifestit luettu `aapt2`-työkalulla, paketti- ja palveluasetukset verrattu vaiheen 2 yhdistämiseen, puhelimen ja taustapalvelun lokit käyty läpi, yksi pyyntö katsottu verkossa | Tekoälyagentti | Mitään ei tarvitse muuttaa. Kolme asiaa on auki (luku 4) |
 | 3.12.2026 | Vaihe 3: julkaisuversion käynnistysloki (yksi avoin asia edellisestä rivistä) | Tekoälyagentti | Puhdas: ei verkko-osoitetta, ei player connection -riviä, ei koordinaattia. Jäljellä vain mallin ja Androidin version rivi (luku 4, kohta 1) |
-| Ei tehty | Sijainti- ja verkkokoodi | Projektin omistaja | Luvattu, kirjataan tänne ja vaiheen 3 havaintoihin |
+| 3.12.2026 | Sijainti- ja verkkokoodi, omistajan lukema | Projektin omistaja | Mitään hälyttävää ei löytynyt. Yksityiskohtia ei kirjattu. Omistaja lisää mahdolliset havainnot tänne ja vaiheen 3 havaintoihin |
 
 ## 4. Avoimet asiat
 

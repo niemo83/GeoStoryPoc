@@ -27,7 +27,7 @@
 |---|---|---|---|
 | 3 Dec 2026 | Phase 3 walk mode: new code read, both APK manifests read with `aapt2`, package and service settings compared with the phase 2 merge, phone and backend logs scanned, one request watched on the wire | An AI agent | Nothing has to change. Three points are open (section 4) |
 | 3 Dec 2026 | Phase 3: the release build's startup log (the one open point from the row above) | An AI agent | Clean: no network address, no player-connection line, no coordinate. Only the model and Android version line remains (section 4, point 1) |
-| Not done | Location and network code | The project owner | Promised, to be recorded here and in the phase 3 findings |
+| 3 Dec 2026 | Location and network code, read by the owner | The project owner | Nothing alarming found. Details not recorded. The owner will add any finding here and in the phase 3 findings |
 
 ## 4. Open points
 
